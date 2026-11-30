@@ -688,7 +688,7 @@ describe('one-tap event', () => {
     });
     const t = await testApp({ fetch: f, env });
     apps.push(t.app);
-    // Bachata + Other only: just the bachata house list (Other has none), no salsa.
+    // Bachata + Other only: no salsa (the test env has no Other list reachable).
     const made = await t.api.call('POST', '/api/events', {
       body: { timezone: 'UTC', plannedDurationMin: 120, enabledStyles: ['bachata', 'other'] },
     });

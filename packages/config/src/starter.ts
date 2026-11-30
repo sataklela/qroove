@@ -14,6 +14,7 @@ export const STARTER_PLAYLISTS: Partial<Record<StyleId, readonly string[]>> = {
   bachata: ['https://open.spotify.com/playlist/3PbBzYXzpMey4k2WoH3JYr'],
   bachata_nl: ['https://open.spotify.com/playlist/0mJA7Z7agM34BpbAJXckhJ'],
   chacha: ['https://open.spotify.com/playlist/3VsLjjAEeZg6imwlYtpLf2'],
+  other: ['https://open.spotify.com/playlist/29zrvu22yEsmOwgCyOTexO'],
 };
 
 /** How many starter songs each genre gets. */
