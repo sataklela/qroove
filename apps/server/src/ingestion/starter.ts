@@ -1,4 +1,6 @@
 import {
+  CURATED_FALLBACKS,
+  CURATED_MAX_SONGS,
   GENRES,
   STARTER_PER_GENRE,
   STARTER_PLAYLISTS,
@@ -28,9 +30,11 @@ export function createStarter(opts: {
   now: () => number;
   playlists?: Partial<Record<ConfigStyle, readonly string[]>>;
   perGenre?: number;
+  curated?: typeof CURATED_FALLBACKS;
 }): StarterSource {
   const links = opts.playlists ?? STARTER_PLAYLISTS;
   const perGenre = opts.perGenre ?? STARTER_PER_GENRE;
+  const curated = opts.curated ?? CURATED_FALLBACKS;
   const cache = new Map<string, { at: number; tracks: Playlist['tracks'] }>();
 
   async function load(url: string): Promise<Playlist['tracks']> {
@@ -66,14 +70,45 @@ export function createStarter(opts: {
           }
         }
         if (pool.length === 0) continue;
-        // Fisher–Yates, so each event starts with a different few.
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(rand() * (i + 1));
-          [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-        }
+        // Shuffled, so each event starts with a different few.
+        shuffle(pool, rand);
         lists.push(capPlaytime(pool, Infinity, perGenre));
       }
-      return capPlaytime(interleave(lists), maxMs);
+      const starters = capPlaytime(interleave(lists), maxMs);
+      // Curated fallbacks come after, for every event that plays their style, and are not limited
+      // to the planned time: they keep the music going before the radio takes over.
+      const extra: SeedSong[] = [];
+      const seen = new Set(starters.map((s) => `${s.title}|${s.artist}`.toLowerCase()));
+      for (const c of curated) {
+        if (!styles.includes(c.style as StyleId)) continue;
+        const pool = (await load(c.url)).slice();
+        shuffle(pool, rand);
+        let n = 0;
+        for (const t of pool) {
+          const k = `${t.title}|${t.artist}`.toLowerCase();
+          if (seen.has(k) || n >= CURATED_MAX_SONGS) continue;
+          seen.add(k);
+          n++;
+          extra.push({
+            title: t.title,
+            artist: t.artist,
+            durationMs: t.durationMs,
+            sourceUrl: safeSourceUrl(t.sourceUrl),
+            style: c.style as StyleId,
+            ownerId: `curator-${c.id}`,
+            ownerNickname: c.by,
+          });
+        }
+      }
+      return [...starters, ...extra];
     },
   };
+}
+
+/** Fisher–Yates, in place. */
+function shuffle<T>(a: T[], rand: () => number): void {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
 }

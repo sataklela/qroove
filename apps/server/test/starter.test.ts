@@ -23,6 +23,7 @@ describe('starter songs', () => {
     resolvePlaylist: async (u) => lists[u]!,
     now: () => 0,
     playlists: { salsa: ['s1', 's2'], salsa_nl: ['nl'], bachata: ['b'], chacha: ['b'] },
+    curated: [],
   });
 
   it('mixes every list of a genre, keeps each song’s own style, and alternates genres', async () => {
@@ -40,5 +41,21 @@ describe('starter songs', () => {
   it('adds nothing for a style that is not enabled', async () => {
     const out = await starter.pick(['bachata'], () => 0.5, 9e9);
     expect(out.every((s) => s.style === 'bachata')).toBe(true);
+  });
+
+  it('adds a curated fallback after the starters, credited to its curator, only for its style', async () => {
+    const withJbn = createStarter({
+      resolvePlaylist: async (u) => ({ ...lists, j: list('j-', 80) })[u]!,
+      now: () => 0,
+      playlists: { salsa: ['s1'], bachata: ['b'] },
+      curated: [{ id: 'jbn', by: 'JBN', style: 'bachata', url: 'j' }],
+    });
+    const out = await withJbn.pick(['salsa', 'bachata'], () => 0.42, 60 * 60_000);
+    const jbn = out.filter((s) => s.ownerId === 'curator-jbn');
+    expect(jbn).toHaveLength(60);
+    expect(jbn.every((s) => s.ownerNickname === 'JBN' && s.style === 'bachata')).toBe(true);
+    // Starters first, then the curated list; not cut to the planned time.
+    expect(out.findIndex((s) => s.ownerId)).toBe(out.length - 60);
+    expect(await withJbn.pick(['salsa'], () => 0.42, 9e9)).toHaveLength(10);
   });
 });

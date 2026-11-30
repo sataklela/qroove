@@ -17,6 +17,29 @@ export const STARTER_PLAYLISTS: Partial<Record<StyleId, readonly string[]>> = {
   other: ['https://open.spotify.com/playlist/29zrvu22yEsmOwgCyOTexO'],
 };
 
+/**
+ * Curated fallbacks: a second tier after the house starters, credited to the person who made the
+ * list (shown as their name, not "Starter"). Every event that plays the style gets the list,
+ * shuffled, so the music runs for hours before the radio fallback is needed.
+ */
+export const CURATED_FALLBACKS: ReadonlyArray<{
+  /** Stable id; the songs' owner is the participant `curator-<id>`. */
+  id: string;
+  by: string;
+  style: StyleId;
+  url: string;
+}> = [
+  {
+    id: 'jbn',
+    by: 'JBN',
+    style: 'bachata',
+    url: 'https://open.spotify.com/playlist/4Z2UQriPBXTNxnOtDpp7oP',
+  },
+];
+
+/** Most songs one curated fallback adds to an event (about four hours). */
+export const CURATED_MAX_SONGS = 60;
+
 /** How many starter songs each genre gets. */
 export const STARTER_PER_GENRE = 10;
 

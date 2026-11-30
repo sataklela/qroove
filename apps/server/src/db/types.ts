@@ -208,3 +208,17 @@ export interface YouTubeMatchDoc {
 
 /** The synthetic participant that owns pre-loaded songs (starter songs, imports, carry-over). */
 export const SYSTEM_SEED_ID = 'system-seed';
+
+/** Synthetic participants for curated fallback lists (`curator-<id>`, nickname = the curator). */
+export const CURATOR_PREFIX = 'curator-';
+
+/** A pre-loaded song, not a guest's: starter, import, carry-over or curated fallback. */
+export const isPreloaded = (ownerId: string): boolean =>
+  ownerId === SYSTEM_SEED_ID || ownerId.startsWith(CURATOR_PREFIX);
+
+/**
+ * Play order tier within a genre's turn: guests (0) before starters (1, when guests-first is on)
+ * before curated fallbacks (always last).
+ */
+export const fillerRank = (ownerId: string, guestsFirst: boolean): number =>
+  ownerId.startsWith(CURATOR_PREFIX) ? 2 : Number(guestsFirst && ownerId === SYSTEM_SEED_ID);

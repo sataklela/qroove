@@ -199,6 +199,9 @@ export interface SeedSong {
   style: StyleId;
   durationMs: number | null;
   sourceUrl: string | null;
+  /** A curated fallback's owner (`curator-<id>`) and its display name; absent = system seed. */
+  ownerId?: string;
+  ownerNickname?: string;
 }
 
 export { SYSTEM_SEED_ID };
@@ -209,7 +212,7 @@ export function seedRows(deps: Deps, event: EventDoc, songs: readonly SeedSong[]
   const now = event.createdAt;
   const requests: RequestDoc[] = songs.map((s, i) => ({
     id: deps.ids.requestId(),
-    ownerId: SYSTEM_SEED_ID,
+    ownerId: s.ownerId ?? SYSTEM_SEED_ID,
     state: 'QUEUED',
     title: s.title,
     artist: s.artist,
@@ -229,16 +232,32 @@ export function seedRows(deps: Deps, event: EventDoc, songs: readonly SeedSong[]
     removedReason: null,
   }));
   event.acceptedSeq = requests.length;
-  const participants: ParticipantDoc[] = [
-    {
+  const owners = new Map<string, ParticipantDoc>();
+  for (const s of songs) {
+    const id = s.ownerId ?? SYSTEM_SEED_ID;
+    const o = owners.get(id) ?? {
+      id,
+      tokenHash: '',
+      nickname: s.ownerNickname ?? null,
+      joinedAt: now,
+      lastSeenAt: now,
+      acceptedCount: 0,
+    };
+    o.acceptedCount++;
+    owners.set(id, o);
+  }
+  // The system seed always exists, even when only curated songs were added.
+  if (!owners.has(SYSTEM_SEED_ID)) {
+    owners.set(SYSTEM_SEED_ID, {
       id: SYSTEM_SEED_ID,
       tokenHash: '',
       nickname: null,
       joinedAt: now,
       lastSeenAt: now,
-      acceptedCount: requests.length,
-    },
-  ];
+      acceptedCount: 0,
+    });
+  }
+  const participants = [...owners.values()];
   const recordingKeys: RecordingKeyDoc[] = requests.map((q) => ({
     key: q.canonicalKey,
     requestId: q.id,

@@ -8,7 +8,7 @@ import {
   type BreakWindow,
   type Candidate,
 } from '@qroove/scheduler';
-import { SYSTEM_SEED_ID, type RequestDoc } from '../db/types.js';
+import { fillerRank, type RequestDoc } from '../db/types.js';
 import type { Work } from './context.js';
 import {
   fromSchedulerHistory,
@@ -62,7 +62,7 @@ export const breakInProgress = (w: Work) =>
 export function recompute(w: Work, now: number): void {
   const e = w.event;
   const guestsFirst = e.guestsFirst !== false;
-  const filler = (r: RequestDoc) => Number(guestsFirst && r.ownerId === SYSTEM_SEED_ID);
+  const filler = (r: RequestDoc) => fillerRank(r.ownerId, guestsFirst);
   const live = e.state === 'ACTIVE' || e.state === 'PAUSED' || e.state === 'TRANSFERRING';
   if (!live) {
     e.reservation = null;

@@ -1,7 +1,7 @@
 import { DomainError, allowedStyles, type Provider, type StyleId } from '@qroove/contracts';
 import { countsTowardQuota } from '@qroove/scheduler';
 import {
-  SYSTEM_SEED_ID,
+  isPreloaded,
   type ParticipantDoc,
   type RecordingKeyDoc,
   type RequestDoc,
@@ -112,7 +112,7 @@ export function submitRequest(deps: Deps, input: SubmitInput) {
         other?.durationMs != null &&
         Math.abs(t.durationMs - other.durationMs) > 5000;
       if (lengthsDiffer) uncertain = true;
-      else if (other && other.ownerId === SYSTEM_SEED_ID && TAKEABLE.has(other.state)) {
+      else if (other && isPreloaded(other.ownerId) && TAKEABLE.has(other.state)) {
         starter = other;
         break;
       } else
@@ -132,7 +132,7 @@ export function submitRequest(deps: Deps, input: SubmitInput) {
     if (used >= e.rules.submissionLimit) throw new DomainError('QUOTA_FULL');
 
     if (starter) {
-      const seedOwner = await c.tx.getParticipant(SYSTEM_SEED_ID);
+      const seedOwner = await c.tx.getParticipant(starter.ownerId);
       const w = await loadWork(c);
       // Same request, new owner: it keeps its recording locks and now counts as a guest's song.
       const taken: RequestDoc = {

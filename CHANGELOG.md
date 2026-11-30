@@ -8,6 +8,7 @@ versioning: [SemVer](https://semver.org/).
 ### Changed
 
 - Every new event, not only the one-tap one, starts with starter songs from the house playlists for each of its genres (e.g. Bachata + Other gets the Bachata and Other starters; Salsa only gets just Salsa). An event made with imported playlist songs keeps only those.
+- Every event with Bachata also gets up to 60 shuffled songs from JBN's curated Bachata playlist, shown as added by **JBN**. They play after guests' requests and the house starters, so the radio fallback starts hours later.
 
 ### Fixed
 

@@ -666,7 +666,8 @@ describe('one-tap event', () => {
       body: { timezone: 'UTC', starter: true },
     });
     expect(again.json.seeded).toBe(20);
-    expect(f.calls).toHaveLength(2);
+    // The house lists were read once (the curated list is not mocked here, so it is retried).
+    expect(f.calls.filter((c) => String(c).includes('37i9dQZF1DXcBWIGoYBM5'))).toHaveLength(2);
 
     const ok = await t.api.admin('POST', id, '/admin/settings', {
       plannedDurationMin: 180,
