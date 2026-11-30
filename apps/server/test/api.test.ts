@@ -116,7 +116,7 @@ describe('events and admin session', () => {
   it('refuses a wrong admin secret at session exchange and sets hardened cookies', async () => {
     const { app } = await setup();
     const api = new Client(app);
-    const c = await api.call('POST', '/api/events', { body: { timezone: 'UTC' } });
+    const c = await api.call('POST', '/api/events', { body: { timezone: 'UTC', starter: false } });
     const bad = await api.call('POST', `/api/events/${c.json.eventId}/admin/session`, {
       body: { secret: 'x'.repeat(40) },
     });
@@ -528,7 +528,7 @@ describe('misc routes', () => {
   it('updates a draft, then freezes rules', async () => {
     const t = await testApp();
     apps.push(t.app);
-    const c = await t.api.call('POST', '/api/events', { body: { timezone: 'UTC' } });
+    const c = await t.api.call('POST', '/api/events', { body: { timezone: 'UTC', starter: false } });
     const id = c.json.eventId;
     await t.api.call('POST', `/api/events/${id}/admin/session`, {
       body: { secret: new URL(c.json.adminUrl).hash.slice(3) },
@@ -679,6 +679,26 @@ describe('one-tap event', () => {
     expect(st.json.rules.submissionLimit).toBe(30);
     const bad = await t.api.admin('POST', id, '/admin/settings', { name: 'x' });
     expect(bad.status).toBe(400);
+  });
+
+  it('adds starter songs to a custom event by default, from every genre of every segment', async () => {
+    const f = mockFetch({
+      'https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M': () => page('S'),
+      'https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5N': () => page('B'),
+    });
+    const t = await testApp({ fetch: f, env });
+    apps.push(t.app);
+    // Bachata + Other only: just the bachata house list (Other has none), no salsa.
+    const made = await t.api.call('POST', '/api/events', {
+      body: { timezone: 'UTC', plannedDurationMin: 120, enabledStyles: ['bachata', 'other'] },
+    });
+    expect(made.status).toBe(201);
+    expect(made.json.seeded).toBe(10);
+    // Opting out leaves the queue empty.
+    const none = await t.api.call('POST', '/api/events', {
+      body: { timezone: 'UTC', enabledStyles: ['salsa'], starter: false },
+    });
+    expect(none.json.seeded).toBe(0);
   });
 
   it('still creates the event when a house playlist cannot be read', async () => {

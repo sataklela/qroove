@@ -245,12 +245,16 @@ export function registerRoutes(app: FastifyInstance, ctx: ApiContext) {
       );
       if (problem) throw new DomainError('VALIDATION', problem);
     }
-    if (wantStarter && seeds.length === 0) {
-      const styles = (
-        body.segments?.[0]?.enabledStyles ??
-        body.enabledStyles ??
-        DEFAULT_ENABLED_STYLES
-      ).slice();
+    // Every new event starts with house-playlist songs unless the client opts out (`starter: false`)
+    // or the organiser brought their own songs. All genres of the event contribute, across segments.
+    if (wantStarter !== false && seeds.length === 0) {
+      const styles = [
+        ...new Set(
+          (
+            body.segments ?? [{ enabledStyles: body.enabledStyles ?? DEFAULT_ENABLED_STYLES }]
+          ).flatMap((s) => s.enabledStyles),
+        ),
+      ];
       const planned = body.plannedDurationMin ?? EVENT_LIMITS.defaultDurationMin;
       seeds = await starter.pick(
         styles,

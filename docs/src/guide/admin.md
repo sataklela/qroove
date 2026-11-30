@@ -21,7 +21,7 @@ its **room code** (`ABC-123`), which stays in the top bar of the organiser page 
 
 **Starter songs** come from two public playlists set by whoever runs the site ([ADR 0027](/adr/0027-starter-songs-guests-first)).
 Guests' requests play before them automatically, as they arrive, within each genre's turn; starter songs fill the
-gaps. If no house playlist is set, the event starts empty and the radio fallback covers the silence.
+gaps. Every new event gets them, one-tap or custom, for each genre it plays (only the genres you chose). If no house playlist is set, the event starts empty and the radio fallback covers the silence.
 
 ## Plan in detail (optional)
 

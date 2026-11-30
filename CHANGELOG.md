@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Every new event, not only the one-tap one, starts with starter songs from the house playlists for each of its genres (e.g. Bachata + Other gets the Bachata starters; Salsa only gets just Salsa). An event made with imported playlist songs keeps only those.
+
 ### Fixed
 
 - A phone held sideways: the organiser's Playing page scrolls, so the player card and **Start playing** are never cut off.

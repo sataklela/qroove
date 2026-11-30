@@ -74,7 +74,10 @@ export const CreateEventBody = z
       .array(PlaylistSong.extend({ style: StyleId }))
       .max(150)
       .optional(),
-    /** Pre-queue a few songs from the house playlists (ignored when `songs` is given). */
+    /**
+     * Pre-queue a few songs per genre from the house playlists. On by default; `false` opts out.
+     * Ignored when `songs` is given. `true` also fills in a default planned time (one-tap event).
+     */
     starter: z.boolean().optional(),
   })
   // Unknown fields (a client-supplied `name`, say) are an error, not silently dropped.
