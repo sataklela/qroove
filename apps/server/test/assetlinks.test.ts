@@ -20,7 +20,10 @@ describe('GET /.well-known/assetlinks.json', () => {
     expect(res.headers['content-type']).toMatch(/application\/json/);
     expect(res.json()).toEqual([
       {
-        relation: ['delegate_permission/common.handle_all_urls'],
+        relation: [
+          'delegate_permission/common.handle_all_urls',
+          'delegate_permission/common.get_login_creds',
+        ],
         target: {
           namespace: 'android_app',
           package_name: BRAND.android.packageId,
