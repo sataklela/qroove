@@ -223,7 +223,11 @@ export async function buildApp(
       ? []
       : [
           {
-            relation: ['delegate_permission/common.handle_all_urls'],
+            relation: [
+              'delegate_permission/common.handle_all_urls',
+              // Credential sharing between the site and the app (Play Console > Deep links).
+              'delegate_permission/common.get_login_creds',
+            ],
             target: {
               namespace: 'android_app',
               package_name: BRAND.android.packageId,
