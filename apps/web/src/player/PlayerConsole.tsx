@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BRAND } from '@qroove/config';
 import { createPortal } from 'react-dom';
-import { ChevronDown, FileAudio, FolderOpen, Volume2, WifiOff } from 'lucide-react';
+import {
+  ChevronDown,
+  ExternalLink,
+  FileAudio,
+  FolderOpen,
+  RotateCcw,
+  Volume2,
+  WifiOff,
+} from 'lucide-react';
 import { InfoTip } from '../shared/InfoTip';
 import { SignInButton } from '../shared/SignInButton';
 import { playerApi, type LeaseCreds } from '../admin/adminApi';
@@ -888,57 +896,65 @@ export function PlayerConsole({
             <p className="warning small">
               Nothing is playing: {reserved.title} has no player here.
             </p>
-            <label className="btn">
-              Choose a file for this song
-              <input
-                type="file"
-                accept="audio/*"
-                hidden
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f && isAudio(f)) {
-                    setFailed((old) => {
-                      const n = new Set(old);
-                      n.delete(reserved.id);
-                      return n;
-                    });
-                    setPicked((p) => ({ ...p, [reserved.id]: trackFromFile(f) }));
-                  }
-                  e.target.value = '';
-                }}
-              />
-            </label>
-            {failed.has(reserved.id) && sourceOf(reserved.sourceUrl) ? (
+            {/* One primary; the ways to find a player are icons on the right edge (names on long press). */}
+            <div className="row no-player-row">
               <button
-                className="btn"
-                onClick={() =>
-                  setFailed((old) => {
-                    const n = new Set(old);
-                    n.delete(reserved.id);
-                    return n;
-                  })
-                }
+                className="btn primary"
+                disabled={!canStart}
+                onClick={() => void manualStart(reserved.id)}
               >
-                Try the player again
+                Mark started
               </button>
-            ) : null}
-            {reserved.sourceUrl ? (
-              <a
-                className="btn"
-                href={reserved.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open the requester&apos;s link
-              </a>
-            ) : null}
-            <button
-              className="btn primary"
-              disabled={!canStart}
-              onClick={() => void manualStart(reserved.id)}
-            >
-              Mark started
-            </button>
+              <span className="row-edge">
+                <label className="btn icon-btn" data-name="Choose a file for this song">
+                  <FileAudio aria-hidden size={24} strokeWidth={1.75} />
+                  <span className="sr-only">Choose a file for this song</span>
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f && isAudio(f)) {
+                        setFailed((old) => {
+                          const n = new Set(old);
+                          n.delete(reserved.id);
+                          return n;
+                        });
+                        setPicked((p) => ({ ...p, [reserved.id]: trackFromFile(f) }));
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {failed.has(reserved.id) && sourceOf(reserved.sourceUrl) ? (
+                  <button
+                    className="btn icon-btn"
+                    aria-label="Try the player again"
+                    onClick={() =>
+                      setFailed((old) => {
+                        const n = new Set(old);
+                        n.delete(reserved.id);
+                        return n;
+                      })
+                    }
+                  >
+                    <RotateCcw aria-hidden size={24} strokeWidth={1.75} />
+                  </button>
+                ) : null}
+                {reserved.sourceUrl ? (
+                  <a
+                    className="btn icon-btn"
+                    aria-label="Open the requester's link"
+                    href={reserved.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink aria-hidden size={24} strokeWidth={1.75} />
+                  </a>
+                ) : null}
+              </span>
+            </div>
           </div>
         )
       ) : null}

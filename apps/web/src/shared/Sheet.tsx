@@ -25,6 +25,34 @@ export function Sheet({
     panel.current?.focus();
     return () => window.removeEventListener('keydown', close);
   }, [onClose]);
+  // Android's Back key (and the browser's back) closes the sheet instead of leaving the page:
+  // the open sheet holds one history entry; closing it any other way takes that entry back off.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const pushed = useRef(false);
+  const popped = useRef(false);
+  const live = useRef(false);
+  useEffect(() => {
+    live.current = true;
+    if (!pushed.current) {
+      pushed.current = true;
+      history.pushState({ ...(history.state as object), qsheet: true }, '');
+    }
+    const onPop = () => {
+      popped.current = true;
+      closeRef.current();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      live.current = false;
+      // Deferred: React's dev double-run remounts at once, and must not lose the entry.
+      setTimeout(() => {
+        if (live.current || popped.current) return;
+        if ((history.state as { qsheet?: boolean } | null)?.qsheet) history.back();
+      }, 0);
+    };
+  }, []);
   return (
     <div className="qsheet-root">
       <div className="qsheet-scrim" aria-hidden onClick={onClose} />

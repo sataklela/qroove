@@ -550,3 +550,22 @@ h2.card-title {
 .card.playback-bar.stack > .row {
   margin-top: 0;
 }
+
+/* No player for this song: the one primary on the left, the ways to find a player on the right edge. */
+.no-player-row {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.no-player-row .row-edge {
+  margin-left: auto;
+  display: flex;
+  gap: var(--spacing-1);
+}
+.no-player-row .icon-btn {
+  flex: none;
+  width: var(--size-target);
+  min-height: var(--size-target);
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
