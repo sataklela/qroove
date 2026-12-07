@@ -220,10 +220,10 @@ input:focus-visible {
   border-radius: var(--radius-full);
   background: var(--color-border-control);
 }
+/* The sheet rises, it does not fade: text is at full contrast from the first frame. */
 @keyframes q-rise {
   from {
     transform: translateY(24px);
-    opacity: 0;
   }
 }
 @keyframes q-fade {
@@ -232,7 +232,9 @@ input:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .qsheet,
+  .qsheet {
+    animation: none;
+  }
   .qsheet-scrim {
     animation: q-fade 150ms linear;
   }

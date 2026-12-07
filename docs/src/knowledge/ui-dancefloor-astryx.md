@@ -27,7 +27,7 @@ rule applies on phone, desktop and TV.
 | Icons first, names on long press                 | Icon-only controls carry `aria-label`; a long press shows the name for 2 s (`shared/names.ts`, coarse pointers only; `title` on hover).                                                                     |
 | Words only for law, errors and the primary label | Explanations move behind an (i) (`InfoTip`). Legal links stay as words.                                                                                                                                     |
 | 48px targets                                     | `--size-target: 48px` on every control.                                                                                                                                                                     |
-| Motion                                           | 175ms fast, 410ms medium, `cubic-bezier(.24,1,.4,1)`; reduced motion: opacity only, ≤ 200ms.                                                                                                                |
+| Motion                                           | 175ms fast, 410ms medium, `cubic-bezier(.24,1,.4,1)`; reduced motion: opacity only, ≤ 200ms. Sheets rise without fading, so their text is at full contrast from the first frame (axe runs mid-animation).   |
 
 ## Tokens (`tokens.css`)
 
@@ -49,7 +49,7 @@ rule applies on phone, desktop and TV.
 5. **Is there amber on screen that does not mean "now / here"?** Make it ink or secondary text. One Needle.
 6. **Does it open over the page?** Use `Sheet`, or call `useBackCloses(onClose)` in a custom overlay, so Back closes it.
 7. **Can it scroll out of sight?** A primary inside a scrolling card must stay visible (`position: sticky` at the card's bottom edge).
-8. **TV:** focused buttons grow 4%; do not let that make neighbours overlap (split pills turn it off), or the remote's spatial navigation skips them.
+8. **TV (WebView 90 on the CI emulator):** no `:has()` for anything that matters (Chrome 105+); flat buttons are checked by colour, not gradient. Focused buttons grow 4%; do not let that make neighbours overlap (split pills turn it off), or the remote's spatial navigation skips them.
 9. **Check:** dark + light, 412×915 portrait, 915×412 landscape, 320×568, 130% text, 960×540 TV; axe contrast (`tests/e2e/theme.spec.ts`); a real phone for Back and long press.
 
 ## Deviations from UnTXT's EDGE × Astryx
