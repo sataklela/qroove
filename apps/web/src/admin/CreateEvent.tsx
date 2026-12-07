@@ -1,5 +1,4 @@
 import {
-  BRAND,
   DEFAULT_ENABLED_STYLES,
   EVENT_LIMITS,
   RULE_DEFAULTS,
@@ -16,6 +15,7 @@ import {
   validateBreaks,
   type BreakSlot,
 } from '@qroove/contracts/breaks';
+import { InfoTip } from '../shared/InfoTip';
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../shared/api';
@@ -211,13 +211,8 @@ export default function CreateEvent() {
     <form className="planner" onSubmit={(e) => void submit(e)} noValidate>
       <header className="planner-head">
         <div>
-          <h1>
-            <span className="logo-badge" aria-hidden="true">
-              Q
-            </span>
-            {BRAND.product} <span className="pill gold-pill">Planner</span>
-          </h1>
-          <p className="muted small">Plan the evening, then let everyone add music.</p>
+          {/* The header carries the mark; the page names only what it is for. */}
+          <h1>Plan the evening</h1>
         </div>
         <label className="sync-pill">
           <input
@@ -287,9 +282,9 @@ export default function CreateEvent() {
       <section className="card stack" aria-labelledby="pl-flow">
         <div>
           <h2 id="pl-flow">Visual event progression</h2>
-          <p className="muted small">
+          <InfoTip label="About the progression">
             The rotation the queue will follow, worked out from the settings below.
-          </p>
+          </InfoTip>
         </div>
         <ProgressionFlow plannedMin={planned} breaks={breaks} parts={rotation} ratio={ratioParts} />
         <TimelineBar

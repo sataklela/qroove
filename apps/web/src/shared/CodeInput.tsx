@@ -57,7 +57,8 @@ export function CodeInput({
             ref={(el) => {
               refs.current[i] = el;
             }}
-            className="code-box"
+            // The Needle: the next box to fill carries the one amber mark (Dancefloor × Astryx).
+            className={`code-box${i === Math.min(value.length, length - 1) && value.length < length ? ' next' : ''}`}
             value={c}
             inputMode="text"
             autoCapitalize="characters"

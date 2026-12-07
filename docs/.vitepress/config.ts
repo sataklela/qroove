@@ -54,7 +54,10 @@ export default defineConfig({
       },
       {
         text: 'Knowledge',
-        items: [{ text: 'PWA → Play-ready Android app', link: '/knowledge/pwa-to-play-store' }],
+        items: [
+          { text: 'PWA → Play-ready Android app', link: '/knowledge/pwa-to-play-store' },
+          { text: 'UI: Dancefloor × Astryx', link: '/knowledge/ui-dancefloor-astryx' },
+        ],
       },
       { text: 'API', items: [{ text: 'Reference', link: '/api/reference' }] },
       {
@@ -111,6 +114,7 @@ export default defineConfig({
             text: '0029 Android app (Capacitor), gapless on a weak network',
             link: '/adr/0029-android-capacitor',
           },
+          { text: '0030 UI: Dancefloor × Astryx', link: '/adr/0030-ui-dancefloor-astryx' },
         ],
       },
       {

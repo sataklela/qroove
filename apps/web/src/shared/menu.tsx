@@ -1,11 +1,13 @@
 import type { RulesSnapshot } from '@qroove/contracts';
 import { BRAND, genresOf } from '@qroove/config';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ConnectionBadge } from '../attendee/ConnectionBadge';
 import { GenreDot, StyleSwatches } from './Genre';
 import type { Connection } from './useEventStream';
-import { ThemeToggle } from './ThemeToggle';
+import { BookOpen, ListMusic, Menu, Moon, Sun, Tv } from 'lucide-react';
+import { Sheet } from './Sheet';
+import { currentTheme, setTheme } from './storage';
 import { setWallForced, useConsoleLayout } from '../admin/layout';
 
 interface HeaderEvent {
@@ -82,92 +84,97 @@ export function RulesList({ rules }: { rules: RulesSnapshot }) {
   );
 }
 
-const Burger = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="24"
-    height="24"
-    aria-hidden="true"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-  >
-    <path d="M4 6h16M4 12h16M4 18h16" />
-  </svg>
-);
-
-/** Top-right controls: the sun/moon toggle and the three-line menu (Docs, Privacy, Source; rules on event pages). */
+/**
+ * Top-right: one control, More (Dancefloor × Astryx: one header control, the rest concealed). It
+ * opens a sheet from the bottom edge: the event's rules, the big-screen view on the console, the
+ * light/dark switch, then docs and legal. Rows lead with an icon and keep their word: a list of
+ * settings is read, not recognised.
+ */
 export function AppMenu() {
   const {
     event: { rules },
   } = useContext(RulesCtx);
   const [open, setOpen] = useState(false);
   const [showRules, setShowRules] = useState(false);
+  const [theme, setThemeState] = useState(currentTheme);
   const layout = useConsoleLayout();
   // The organiser console marks the body; only there does the big-screen view apply.
   const onConsole = open && document.body.classList.contains('console');
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  const next = theme === 'dark' ? 'light' : 'dark';
   return (
     <div className="menu">
-      <ThemeToggle />
       <button
         type="button"
         className="btn ghost icon-btn"
         aria-label="Menu"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="app-menu"
         onClick={() => setOpen(!open)}
       >
-        <Burger />
+        <Menu aria-hidden size={24} strokeWidth={1.75} />
       </button>
       {open ? (
-        <div id="app-menu" className="menu-panel card" role="group" aria-label="Menu">
-          {rules ? (
-            <div>
+        <Sheet id="app-menu" label="Menu" onClose={close}>
+          <div className="menu-panel" role="group" aria-label="Menu">
+            {rules ? (
+              <div>
+                <button
+                  type="button"
+                  className="btn ghost menu-row"
+                  aria-expanded={showRules}
+                  onClick={() => setShowRules(!showRules)}
+                >
+                  <ListMusic aria-hidden size={22} strokeWidth={1.75} /> Session rules
+                </button>
+                {showRules ? <RulesList rules={rules} /> : null}
+              </div>
+            ) : null}
+            {onConsole ? (
               <button
                 type="button"
-                className="btn ghost"
-                aria-expanded={showRules}
-                onClick={() => setShowRules(!showRules)}
+                className="btn ghost menu-row"
+                aria-pressed={layout === 'wall'}
+                onClick={() => {
+                  setWallForced(layout !== 'wall');
+                  close();
+                }}
               >
-                Session rules {showRules ? '▴' : '▾'}
+                <Tv aria-hidden size={22} strokeWidth={1.75} /> Big-screen view:{' '}
+                {layout === 'wall' ? 'on' : 'off'}
               </button>
-              {showRules ? <RulesList rules={rules} /> : null}
-            </div>
-          ) : null}
-          {onConsole ? (
+            ) : null}
             <button
               type="button"
-              className="btn ghost"
-              aria-pressed={layout === 'wall'}
+              className="btn ghost menu-row"
               onClick={() => {
-                setWallForced(layout !== 'wall');
-                setOpen(false);
+                setTheme(next);
+                setThemeState(next);
               }}
             >
-              Big-screen view: {layout === 'wall' ? 'on' : 'off'}
+              {next === 'light' ? (
+                <Sun aria-hidden size={22} strokeWidth={1.75} />
+              ) : (
+                <Moon aria-hidden size={22} strokeWidth={1.75} />
+              )}
+              {next === 'light' ? 'Light mode' : 'Dark mode'}
             </button>
-          ) : null}
-          <a href={BRAND.docsPath} className="btn ghost">
-            Docs
-          </a>
-          <Link to="/privacy" className="btn ghost" onClick={() => setOpen(false)}>
-            Privacy
-          </Link>
-          <Link to="/terms" className="btn ghost" onClick={() => setOpen(false)}>
-            Terms
-          </Link>
-          <a href={BRAND.repoUrl} className="btn ghost" rel="noopener">
-            Source
-          </a>
-        </div>
+            <a href={BRAND.docsPath} className="btn ghost menu-row">
+              <BookOpen aria-hidden size={22} strokeWidth={1.75} /> Docs
+            </a>
+            <hr className="menu-rule" />
+            <Link to="/privacy" className="btn ghost menu-row menu-legal" onClick={close}>
+              Privacy
+            </Link>
+            <Link to="/terms" className="btn ghost menu-row menu-legal" onClick={close}>
+              Terms
+            </Link>
+            <a href={BRAND.repoUrl} className="btn ghost menu-row menu-legal" rel="noopener">
+              Source
+            </a>
+          </div>
+        </Sheet>
       ) : null}
     </div>
   );

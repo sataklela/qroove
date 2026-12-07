@@ -40,6 +40,13 @@ android {
         }
     }
     buildTypes {
+        // "Qroove Alpha": a debug build under its own id that loads the dev server
+        // (localhost:5173 through `adb reverse`), for UI work on a real phone. Never published.
+        alpha {
+            initWith debug
+            applicationIdSuffix '.alpha'
+            matchingFallbacks = ['debug']
+        }
         release {
             if (ksPath) signingConfig signingConfigs.release
             // R8 shrinks the app; Play gets mapping.txt (deobfuscation) and native debug symbols.

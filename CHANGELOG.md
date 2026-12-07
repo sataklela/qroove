@@ -5,6 +5,22 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-07
+
+### Changed
+
+- **New look: Dancefloor × Astryx** (ADR 0030). One main button per screen; less-used things in sheets that rise from the bottom; icon buttons named on a long press; one amber mark (the Needle) for "now / here"; the queue as one flat list. Night is the default, daylight is warm paper with ink buttons.
+- New fonts: Atkinson Hyperlegible Next for text and Atkinson Hyperlegible Mono for room codes and clocks (0/O and 1/I are easy to tell apart). Song titles keep Bricolage Grotesque.
+- The header has one Menu button; Light/Dark mode, Docs and the legal links are inside it.
+- Organiser console: pause is an icon at the end of the Next line (long press: *Pause after this song*); *Resume Playback* is now *Resume*. When a song has no player, *Mark started* is the one button, with file / retry / link as icons beside it.
+- The planner's heading is *Plan the evening*; its explanation is behind an (i).
+
+### Fixed
+
+- Android Back closes an open sheet (menu, Add a song) instead of leaving the page.
+- Sideways and with large text, *Start playing* stays visible in the player card.
+- Footer text in light mode meets contrast.
+
 ### Changed
 
 - Every new event, not only the one-tap one, starts with starter songs from the house playlists for each of its genres (e.g. Bachata + Other gets the Bachata and Other starters; Salsa only gets just Salsa). An event made with imported playlist songs keeps only those.

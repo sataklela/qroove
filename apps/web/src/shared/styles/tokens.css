@@ -1,0 +1,90 @@
+/* Qroove theme "Dancefloor × Astryx": Qroove's palette and its Needle, in Astryx's token names.
+   Design and rules: docs/src/knowledge/ui-dancefloor-astryx.md. Site and app share it (one codebase).
+   Never hard-code what a token names. Loaded before base.css; base.css's old names point here. */
+
+:root {
+  /* Spacing: Astryx's 4px scale. */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  /* Shape: Astryx's radius scale. */
+  --radius-inner: 8px;
+  --radius-element: 12px;
+  --radius-container: 16px;
+  --radius-page: 28px;
+  --radius-full: 9999px;
+  /* Touch: Android's 48dp, not Astryx's pointer sizes. */
+  --size-target: 48px;
+  /* Motion: Astryx's durations and easing. Reduced motion: opacity only, ≤ 200ms. */
+  --duration-fast: 175ms;
+  --duration-medium: 410ms;
+  --duration-slow: 975ms;
+  --duration-exit: 175ms;
+  --ease-standard: cubic-bezier(0.24, 1, 0.4, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6);
+  /* Type: Astryx's editorial scale (base 16, ratio 1.25). */
+  --font-family-body:
+    'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family-display: 'Bricolage Grotesque Variable', var(--font-family-body);
+  /* Room codes and clocks: every 0/O and 1/I/l told apart, digits the same width. */
+  --font-family-code: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+  --font-size-sm: 13px;
+  --font-size-base: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 25px;
+  --font-size-2xl: 31px;
+  --font-size-3xl: 39px;
+
+  /* Colour, night (the default: Qroove runs in dark rooms). */
+  --color-background-body: #0f0d14; /* the floor */
+  --color-background-surface: #17141e;
+  --color-background-card: #201c2a;
+  --color-background-muted: #2a2536;
+  --color-text-primary: #f7f2e8; /* 17:1 */
+  --color-text-secondary: #ada6bd; /* 8:1 */
+  --color-icon-primary: #f7f2e8;
+  --color-icon-secondary: #ada6bd;
+  --color-accent: #f5a524; /* the Q's gold: the one filled button */
+  --color-on-accent: #17141f; /* 8.9:1 */
+  --color-border: rgb(247 242 232 / 0.1);
+  --color-border-control: rgb(247 242 232 / 0.3);
+  --color-overlay: rgb(0 0 0 / 0.6);
+  /* The Needle: one amber mark per screen that says "now" or "here". */
+  --color-needle: #f5a524;
+  --color-needle-state: #f5a524; /* 9:1 on the floor */
+  --color-danger: #f87171;
+  --color-success: #4ade80;
+  --shadow-low: none;
+  --shadow-med: 0 6px 20px rgb(0 0 0 / 0.45);
+  --shadow-high: 0 -8px 32px rgb(0 0 0 / 0.55);
+}
+
+:root[data-theme='light'] {
+  /* Daylight: for organisers planning at a desk. */
+  --color-background-body: #f7f2e8;
+  --color-background-surface: #fffcf6;
+  --color-background-card: #efe8da;
+  --color-background-muted: #e6ddcc;
+  --color-text-primary: #17141f; /* 16:1 */
+  --color-text-secondary: #5c566a; /* 6:1 */
+  --color-icon-primary: #17141f;
+  --color-icon-secondary: #5c566a;
+  --color-accent: #17141f; /* on paper the filled button is ink; gold stays the Needle */
+  --color-on-accent: #f7f2e8;
+  --color-border: rgb(23 20 31 / 0.1);
+  --color-border-control: rgb(23 20 31 / 0.3);
+  --color-overlay: rgb(23 20 31 / 0.4);
+  --color-needle: #f5a524; /* decoration only on paper (2:1) */
+  --color-needle-state: #8f5800; /* gold that carries meaning (5.3:1) */
+  --color-danger: #c81e1e;
+  --color-success: #15803d;
+  --shadow-low: 0 1px 2px rgb(23 20 31 / 0.06);
+  --shadow-med: 0 6px 20px rgb(23 20 31 / 0.12);
+  --shadow-high: 0 -8px 32px rgb(23 20 31 / 0.18);
+}

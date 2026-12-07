@@ -1,0 +1,598 @@
+/* =============================================================================================
+   "Dancefloor × Astryx" (2026-12-07): Astryx's component anatomy and Qroove's Needle, over base.css.
+   Rules and the decision tree: docs/src/knowledge/ui-dancefloor-astryx.md. Tokens: tokens.css.
+   Loaded last, unlayered (base.css is unlayered; a layer would lose to it). Old WebViews (TV,
+   Chrome < 111): nothing here needs color-mix(), :has() or container queries to work.
+   ============================================================================================= */
+
+body {
+  font-family: var(--font-family-body);
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--color-needle-state);
+  outline-offset: 3px;
+}
+a {
+  color: var(--color-needle-state);
+}
+
+/* ---- Buttons: Astryx Button anatomy, at a 48px target ---------------------------------------
+   Flat faces (the old tactile gradient is gone): filled = the one primary per screen; tonal =
+   secondary; ghost = icon buttons and rows. Press = a quick scale, not a shadow change. */
+.btn {
+  min-height: var(--size-target);
+  padding: 0 var(--spacing-5);
+  gap: var(--spacing-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-background-muted);
+  color: var(--color-text-primary);
+  box-shadow: none;
+  font-family: var(--font-family-body);
+  font-weight: 600;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+.btn.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: var(--shadow-low);
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--color-icon-primary);
+}
+.btn.danger {
+  background: var(--color-danger);
+  color: var(--color-background-body);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled):not([aria-disabled='true']) {
+    transform: none;
+    filter: none;
+    box-shadow: none;
+    background: var(--color-background-card);
+  }
+  .btn.primary:hover:not(:disabled) {
+    background: var(--color-accent);
+    opacity: 0.9;
+  }
+  .btn.ghost:hover:not(:disabled) {
+    background: var(--color-border);
+  }
+}
+.btn:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(0.96);
+  filter: none;
+  box-shadow: none;
+}
+.btn[aria-pressed='true'] {
+  transform: none;
+  box-shadow: inset 0 0 0 2px var(--color-needle-state);
+}
+.btn:disabled {
+  background: var(--color-background-muted);
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+}
+.btn.small {
+  min-height: 40px;
+  padding: 0 var(--spacing-4);
+  font-size: var(--font-size-sm);
+}
+/* Icon buttons: a 48px circle, the glyph 24px (Lucide, 1.75 stroke: Astryx's own icon set). */
+.icon-btn,
+.btn.icon-btn {
+  width: var(--size-target);
+  min-width: var(--size-target);
+  height: var(--size-target);
+  padding: 0;
+  border-radius: var(--radius-full);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled) {
+    transform: none;
+    opacity: 0.8;
+  }
+}
+
+/* A filled pill with a second action on its right edge (EDGE's active edge). */
+.split-pill {
+  display: inline-flex;
+  align-items: stretch;
+  /* A real 2px seam, not a border: the TV remote's spatial navigation needs the halves apart. */
+  gap: 2px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-low);
+}
+.split-pill > .btn {
+  margin: 0;
+  box-shadow: none;
+}
+.split-pill > .btn:first-child {
+  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  padding-right: var(--spacing-4);
+}
+.split-pill > .split-pill-edge {
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  padding: 0 var(--spacing-4) 0 var(--spacing-3);
+}
+
+/* ---- Inputs ------------------------------------------------------------------------------- */
+input,
+input[type='text'],
+input:not([type]),
+input[type='url'],
+select,
+textarea {
+  min-height: var(--size-target);
+  border: 0;
+  border-radius: var(--radius-element);
+  background: var(--color-background-card);
+  color: var(--color-text-primary);
+  box-shadow: inset 0 0 0 1px var(--color-border-control);
+}
+input:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-needle-state);
+  outline: none;
+}
+
+/* ---- Header: the mark, the event, one control ------------------------------------------- */
+.topbar {
+  background: transparent;
+  padding: calc(var(--spacing-1) + var(--inset-top)) var(--spacing-2) var(--spacing-1)
+    var(--spacing-3);
+  min-height: calc(56px + var(--inset-top));
+}
+.event-token {
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+.room-code,
+.room-code-chip {
+  font-family: var(--font-family-code);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Footer: who we are, quietly; no surface of its own ---------------------------------- */
+.footer {
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+/* ---- Sheet (More, Add a song): rises from the bottom edge --------------------------------- */
+.qsheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.qsheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--color-overlay);
+  animation: q-fade var(--duration-fast) var(--ease-standard);
+}
+.qsheet {
+  position: relative;
+  max-height: 75vh;
+  max-height: 75dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  width: min(36rem, 100%);
+  margin: 0 auto;
+  padding: 0 var(--spacing-4) calc(var(--spacing-4) + var(--inset-bottom));
+  background: var(--color-background-surface);
+  border-radius: var(--radius-page) var(--radius-page) 0 0;
+  box-shadow: var(--shadow-high);
+  animation: q-rise var(--duration-medium) var(--ease-standard);
+}
+.qsheet:focus {
+  outline: none;
+}
+.qsheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: var(--size-target);
+  background: var(--color-background-surface);
+}
+.qsheet-grip {
+  position: absolute;
+  left: 50%;
+  top: var(--spacing-2);
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-control);
+}
+/* The sheet rises, it does not fade: text is at full contrast from the first frame. */
+@keyframes q-rise {
+  from {
+    transform: translateY(24px);
+  }
+}
+@keyframes q-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qsheet {
+    animation: none;
+  }
+  .qsheet-scrim {
+    animation: q-fade 150ms linear;
+  }
+}
+
+/* More: rows lead with an icon; legal last, below a rule. */
+.qsheet .menu-panel {
+  position: static;
+  width: auto;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.menu-row,
+.menu-panel .btn {
+  justify-content: flex-start;
+  gap: var(--spacing-4);
+  width: 100%;
+  padding: 0 var(--spacing-3);
+  border-radius: var(--radius-element);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+.menu-legal {
+  min-height: 40px;
+  padding-left: calc(var(--spacing-3) + 22px + var(--spacing-4));
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.menu-rule {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  margin: var(--spacing-2) 0;
+}
+
+/* ---- Long-press names ------------------------------------------------------------------- */
+.name-tip {
+  position: fixed;
+  z-index: 100;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-inner);
+  background: var(--color-text-primary);
+  color: var(--color-background-body);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.name-tip.on {
+  opacity: 1;
+}
+
+/* ---- Landing: one event, the code ------------------------------------------------------- */
+.landing h1 {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  letter-spacing: -0.01em;
+}
+/* The page holds one thing, so it sits in the optical centre. */
+.layout main:has(> .landing) {
+  justify-content: center;
+  padding-bottom: 12vh;
+}
+.landing-code {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  width: 100%;
+}
+.code-input {
+  gap: var(--spacing-1);
+}
+input.code-box {
+  border: 0;
+  width: min(3rem, 12vw);
+  height: 3.6rem;
+  border-radius: var(--radius-element);
+  background: var(--color-background-card);
+  box-shadow: inset 0 0 0 1px var(--color-border-control);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  caret-color: var(--color-needle);
+}
+/* The Needle: the box that takes the next character. */
+input.code-box.next {
+  box-shadow:
+    inset 0 0 0 1px var(--color-border-control),
+    inset 0 -3px 0 var(--color-needle);
+}
+.code-sep {
+  font-family: var(--font-family-code);
+  color: var(--color-text-secondary);
+}
+.landing-scan {
+  flex: none;
+  color: var(--color-icon-secondary);
+}
+.landing-actions {
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.landing-actions .btn.primary.landing-host {
+  padding: 0 var(--spacing-4) 0 var(--spacing-6);
+  min-height: 56px;
+  font-size: var(--font-size-lg);
+}
+.landing-actions .split-pill-edge {
+  min-height: 56px;
+}
+
+/* ---- Hero: the song's progress is the Needle ------------------------------------------- */
+.hero-progress .bar span {
+  background: var(--color-needle);
+}
+.hero-title {
+  font-family: var(--font-family-display);
+}
+.hero-progress .times,
+.timer,
+.quota {
+  font-family: var(--font-family-code);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Guest deck: the song is the hero; the queue is one continuous list ------------------
+   EDGE's Continuation: no box inside a box. Rows are text on the floor with a hairline
+   between them; the scroller has no surface of its own. */
+.queue {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+.qrow {
+  border-radius: 0;
+  margin: 0;
+  background: var(--color-background-body);
+  border-bottom: 1px solid var(--color-border);
+}
+.qrow-fg {
+  background: var(--color-background-body);
+}
+.qrow:not(.swipe),
+.qrow-body {
+  padding: var(--spacing-3) var(--spacing-1);
+}
+.qrow .title {
+  font-weight: 600;
+}
+/* Your own songs: a gold edge (the Needle says "yours, here"). */
+.qrow.mine .qrow-fg,
+.qrow.mine:not(.swipe) {
+  box-shadow: inset 3px 0 0 var(--color-needle);
+}
+.qrow.mine:not(.swipe),
+.qrow.mine .qrow-body {
+  padding-left: var(--spacing-4);
+}
+.deck-head {
+  padding: 0 var(--spacing-1);
+}
+.deck-label {
+  font-size: var(--font-size-sm);
+}
+/* Status: a dot and a word, no outline (the word is needed: colour is never the only clue). */
+.status-pill {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: var(--font-size-sm);
+}
+.status-pill.live,
+.status-pill.warn,
+.status-pill.down,
+.status-pill.idle {
+  background: transparent;
+}
+.add-bar {
+  min-height: 56px;
+  border-radius: var(--radius-full);
+  padding: 0 var(--spacing-6);
+  font-size: var(--font-size-lg);
+}
+.add-bar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.add-bar .quota {
+  font-size: var(--font-size-base);
+  opacity: 0.8;
+}
+/* The pager's current page is the Needle. */
+.pager-dots .dot[aria-selected='true']::before {
+  background: var(--color-needle);
+}
+
+/* Notes and warnings: words on the floor, a small icon-free line; the amber bar is retired
+   (amber is the Needle's alone). Errors keep their own colour. */
+.warning,
+.notice {
+  border-left: 0;
+  background: transparent;
+  padding: var(--spacing-2) 0;
+  color: var(--color-text-secondary);
+}
+.error {
+  color: var(--color-danger);
+}
+.menu-panel .menu-legal {
+  min-height: 40px;
+  padding-left: calc(var(--spacing-3) + 22px + var(--spacing-4));
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.add-sheet .card-head {
+  align-items: center;
+}
+.add-sheet .quota,
+.card-head .quota {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+}
+
+/* ---- Planner: wheels. The selection band is ink, not gold: three wheels would be three Needles. */
+.wheel-band {
+  border-color: var(--color-text-primary);
+  border-width: 1px;
+  background: var(--color-border);
+  border-radius: var(--radius-inner);
+}
+.planner-head h1 {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-2xl);
+}
+.card {
+  background: var(--color-background-surface);
+  box-shadow: var(--shadow-low);
+  border-radius: var(--radius-container);
+}
+.card h2,
+h2.card-title {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  color: var(--color-text-primary);
+  letter-spacing: -0.01em;
+}
+
+/* ---- Organiser console ------------------------------------------------------------------
+   The player card holds the one primary (Start / Resume). The Next line and its controls sit
+   on the floor below, not in a second card. */
+.playback-bar.card {
+  background: transparent;
+  box-shadow: none;
+  padding: var(--spacing-2) var(--spacing-1);
+}
+.playback-bar .row {
+  justify-content: flex-end;
+}
+.next-line {
+  color: var(--color-text-secondary);
+}
+.player-console .btn.primary {
+  min-height: 56px;
+  padding: 0 var(--spacing-8);
+  font-size: var(--font-size-lg);
+}
+.card.playback-bar .btn {
+  min-height: var(--size-target);
+  font-size: var(--font-size-base);
+}
+.card.playback-bar .btn.icon-btn {
+  flex: none;
+  width: var(--size-target);
+  padding: 0;
+}
+.card.playback-bar .next-line {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+.card.playback-bar .next-line .nl-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Next song on the left, its controls on the right edge of the same line. */
+.card.playback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-2);
+}
+.card.playback-bar > * {
+  flex: 1 1 100%;
+}
+.card.playback-bar > .next-line {
+  flex: 1 1 0;
+}
+.card.playback-bar > .row {
+  flex: none;
+  margin-top: 0;
+}
+.card.playback-bar.stack > .row {
+  margin-top: 0;
+}
+
+/* No player for this song: the one primary on the left, the ways to find a player on the right edge. */
+.no-player-row {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.no-player-row .row-edge {
+  margin-left: auto;
+  display: flex;
+  gap: var(--spacing-1);
+}
+.no-player-row .icon-btn {
+  flex: none;
+  width: var(--size-target);
+  min-height: var(--size-target);
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* The Add sheet's guidance line is a word, not a mark: no gold bar (the Needle is elsewhere). */
+.validation,
+.add-sheet .validation {
+  border-left: 0;
+  background: transparent;
+  padding-inline: 0;
+  color: var(--color-text-secondary);
+}
+
+/* The player card scrolls inside a share of the screen; its one primary must never scroll out of
+   sight (landscape, large text). It sticks to the card's bottom edge. */
+.player-console .btn.primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  box-shadow: 0 -12px 16px var(--color-background-surface);
+}
+
+/* TV: a focused button grows 4%, which would spread one half of the split pill over the other and
+   hide its neighbour from the remote's spatial navigation. Inside the pill the 4px ring marks focus. */
+html[data-tv] .split-pill > .btn:focus,
+html[data-tv] .split-pill > .btn:focus-visible {
+  transform: none;
+}

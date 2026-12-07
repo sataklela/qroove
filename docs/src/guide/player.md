@@ -20,7 +20,7 @@ projector**.
 
 ## Pausing and skipping
 
-**Pause At End of Current Song** lets the song finish, then holds the queue. **Resume Playback** starts the next song. **Skip** asks twice, because the song is lost and the queue changes.
+**Pause** (the pause icon; long press shows "Pause after this song") lets the song finish, then holds the queue. **Resume** starts the next song. **Skip** asks twice, because the song is lost and the queue changes.
 
 ## Starting
 

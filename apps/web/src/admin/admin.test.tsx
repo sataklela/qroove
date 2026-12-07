@@ -648,7 +648,7 @@ describe('AdminPage', () => {
     expect(within(pages[0]!).getByRole('region', { name: 'Queue' }).className).toContain('queue');
     expect(within(pages[1]!).getByRole('img', { name: /QR code/ })).toBeInTheDocument();
     expect(within(pages[1]!).queryByRole('region', { name: 'Playback' })).toBeNull(); // swiping shows the QR instead
-    const pause = screen.getByRole('button', { name: 'Pause At End of Current Song' });
+    const pause = screen.getByRole('button', { name: 'Pause after this song' });
     expect(pause).toBeInTheDocument();
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label'))).toEqual([
       'Playing',
@@ -661,7 +661,7 @@ describe('AdminPage', () => {
     ok();
     const user = userEvent.setup();
     page();
-    await user.click(await screen.findByRole('button', { name: 'Pause At End of Current Song' }));
+    await user.click(await screen.findByRole('button', { name: 'Pause after this song' }));
     await waitFor(() => expect(calls.some((c) => c.url.endsWith('/admin/pause'))).toBe(true));
     expect(calls.find((c) => c.url.endsWith('/admin/pause'))!.headers['x-qroove-csrf']).toBe(
       'csrf-token',

@@ -1,26 +1,18 @@
+/* Old names, kept so every rule below follows the tokens (tokens.css, "Dancefloor × Astryx"). */
 :root {
-  --bg: #121216;
-  --surface: #1b1b22;
-  --border: #2a2a35;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --accent: #f59e0b;
-  --accent-text: #121216;
-  --queue-bg: #1c2540; /* a cool blue-grey, distinct from the warm card surface */
-  --btn-bg: #34343f; /* lighter than the page and cards, so buttons read as buttons */
-  --radius: 12px;
+  --bg: var(--color-background-body);
+  --surface: var(--color-background-surface);
+  --border: var(--color-border);
+  --text: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --accent: var(--color-needle-state);
+  --accent-text: var(--color-on-accent);
+  --queue-bg: var(--color-background-surface);
+  --btn-bg: var(--color-background-muted);
+  --radius: var(--radius-element);
   color-scheme: dark;
 }
 :root[data-theme='light'] {
-  --border: #d6cde3;
-  --bg: #fffbfe;
-  --surface: #f3edf7;
-  --text: #1c1b1f;
-  --muted: #5f5b66;
-  --accent: #9a5b00;
-  --accent-text: #fff;
-  --queue-bg: #dce6f7;
-  --btn-bg: #e1d8ee;
   color-scheme: light;
 }
 * {
@@ -39,12 +31,7 @@ body {
   padding-inline: var(--inset-left) var(--inset-right);
   background: var(--bg);
   color: var(--text);
-  font:
-    16px/1.5 system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font: var(--font-size-base) / 1.5 var(--font-family-body);
 }
 a {
   color: var(--accent);
@@ -2521,22 +2508,16 @@ html[data-tv] .player-console {
    is needed for the page to work; each degrades to a plain, readable layout.
    ============================================================================================= */
 :root {
-  --font-display:
-    'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --fs-display: clamp(1.6rem, 1.1rem + 2.4vw, 2.6rem);
-  --fs-title: clamp(1.3rem, 1rem + 1.4vw, 1.9rem);
-  --surface-1: #17171d;
-  --surface-2: #1f1f27;
-  --surface-3: #2a2a34;
-  --radius-lg: 20px;
-  --shadow-soft: 0 10px 30px rgb(0 0 0 / 0.35);
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-:root[data-theme='light'] {
-  --surface-1: #f7f2fa;
-  --surface-2: #efe7f5;
-  --surface-3: #e4d9ee;
-  --shadow-soft: 0 10px 30px rgb(60 40 90 / 0.12);
+  /* Dancefloor's names, now pointing at the tokens. */
+  --font-display: var(--font-family-display);
+  --fs-display: clamp(var(--font-size-2xl), 1.1rem + 2.4vw, 2.6rem);
+  --fs-title: clamp(var(--font-size-lg), 1rem + 1.4vw, 1.9rem);
+  --surface-1: var(--color-background-surface);
+  --surface-2: var(--color-background-card);
+  --surface-3: var(--color-background-muted);
+  --radius-lg: var(--radius-container);
+  --shadow-soft: var(--shadow-med);
+  --ease-out: var(--ease-standard);
 }
 h1,
 h2.card-title,
