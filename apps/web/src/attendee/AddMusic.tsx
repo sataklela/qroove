@@ -1,3 +1,4 @@
+import { useBackCloses } from '../shared/Sheet';
 import { ClipboardPaste, X } from 'lucide-react';
 import { GENRES, STYLE_PRESETS, type GenreId } from '@qroove/config';
 import { allowedStyles, type EventPublicView } from '@qroove/contracts';
@@ -59,6 +60,7 @@ export function AddMusic({
       return [];
     }
   });
+  useBackCloses(onClose);
   const [loadedPlaylist, setLoadedPlaylist] = useState<string | null>(null);
   // Must stay stable: PlaylistInput reports tracks from an effect keyed on this function.
   const onTracks = useCallback((_id: string, tracks: PlaylistSong[]) => {

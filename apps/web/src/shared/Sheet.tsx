@@ -25,10 +25,40 @@ export function Sheet({
     panel.current?.focus();
     return () => window.removeEventListener('keydown', close);
   }, [onClose]);
-  // Android's Back key (and the browser's back) closes the sheet instead of leaving the page:
-  // the open sheet holds one history entry; closing it any other way takes that entry back off.
+  useBackCloses(onClose);
+  return (
+    <div className="qsheet-root">
+      <div className="qsheet-scrim" aria-hidden onClick={onClose} />
+      <div
+        ref={panel}
+        id={id}
+        className="qsheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+      >
+        <div className="qsheet-head">
+          <span className="qsheet-grip" aria-hidden />
+          <button type="button" className="btn ghost icon-btn" aria-label="Close" onClick={onClose}>
+            <X aria-hidden size={22} strokeWidth={1.75} />
+          </button>
+        </div>
+        <div className="qsheet-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Android's Back key (and the browser's back) closes an open sheet instead of leaving the page:
+ * the sheet holds one history entry; closing it any other way takes that entry back off.
+ */
+export function useBackCloses(onClose: () => void) {
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
   const pushed = useRef(false);
   const popped = useRef(false);
   const live = useRef(false);
@@ -53,26 +83,4 @@ export function Sheet({
       }, 0);
     };
   }, []);
-  return (
-    <div className="qsheet-root">
-      <div className="qsheet-scrim" aria-hidden onClick={onClose} />
-      <div
-        ref={panel}
-        id={id}
-        className="qsheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        tabIndex={-1}
-      >
-        <div className="qsheet-head">
-          <span className="qsheet-grip" aria-hidden />
-          <button type="button" className="btn ghost icon-btn" aria-label="Close" onClick={onClose}>
-            <X aria-hidden size={22} strokeWidth={1.75} />
-          </button>
-        </div>
-        <div className="qsheet-body">{children}</div>
-      </div>
-    </div>
-  );
 }

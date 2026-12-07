@@ -1,13 +1,6 @@
 import type { RulesSnapshot } from '@qroove/contracts';
 import { BRAND, genresOf } from '@qroove/config';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ConnectionBadge } from '../attendee/ConnectionBadge';
 import { GenreDot, StyleSwatches } from './Genre';

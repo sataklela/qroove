@@ -105,6 +105,8 @@ a {
 .split-pill {
   display: inline-flex;
   align-items: stretch;
+  /* A real 2px seam, not a border: the TV remote's spatial navigation needs the halves apart. */
+  gap: 2px;
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-low);
 }
@@ -119,7 +121,6 @@ a {
 .split-pill > .split-pill-edge {
   border-radius: 0 var(--radius-full) var(--radius-full) 0;
   padding: 0 var(--spacing-4) 0 var(--spacing-3);
-  border-left: 1px solid rgb(0 0 0 / 0.18);
 }
 
 /* ---- Inputs ------------------------------------------------------------------------------- */
@@ -164,8 +165,7 @@ input:focus-visible {
 .footer {
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 11px;
-  opacity: 0.75;
+  font-size: 12px;
 }
 
 /* ---- Sheet (More, Add a song): rises from the bottom edge --------------------------------- */
@@ -568,4 +568,29 @@ h2.card-title {
   padding: 0;
   display: inline-grid;
   place-items: center;
+}
+
+/* The Add sheet's guidance line is a word, not a mark: no gold bar (the Needle is elsewhere). */
+.validation,
+.add-sheet .validation {
+  border-left: 0;
+  background: transparent;
+  padding-inline: 0;
+  color: var(--color-text-secondary);
+}
+
+/* The player card scrolls inside a share of the screen; its one primary must never scroll out of
+   sight (landscape, large text). It sticks to the card's bottom edge. */
+.player-console .btn.primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  box-shadow: 0 -12px 16px var(--color-background-surface);
+}
+
+/* TV: a focused button grows 4%, which would spread one half of the split pill over the other and
+   hide its neighbour from the remote's spatial navigation. Inside the pill the 4px ring marks focus. */
+html[data-tv] .split-pill > .btn:focus,
+html[data-tv] .split-pill > .btn:focus-visible {
+  transform: none;
 }

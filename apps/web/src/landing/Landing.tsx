@@ -114,7 +114,7 @@ export function Landing() {
             <SlidersHorizontal aria-hidden size={20} strokeWidth={1.75} />
           </Link>
         </div>
-        <InfoTip label="What Host an event sets up">
+        <InfoTip label="About hosting">
           2 hours · Salsa and Bachata in turn · 20 songs each. Change any of it once the music is
           on.
         </InfoTip>

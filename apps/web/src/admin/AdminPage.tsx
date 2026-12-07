@@ -190,7 +190,7 @@ export default function AdminPage() {
               ))}
             </div>
             {/* On the wall every panel is open: nothing to tap through from across the room. */}
-            {all || sub === 'settings' ? (!ended ? <SettingsPanel {...props} /> : null) : null}
+            {all || sub === 'settings' ? !ended ? <SettingsPanel {...props} /> : null : null}
             {/* Always mounted: the player draws its sound check and radio switch into it. */}
             <div ref={setExtrasSlot} hidden={!(all ? live : sub === 'sound')} />
             {all || sub === 'handover' ? <HandoverPanel {...props} eventId={eventId} /> : null}
@@ -198,9 +198,7 @@ export default function AdminPage() {
           </div>
         </section>
       </div>
-      <nav
-        hidden={!swipe}
-        className="pager-dots" role="tablist" aria-label="Organiser sections">
+      <nav hidden={!swipe} className="pager-dots" role="tablist" aria-label="Organiser sections">
         {PAGES.map(([id, label], i) => (
           <button
             key={id}
