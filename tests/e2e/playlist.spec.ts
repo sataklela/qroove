@@ -26,7 +26,7 @@ test('a guest sorts a playlist by swiping, then adds only the songs they have ro
   const admin = await page.context().browser()!.newContext();
   const a = await admin.newPage();
   await a.goto(`/a/${created.eventId}${new URL(created.adminUrl).hash}`);
-  await expect(a.getByRole('button', { name: 'Pause At End of Current Song' })).toBeVisible();
+  await expect(a.getByRole('button', { name: 'Pause after this song' })).toBeVisible();
 
   await page.goto(`/e/${created.slug}`);
   await joined(page);
@@ -85,7 +85,7 @@ test('a guest finds a song by searching, with no Spotify login', async ({ page, 
   const admin = await page.context().browser()!.newContext();
   const a = await admin.newPage();
   await a.goto(`/a/${created.eventId}${new URL(created.adminUrl).hash}`);
-  await expect(a.getByRole('button', { name: 'Pause At End of Current Song' })).toBeVisible();
+  await expect(a.getByRole('button', { name: 'Pause after this song' })).toBeVisible();
 
   await page.goto(`/e/${created.slug}`);
   await joined(page);

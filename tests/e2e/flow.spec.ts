@@ -26,7 +26,7 @@ test('one tap → guests join by opening → add, withdraw → live settings →
   const made = (await (await created).json()) as { adminUrl: string; slug: string };
   expect(made.adminUrl).toContain('#k=');
   await expect(page).toHaveURL(/\/admin\//);
-  await expect(page.getByRole('button', { name: 'Pause At End of Current Song' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause after this song' })).toBeVisible();
   await expect(page.getByText(/Save this link|recovery/i)).toHaveCount(0);
   // No event name: the room code is the name, and it is always in the top bar.
   const code = `${made.slug.slice(0, 3)}-${made.slug.slice(3)}`;
@@ -157,7 +157,7 @@ test('one tap → guests join by opening → add, withdraw → live settings →
   // End with two clicks and no typing --------------------------------------------------------
   const admin = second.page;
   await admin
-    .getByRole('button', { name: 'Resume Playback' })
+    .getByRole('button', { name: 'Resume' })
     .click()
     .catch(() => undefined);
   await admin.getByRole('tab', { name: 'More' }).click();

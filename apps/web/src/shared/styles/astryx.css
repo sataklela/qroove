@@ -490,3 +490,63 @@ h2.card-title {
   color: var(--color-text-primary);
   letter-spacing: -0.01em;
 }
+
+/* ---- Organiser console ------------------------------------------------------------------
+   The player card holds the one primary (Start / Resume). The Next line and its controls sit
+   on the floor below, not in a second card. */
+.playback-bar.card {
+  background: transparent;
+  box-shadow: none;
+  padding: var(--spacing-2) var(--spacing-1);
+}
+.playback-bar .row {
+  justify-content: flex-end;
+}
+.next-line {
+  color: var(--color-text-secondary);
+}
+.player-console .btn.primary {
+  min-height: 56px;
+  padding: 0 var(--spacing-8);
+  font-size: var(--font-size-lg);
+}
+.card.playback-bar .btn {
+  min-height: var(--size-target);
+  font-size: var(--font-size-base);
+}
+.card.playback-bar .btn.icon-btn {
+  flex: none;
+  width: var(--size-target);
+  padding: 0;
+}
+.card.playback-bar .next-line {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+.card.playback-bar .next-line .nl-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Next song on the left, its controls on the right edge of the same line. */
+.card.playback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-2);
+}
+.card.playback-bar > * {
+  flex: 1 1 100%;
+}
+.card.playback-bar > .next-line {
+  flex: 1 1 0;
+}
+.card.playback-bar > .row {
+  flex: none;
+  margin-top: 0;
+}
+.card.playback-bar.stack > .row {
+  margin-top: 0;
+}

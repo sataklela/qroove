@@ -1,3 +1,4 @@
+import { CirclePause } from 'lucide-react';
 import { InfoTip } from '../shared/InfoTip';
 import {
   EVENT_LIMITS,
@@ -84,8 +85,16 @@ export function PlaybackPanel({ s, cmd, refresh }: PanelProps) {
           </button>
         ) : null}
         {v.state === 'ACTIVE' ? (
-          <button type="button" className="btn" disabled={busy} onClick={() => void run(cmd.pause)}>
-            Pause At End of Current Song
+          // Icon first, its name on long press (Dancefloor × Astryx): pause takes effect after this song.
+          <button
+            type="button"
+            className="btn icon-btn"
+            aria-label="Pause after this song"
+            title="Pause after this song"
+            disabled={busy}
+            onClick={() => void run(cmd.pause)}
+          >
+            <CirclePause aria-hidden size={24} strokeWidth={1.75} />
           </button>
         ) : null}
         {v.state === 'PAUSED' || v.state === 'TRANSFERRING' ? (
@@ -95,7 +104,7 @@ export function PlaybackPanel({ s, cmd, refresh }: PanelProps) {
             disabled={busy}
             onClick={() => void run(cmd.resume)}
           >
-            {v.state === 'TRANSFERRING' ? 'Cancel handover and resume' : 'Resume Playback'}
+            {v.state === 'TRANSFERRING' ? 'Cancel handover and resume' : 'Resume'}
           </button>
         ) : null}
         {live && v.nowPlaying ? (

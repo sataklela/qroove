@@ -44,7 +44,7 @@ test('landing, the organiser console and the guest page fit a 360×640 phone wit
   ).json();
   const hash = new URL(created.adminUrl).hash;
   await page.goto(`/a/${created.eventId}${hash}`);
-  await expect(page.getByRole('button', { name: 'Pause At End of Current Song' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause after this song' })).toBeVisible();
   for (const tab of ['Playing', 'Invite', 'More']) {
     await page.getByRole('tab', { name: tab }).click();
     expect(await overflow(page), `${tab} tab`).toBeLessThanOrEqual(1);
