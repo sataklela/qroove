@@ -1,6 +1,7 @@
 import type { MyRequests as Mine, RequestView } from '@qroove/contracts';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Plus } from 'lucide-react';
 import { api, ApiError, type Creds } from '../shared/api';
 import { useMenuRules } from '../shared/menu';
 import { formatCode } from '../shared/code';
@@ -211,10 +212,12 @@ function Loaded({ slug, eventId }: { slug: string; eventId: string }) {
             setAdding(true);
           }}
         >
-          <span>＋ Add a song</span>
+          <span className="add-bar-label">
+            <Plus aria-hidden size={22} strokeWidth={2} /> Add a song
+          </span>
           {mine ? (
             <span className="quota" id="add-quota">
-              {mine.accepted} of {mine.limit}
+              {mine.accepted}/{mine.limit}
             </span>
           ) : null}
         </button>

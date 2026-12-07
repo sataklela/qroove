@@ -25,7 +25,7 @@ export function deckStatus(
   }
 }
 
-/** The brand mark, what this screen is, and whether the event is really live right now. */
+/** Who you are here (the header already carries the mark), and whether the event is really live right now. Was: the brand mark, what this screen is, and whether the event is really live right now. */
 export function DeckHeader({
   view,
   connection,
@@ -41,9 +41,6 @@ export function DeckHeader({
     <header className="deck-head">
       <h1 className="sr-only">{view.name}</h1>
       <div className="deck-brand">
-        <span className="logo-badge" aria-hidden="true">
-          Q
-        </span>
         <span className="deck-label">
           {codename ? (
             <>

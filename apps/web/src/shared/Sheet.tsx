@@ -1,0 +1,50 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+
+/**
+ * A sheet that rises from the bottom edge (Astryx Sheet anatomy; Dancefloor × Astryx, "concealment"):
+ * at most ¾ of the screen, a scrim behind it, its close button always in view. Escape, a tap on the
+ * scrim or the close button closes it (no Back key on an iPhone, so never rely on it alone).
+ */
+export function Sheet({
+  label,
+  onClose,
+  children,
+  id,
+}: {
+  label: string;
+  onClose: () => void;
+  children: ReactNode;
+  id?: string;
+}) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', close);
+    // Focus moves into the sheet, so a screen reader and a TV remote land on it.
+    panel.current?.focus();
+    return () => window.removeEventListener('keydown', close);
+  }, [onClose]);
+  return (
+    <div className="qsheet-root">
+      <div className="qsheet-scrim" aria-hidden onClick={onClose} />
+      <div
+        ref={panel}
+        id={id}
+        className="qsheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+      >
+        <div className="qsheet-head">
+          <span className="qsheet-grip" aria-hidden />
+          <button type="button" className="btn ghost icon-btn" aria-label="Close" onClick={onClose}>
+            <X aria-hidden size={22} strokeWidth={1.75} />
+          </button>
+        </div>
+        <div className="qsheet-body">{children}</div>
+      </div>
+    </div>
+  );
+}

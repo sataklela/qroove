@@ -119,26 +119,29 @@ describe('Landing', () => {
     await waitFor(() => expect(screen.getByText('No event has that code.')).toBeInTheDocument());
   });
 
-  it('has the logo as a home link on the left; a sun/moon toggle and a three-line menu on the right', async () => {
+  it('has the logo as a home link on the left and one menu on the right; the light/dark switch is in the menu', async () => {
     document.documentElement.dataset.theme = 'dark';
     home();
     const user = userEvent.setup();
     expect(screen.getByRole('link', { name: 'Qroove home' })).toHaveAttribute('href', '/');
     const menu = screen.getByRole('button', { name: 'Menu' });
     expect(menu).toHaveTextContent(''); // an icon, not the word
-    // The theme toggle sits beside the menu, outside it.
+    // One header control (Dancefloor × Astryx); the light/dark switch is a row in the menu sheet.
+    expect(screen.queryByRole('button', { name: /mode/i })).toBeNull();
     await user.click(menu);
     const panel = screen.getByRole('group', { name: 'Menu' });
-    expect(within(panel).queryByRole('button', { name: /mode/i })).toBeNull();
     expect(
       within(panel)
         .getAllByRole('link')
-        .map((a) => a.textContent),
+        .map((a) => a.textContent?.trim()),
     ).toEqual(['Docs', 'Privacy', 'Terms', 'Source']);
     expect(within(panel).queryByRole('button', { name: /Session rules/ })).toBeNull(); // no event
-    await user.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+    await user.click(within(panel).getByRole('button', { name: 'Light mode' }));
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
+    // The sheet closes with its close button.
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('group', { name: 'Menu' })).toBeNull();
   });
 });
 

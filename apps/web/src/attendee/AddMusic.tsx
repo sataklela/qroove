@@ -1,3 +1,4 @@
+import { ClipboardPaste, X } from 'lucide-react';
 import { GENRES, STYLE_PRESETS, type GenreId } from '@qroove/config';
 import { allowedStyles, type EventPublicView } from '@qroove/contracts';
 import { useCallback, useRef, useState } from 'react';
@@ -142,12 +143,12 @@ export function AddMusic({
       <div className="card-head">
         <h2 id="am-h">Add music</h2>
         {quota ? (
-          <span className="quota">
-            {quota.accepted} of {quota.limit} songs
+          <span className="quota" aria-label={`${quota.accepted} of ${quota.limit} songs`}>
+            {quota.accepted}/{quota.limit}
           </span>
         ) : null}
-        <button type="button" className="btn ghost" onClick={onClose}>
-          Close
+        <button type="button" className="btn ghost icon-btn" aria-label="Close" onClick={onClose}>
+          <X aria-hidden size={22} strokeWidth={1.75} />
         </button>
       </div>
       <div className="row">
@@ -159,8 +160,14 @@ export function AddMusic({
           label="Search Spotify or paste a link"
           placeholder="Search Spotify or paste a link"
         />
-        <button type="button" className="btn" onClick={() => void paste()}>
-          Paste
+        <button
+          type="button"
+          className="btn ghost icon-btn"
+          aria-label="Paste"
+          title="Paste"
+          onClick={() => void paste()}
+        >
+          <ClipboardPaste aria-hidden size={22} strokeWidth={1.75} />
         </button>
       </div>
       <SpotifyBrowse

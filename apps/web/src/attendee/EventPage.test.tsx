@@ -140,7 +140,7 @@ describe('EventPage', () => {
     expect(JSON.parse(localStorage.getItem('qroove:p:ev1')!)).toEqual(PASS);
     expect(screen.queryByLabelText('Your name')).toBeNull();
     expect(await screen.findByRole('button', { name: /Add a song/ })).toBeEnabled();
-    expect(screen.getByText('0 of 5')).toBeInTheDocument();
+    expect(screen.getByText('0/5')).toBeInTheDocument();
     // The room code is the event's name in the header.
     await waitFor(() =>
       expect(container.querySelector('.topbar .event-token')?.textContent).toContain('ABC-123'),
