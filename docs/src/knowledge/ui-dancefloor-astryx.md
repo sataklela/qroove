@@ -16,18 +16,18 @@ rule applies on phone, desktop and TV.
 
 ## The rules
 
-| Rule | In Qroove |
-| --- | --- |
-| One primary per screen | Landing: *Host an event*. Console: *Start playing* / *Resume* / *Mark started*. Guest: *Add a song*. Planner: *Create event*. Every other control is ghost, tonal or an icon. |
-| Concealment | Secondary things live in sheets that rise from the bottom edge (`shared/Sheet.tsx`): the menu, Add a song. At most ¾ of the screen, scrim behind, close button always in view. |
-| Back closes a sheet | Android Back / browser back closes the open sheet, never the page (`useBackCloses`). Escape, the scrim and ✕ close it too (iPhone has no Back key). |
-| The right edge is active | Scan QR at the end of the code; *Plan in detail* at the end of *Host an event*; pause at the end of the Next line; remove ✕ at the end of each row; the ways to find a player at the end of *Mark started*. |
-| Continuation: no box in a box | The queue is one flat list with hairline dividers; the Next line sits on the floor, not in a second card. |
-| The Witness → **the Needle** | One amber mark per screen meaning "now / here": the next code box, the song's progress bar, your own songs' edge, the current page dot. Amber is never decoration elsewhere (planner wheel bands are ink). |
-| Icons first, names on long press | Icon-only controls carry `aria-label`; a long press shows the name for 2 s (`shared/names.ts`, coarse pointers only; `title` on hover). |
-| Words only for law, errors and the primary label | Explanations move behind an (i) (`InfoTip`). Legal links stay as words. |
-| 48px targets | `--size-target: 48px` on every control. |
-| Motion | 175ms fast, 410ms medium, `cubic-bezier(.24,1,.4,1)`; reduced motion: opacity only, ≤ 200ms. |
+| Rule                                             | In Qroove                                                                                                                                                                                                   |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One primary per screen                           | Landing: _Host an event_. Console: _Start playing_ / _Resume_ / _Mark started_. Guest: _Add a song_. Planner: _Create event_. Every other control is ghost, tonal or an icon.                               |
+| Concealment                                      | Secondary things live in sheets that rise from the bottom edge (`shared/Sheet.tsx`): the menu, Add a song. At most ¾ of the screen, scrim behind, close button always in view.                              |
+| Back closes a sheet                              | Android Back / browser back closes the open sheet, never the page (`useBackCloses`). Escape, the scrim and ✕ close it too (iPhone has no Back key).                                                         |
+| The right edge is active                         | Scan QR at the end of the code; _Plan in detail_ at the end of _Host an event_; pause at the end of the Next line; remove ✕ at the end of each row; the ways to find a player at the end of _Mark started_. |
+| Continuation: no box in a box                    | The queue is one flat list with hairline dividers; the Next line sits on the floor, not in a second card.                                                                                                   |
+| The Witness → **the Needle**                     | One amber mark per screen meaning "now / here": the next code box, the song's progress bar, your own songs' edge, the current page dot. Amber is never decoration elsewhere (planner wheel bands are ink).  |
+| Icons first, names on long press                 | Icon-only controls carry `aria-label`; a long press shows the name for 2 s (`shared/names.ts`, coarse pointers only; `title` on hover).                                                                     |
+| Words only for law, errors and the primary label | Explanations move behind an (i) (`InfoTip`). Legal links stay as words.                                                                                                                                     |
+| 48px targets                                     | `--size-target: 48px` on every control.                                                                                                                                                                     |
+| Motion                                           | 175ms fast, 410ms medium, `cubic-bezier(.24,1,.4,1)`; reduced motion: opacity only, ≤ 200ms.                                                                                                                |
 
 ## Tokens (`tokens.css`)
 
@@ -54,15 +54,15 @@ rule applies on phone, desktop and TV.
 
 ## Deviations from UnTXT's EDGE × Astryx
 
-| UnTXT | Qroove | Why |
-| --- | --- | --- |
-| App-only scope (`.app` class) | Site and app together | One codebase (ADR 0029) |
-| Witness | Needle (amber) | Qroove's own "now" mark: the record needle |
-| Legal in the menu, no footer | Thin footer naming Sataklela OÜ stays | Standing rule: the footer entity is on every page |
-| Light default | Night default | Used in dark rooms |
-| Native QA in the app build | QA in phone Chrome over Tailscale | Same pages; a Gradle build OOMs the VPS (no APK builds there) |
+| UnTXT                         | Qroove                                | Why                                                           |
+| ----------------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| App-only scope (`.app` class) | Site and app together                 | One codebase (ADR 0029)                                       |
+| Witness                       | Needle (amber)                        | Qroove's own "now" mark: the record needle                    |
+| Legal in the menu, no footer  | Thin footer naming Sataklela OÜ stays | Standing rule: the footer entity is on every page             |
+| Light default                 | Night default                         | Used in dark rooms                                            |
+| Native QA in the app build    | QA in phone Chrome over Tailscale     | Same pages; a Gradle build OOMs the VPS (no APK builds there) |
 
 ## Words that remain on purpose
 
-*Host an event*, *Start playing*, *Resume*, *Mark started*, *Add a song*, *Create event*, *Skip* (asks twice),
+_Host an event_, _Start playing_, _Resume_, _Mark started_, _Add a song_, _Create event_, _Skip_ (asks twice),
 genre names, error messages, legal links, the room code.

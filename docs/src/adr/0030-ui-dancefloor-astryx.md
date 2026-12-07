@@ -28,11 +28,11 @@ as paragraphs, and several gold elements competing on one screen.
 
 ## Consequences
 
-- Control names changed: *Pause after this song* (icon), *Resume*, the menu's *Light mode* / *Dark mode*.
+- Control names changed: _Pause after this song_ (icon), _Resume_, the menu's _Light mode_ / _Dark mode_.
   Unit and e2e tests and the player guide were updated.
 - Two fonts are added to the bundle (about 50 KB of Latin woff2; other subsets load only when a page needs them).
 - The Android app updates with the next web deploy (it loads the live site); no new APK is needed
   for the UI, though the store screenshots should be refreshed.
 - Found on a real phone and fixed: Back left the page with a sheet open; the no-player card cut
-  off its primary; the landscape player card hid *Start playing*; on TV a focused split-pill half
+  off its primary; the landscape player card hid _Start playing_; on TV a focused split-pill half
   covered its neighbour.
