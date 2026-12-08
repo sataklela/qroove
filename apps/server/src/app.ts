@@ -1,4 +1,5 @@
 import { YouTubeMatcher } from './ingestion/providers/youtube.js';
+import webPkg from '../../web/package.json' with { type: 'json' };
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import compress from '@fastify/compress';
@@ -24,7 +25,8 @@ import { RateLimiter } from './security/rateLimit.js';
 import { createSecurity } from './security/tokens.js';
 import { registerStatic } from './static.js';
 
-export const VERSION = '0.3.0';
+// The product version is the web app's: bumped on every release, bundled in at build.
+export const VERSION: string = webPkg.version;
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -209,7 +211,7 @@ export async function buildApp(
   app.get('/api/health', async () => ({
     ok: true,
     version: VERSION,
-    commit: env.RAILWAY_GIT_COMMIT_SHA ?? null,
+    commit: env.SOURCE_COMMIT ?? env.RAILWAY_GIT_COMMIT_SHA ?? null,
   }));
 
   // Digital Asset Links: proves the Android app and this site are the same owner (TWA, no URL bar).

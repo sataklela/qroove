@@ -27,6 +27,8 @@ const schema = z.object({
   /** SHA-256 fingerprints (AA:BB:…) of the Android signing cert(s), comma-separated; enables /.well-known/assetlinks.json. */
   ANDROID_CERT_SHA256: z.string().optional(),
   RAILWAY_GIT_COMMIT_SHA: z.string().optional(),
+  /** Set by Coolify as a build arg; the Dockerfile carries it into the runtime env. */
+  SOURCE_COMMIT: z.string().optional(),
   WEB_DIST: z.string().optional(),
   DOCS_DIST: z.string().optional(),
 });

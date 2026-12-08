@@ -9,7 +9,8 @@ RUN pnpm build
 RUN pnpm --filter @qroove/server deploy --prod --legacy /out/server
 
 FROM node:24-slim AS runtime
-ENV NODE_ENV=production
+ARG SOURCE_COMMIT
+ENV NODE_ENV=production SOURCE_COMMIT=$SOURCE_COMMIT
 # curl for Coolify's health check (GET /api/health) on the Sataklela VPS.
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends curl >/dev/null && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
