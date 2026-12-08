@@ -540,6 +540,10 @@ fieldset legend {
   opacity: 1;
   width: 1.4rem;
   height: 1.4rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
   flex: none;
 }
 .chip input[type='checkbox'] {
@@ -1318,6 +1322,8 @@ body.console .layout main {
 }
 .check-row input {
   flex: none;
+  padding: 0;
+  border: 0;
   width: 1.5rem;
   height: 1.5rem;
   min-height: 0;
@@ -2898,4 +2904,10 @@ body.console[data-layout='wall'] .layout main {
     flex: none;
     max-height: 70vh;
   }
+}
+
+/* Native checkboxes take the Needle, not the browser's default blue. */
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-needle);
 }

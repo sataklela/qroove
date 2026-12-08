@@ -149,12 +149,13 @@ export function TimelineBar({
                 type="button"
                 className="btn"
                 aria-label={`Remove break ${selBreak + 1}`}
+                title={`Remove break ${selBreak + 1}`}
                 onClick={() => {
                   onRemove(selBreak);
                   setSelBreak(null);
                 }}
               >
-                ✕
+                ✕ Remove break
               </button>
             </>
           ) : null}
