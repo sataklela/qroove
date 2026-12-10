@@ -89,7 +89,9 @@ holds the drafts. **Nothing here is posted or submitted without the owner's expl
 
 ## Open (owner)
 
-- ~~Which accounts?~~ Decided 2026-12-10: Qroove's own accounts. Instagram `@qroove_official` and a LinkedIn
-  page for Qroove, both new. There is no Sataklela company Instagram (org rule: products, not the company, hold the
+- ~~Which accounts?~~ Decided 2026-12-10: Qroove's own accounts. Instagram `@qroove_official` and the LinkedIn
+  page [linkedin.com/company/qroove-music](https://www.linkedin.com/company/qroove-music) (page ID 147096770;
+  `qroove` and `qroove-app` were taken), both new. The LinkedIn page follows 12 social-dance organisers
+  (studios, socials, festivals, a university society) to seed its feed. There is no Sataklela company Instagram (org rule: products, not the company, hold the
   audience; see the org knowledge index, "Social accounts per product").
 - Product Hunt date and maker account.
