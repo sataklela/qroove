@@ -165,7 +165,12 @@ input:focus-visible {
 .footer {
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 10px;
+}
+.footer.landing {
+  /* Two lines on any screen: the longer line is about 47 ems wide, so the text shrinks with the
+     screen (less the 12px side padding), up to 10px. */
+  font-size: min(10px, calc((100vw - 26px) / 47));
 }
 
 /* ---- Sheet (More, Add a song): rises from the bottom edge --------------------------------- */

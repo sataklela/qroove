@@ -122,7 +122,7 @@ describe('GenreGroups', () => {
       'false',
     );
   });
-  it('groups each genre with its non-Latin counterpart directly under it, then Other alone', () => {
+  it('groups each genre with its non-Latin counterpart directly under it, then Other alone, then the three Swing dances', () => {
     render(<Grid />);
     const order = screen.getAllByRole('checkbox').map((c) => c.textContent);
     expect(order).toEqual([
@@ -133,7 +133,18 @@ describe('GenreGroups', () => {
       'Cha-cha',
       'Non-Latin cha-cha-compatible',
       'Other (Musicality Exercise)',
+      'Ceroc',
+      'Lindy Hop',
+      // The full name and its short form; CSS shows only one of them.
+      'West Coast SwingWCS',
     ]);
+  });
+  it('draws Swing in its own colour and names West Coast Swing in full for screen readers', () => {
+    render(<Grid />);
+    const wcs = screen.getByRole('checkbox', { name: 'West Coast Swing' });
+    expect(wcs.style.getPropertyValue('--c')).toBe('#10b981');
+    expect(wcs.querySelector('.label-short')).toHaveTextContent('WCS');
+    expect(screen.getByRole('checkbox', { name: 'Lindy Hop' }).className).toContain('genre');
   });
   it('shows each name on a toggle drawn in the canonical genre colour', () => {
     render(<Grid />);

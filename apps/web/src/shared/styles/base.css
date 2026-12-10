@@ -1101,7 +1101,7 @@ body.console .layout main {
   padding: 0.1rem 0.75rem calc(0.1rem + var(--inset-bottom));
   text-align: center;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   line-height: 1.25;
   background: var(--surface);
 }
@@ -1680,6 +1680,26 @@ body.console .layout main {
 }
 .genre-group p {
   margin: 0 0 0.25rem;
+}
+.genre-group .genre-heading {
+  font-weight: 800;
+  color: var(--c);
+}
+.genre-group.swing .genre-toggle + .genre-toggle {
+  border-top: 1px solid var(--border);
+}
+/* Long style names (West Coast Swing) shorten to their abbreviation on small screens. */
+.label-short {
+  display: none;
+  text-decoration: none;
+}
+@media (max-width: 380px) {
+  .label-full {
+    display: none;
+  }
+  .label-short {
+    display: inline;
+  }
 }
 .genre-toggle {
   display: flex;
@@ -2337,10 +2357,17 @@ body.console .layout main {
 .settings .params .wheel.small {
   max-width: 100%;
 }
+.settings .genre-add {
+  gap: 0.3rem;
+}
+/* All five genres in one row, so Settings still fits a 360 × 640 phone. */
 .settings .genre-add .btn {
-  flex: 1 1 20%;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 44px;
-  padding: 0 0.4rem;
+  padding: 0 0.2rem;
+  gap: 0.25rem;
+  font-size: 0.72rem;
 }
 .genre-chip.add-as::after {
   content: none;
@@ -2910,4 +2937,33 @@ body.console[data-layout='wall'] .layout main {
 input[type='checkbox'],
 input[type='radio'] {
   accent-color: var(--color-needle);
+}
+
+/* Listen along (silent parties): the guest's own player, small, under Now playing. */
+.listen-along {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem auto;
+  max-width: 28rem;
+  width: 100%;
+}
+.listen-along .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.listen-along .embed-host {
+  width: 100%;
+}
+.listen-along .embed-host iframe {
+  width: 100%;
+  height: 152px;
+  border: 0;
+  border-radius: 12px;
+}
+.listen-along p {
+  margin: 0;
+  text-align: center;
 }

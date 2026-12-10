@@ -74,6 +74,7 @@ export function publicView(agg: EventAggregate, now: number): EventPublicView {
               durationMs: e.nowPlaying.durationMs ?? np.durationMs,
             },
             startedAt: e.nowPlaying.startedAt,
+            listenUrl: np.sourceUrl ?? null,
           }
         : null,
     radioFallback: radioEnabled(e),

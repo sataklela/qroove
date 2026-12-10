@@ -4,18 +4,38 @@ import {
   STYLE_PRESETS,
   genreOf,
   isNonLatin,
+  styleShortLabel,
   type GenreId,
   type StyleId,
 } from '@qroove/config';
 
 export const styleName = (id: string) => STYLE_PRESETS.find((s) => s.id === id)?.label ?? id;
+
+/** A style's name, swapped for its short form (West Coast Swing → WCS) on narrow screens. */
+export function StyleLabel({ id }: { id: StyleId }) {
+  const full = styleName(id);
+  const short = styleShortLabel(id);
+  if (short === full) return <>{full}</>;
+  return (
+    <>
+      <span className="label-full">{full}</span>
+      <abbr className="label-short" title={full} aria-hidden="true">
+        {short}
+      </abbr>
+    </>
+  );
+}
 const ROWS: Array<[StyleId, StyleId]> = [
   ['salsa', 'salsa_nl'],
   ['bachata', 'bachata_nl'],
   ['chacha', 'chacha_nl'],
 ];
+/** Swing has three dances of its own, each a switch, instead of a non-Latin variant. */
+const SWING: StyleId[] = ['ceroc', 'lindy', 'wcs'];
 /** The style's colour scheme as the `--c` custom property that the swatch and chip styles read. */
 export const styleBoxVars = (id: StyleId) => ({ ['--c' as string]: GENRE_COLOURS[genreOf(id)] });
+/** The same colour scheme for a whole genre. */
+export const genreBoxVars = (id: GenreId) => ({ ['--c' as string]: GENRE_COLOURS[id] });
 
 const known = (id: string): id is StyleId => STYLE_PRESETS.some((s) => s.id === id);
 
@@ -110,7 +130,7 @@ export function GenreGroups({
       style={styleBoxVars(id)}
       onClick={() => toggle(id)}
     >
-      {styleName(id)}
+      <StyleLabel id={id} />
     </button>
   );
   return (
@@ -124,6 +144,10 @@ export function GenreGroups({
       <div className="genre-group other" style={styleBoxVars('other')}>
         {control('other', 'genre')}
         <p className="muted small">Special exercises and warm-ups. No variant.</p>
+      </div>
+      <div className="genre-group swing" style={genreBoxVars('swing')}>
+        <p className="genre-heading">Swing</p>
+        {SWING.map((id) => control(id, 'genre'))}
       </div>
     </div>
   );

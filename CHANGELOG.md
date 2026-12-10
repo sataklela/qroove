@@ -5,6 +5,27 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] — 2026-12-10
+
+### Added
+
+- **Swing**, a new genre in green, with three dances, each its own switch: **Ceroc**, **Lindy Hop** and **West
+  Coast Swing** (shortened to **WCS** on small screens). Each starts from its own house Spotify playlist; guests
+  pick the dance when they add a song. The three count as one genre for "songs in a row".
+- **Listen along** for silent parties: a guest can play the song the organiser is playing on their own phone and
+  earphones, joining it where the room is. Listening only; guests get no control over the queue or playback. The
+  song's own Spotify or YouTube player runs on the guest's phone; nothing is streamed through Qroove.
+- **Follow us @qroove_official** in the footer of every page, linked to Qroove's Instagram. Qroove's LinkedIn page
+  (linkedin.com/company/qroove-music) is in the README and docs.
+
+### Changed
+
+- **Salsa starter songs** come from a new core salsa playlist. A saved copy of its 42 songs is used if Spotify
+  cannot read it. The previous house list, **UNO Salsa**, now plays after the starters as a curated list credited
+  to **RXH**. **Salsa 100 BPM** is the house list for _Non-Latin salsa-compatible_, used only when Salsa itself is
+  off. Salsa 120 BPM is no longer a house list.
+- The footer's text is smaller, and the landing page footer fits in two lines.
+
 ## [0.5.0] — 2026-12-07
 
 ### Changed

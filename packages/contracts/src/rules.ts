@@ -1,6 +1,7 @@
 import {
   DEFAULT_ENABLED_STYLES,
   EVENT_LIMITS,
+  GENRES,
   RULE_DEFAULTS,
   STYLE_PRESETS,
   genresOf,
@@ -15,6 +16,8 @@ const STYLE_IDS = STYLE_PRESETS.map((s) => s.id) as [
 ];
 export const StyleId = z.enum(STYLE_IDS);
 export type StyleId = z.infer<typeof StyleId>;
+const GENRE_IDS = GENRES.map((g) => g.id) as [GenreId, ...GenreId[]];
+export const GenreIdSchema = z.enum(GENRE_IDS);
 
 const RunCap = z.number().int().min(1).max(RULE_DEFAULTS.maxRunCap);
 
@@ -27,7 +30,7 @@ export const Segment = z
   .object({
     enabledStyles: z.array(StyleId).min(1).max(STYLE_IDS.length),
     masterRunCap: RunCap,
-    runCaps: z.partialRecord(StyleId, RunCap),
+    runCaps: z.partialRecord(GenreIdSchema, RunCap),
   })
   .superRefine((r, ctx) => {
     if (new Set(r.enabledStyles).size !== r.enabledStyles.length) {

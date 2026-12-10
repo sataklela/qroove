@@ -69,7 +69,15 @@ export const TrackView = z.object({
 });
 export type TrackView = z.infer<typeof TrackView>;
 
-export const NowPlaying = z.object({ track: TrackView, startedAt: z.number().int() });
+export const NowPlaying = z.object({
+  track: TrackView,
+  startedAt: z.number().int(),
+  /**
+   * The song's own Spotify or YouTube page, so a guest can listen along on their own phone and
+   * earphones (silent parties). Played by the provider's official player on the guest's device.
+   */
+  listenUrl: z.string().nullable().optional(),
+});
 
 /** Radio fallback in the public view (ADR 0023): which station is on, never a URL. */
 export const RadioView = z.object({

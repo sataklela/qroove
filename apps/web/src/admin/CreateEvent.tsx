@@ -57,6 +57,8 @@ const PLAYLIST_ROWS: StyleId[][] = [
   ['bachata', 'bachata_nl'],
   ['chacha', 'chacha_nl'],
   ['other'],
+  ['ceroc', 'lindy'],
+  ['wcs'],
 ];
 const DEFAULT_SONG_MS = 4 * 60_000; // a song of unknown length counts as four minutes, like the scheduler
 

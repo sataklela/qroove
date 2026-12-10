@@ -36,8 +36,11 @@ at one bar.
   independently. Switching it back on changes nothing by itself; the next duration change recalculates.
 - **Genres:** one card each for Salsa, Bachata and Cha-cha, with its _non-Latin-compatible_ version as a separate switch
   underneath, and _Other (Musicality Exercise)_ on its own. Salsa, bachata and their non-Latin styles start selected;
-  cha-cha is an extra. Colours: red salsa, blue bachata, amber cha-cha, purple Other; non-Latin styles are striped. A
-  style and its non-Latin version count as one genre, and each switch is independent of its parent.
+  cha-cha is an extra. **Swing** has its own card with three dances, each a switch: _Ceroc_, _Lindy Hop_ and
+  _West Coast Swing_ (shown as _WCS_ on small screens). Colours: red salsa, blue bachata, amber cha-cha, purple Other,
+  green swing; non-Latin styles are striped. A style and its non-Latin version count as one genre, as do the three
+  swing dances (Ceroc then Lindy Hop is not a change), and each switch is independent of its parent. Each swing dance
+  starts with songs from its own house playlist.
 - **Visual event progression:** above the bar, a ratio badge, an approximate song count and the rotation drawn
   song by song from the same scheduler the queue uses, with a legend and the same sequence written out ("The rotation as
   text"). The count is a rough guide (one song every 3.5 to 5 minutes of music); the real number depends on what people add.
@@ -98,11 +101,11 @@ purpose, use **Hand over** (below) before you leave.
 
 The organiser screen arranges itself for the device:
 
-| Device | What you see |
-|---|---|
-| Phone, or a tablet held upright | Swipe between **Playing**, **Invite** (QR) and **More** (settings, sound, hand over, end). |
-| Tablet in landscape, laptop, desktop monitor | The queue on the left; the QR to join on the right, with the controls under it. Nothing to swipe. |
-| TV, projector, or a screen 1920 px or wider | Everything on one screen: song and player, queue, and every control open. The QR is a small, softer badge in the bottom-right corner, so it doesn't glare in a dark room. |
+| Device                                       | What you see                                                                                                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phone, or a tablet held upright              | Swipe between **Playing**, **Invite** (QR) and **More** (settings, sound, hand over, end).                                                                                |
+| Tablet in landscape, laptop, desktop monitor | The queue on the left; the QR to join on the right, with the controls under it. Nothing to swipe.                                                                         |
+| TV, projector, or a screen 1920 px or wider  | Everything on one screen: song and player, queue, and every control open. The QR is a small, softer badge in the bottom-right corner, so it doesn't glare in a dark room. |
 
 To choose for yourself, open the menu (☰) and tap **Big-screen view**. The choice is remembered on that
 device. A link ending in `?wall=1` turns it on, `?wall=0` off and `?wall=auto` back to automatic.

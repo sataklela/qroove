@@ -16,6 +16,11 @@ export const BRAND = {
     packageId: 'com.sataklela.qroove',
     playUrl: 'https://play.google.com/store/apps/details?id=com.sataklela.qroove',
   },
+  /** Social accounts. The app footer links Instagram; LinkedIn is listed in the docs and store listing. */
+  social: {
+    instagram: { handle: 'qroove_official', url: 'https://www.instagram.com/qroove_official/' },
+    linkedin: { name: 'Qroove', url: 'https://www.linkedin.com/company/qroove-music' },
+  },
   pilotCommunity: 'LSU Salsa Society (pilot community; not an endorsement)',
 } as const;
 

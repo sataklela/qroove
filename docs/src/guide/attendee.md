@@ -27,6 +27,11 @@ Everything is on one screen. Only the queue scrolls.
   with `~N min` when the queue can predict it. Songs that would run past the planned end are greyed and labelled
   _After end time_; they may still play if the organiser extends the time. Songs the organiser pre-loaded give way
   to requests, so yours moves ahead of them.
+- **🎧 Listen along** (silent parties): plays the song the organiser is playing on your own phone, from the point
+  the room has reached, so you can dance with your own earphones. You only listen: the queue and what plays stay
+  with the organiser. It uses the song's own Spotify or YouTube player on your phone; a Spotify song plays in full
+  only when you are signed in to Spotify in that browser (otherwise Spotify gives a short preview). Tap **Stop
+  listening** to stop. It does not cover the radio fallback.
 - **＋ Add a song**, with how many of your songs you have used (for example _3 of 20_).
 
 ## Adding music: paste, then one tap
@@ -34,7 +39,8 @@ Everything is on one screen. Only the queue scrolls.
 1. Tap **＋ Add a song**.
 2. Search Spotify in the box and tap a song, or paste a link to a song or a playlist (Spotify, YouTube Music,
    YouTube, Apple Music). **Paste** reads your clipboard only when you tap it.
-3. Tap **Add as Salsa** or **Add as Bachata** (whichever genres the event plays). That adds the songs and closes
+3. Tap **Add as Salsa** or **Add as Bachata** (whichever genres the event plays; at a swing event, **Add as Ceroc**,
+   **Add as Lindy Hop** or **Add as West Coast Swing**). That adds the songs and closes
    the form.
 
 With a playlist you can sort before adding: drag a song by its grip (⠿), swipe left to remove it, swipe right to

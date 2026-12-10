@@ -1,3 +1,4 @@
+import { SALSA_CORE_URL } from './starterBackups.js';
 import type { StyleId } from './styles.js';
 
 /**
@@ -6,16 +7,23 @@ import type { StyleId } from './styles.js';
  * (the same kinds the playlist importer reads). Links are per style; a genre's styles are mixed together. A style without a link adds nothing.
  */
 export const STARTER_PLAYLISTS: Partial<Record<StyleId, readonly string[]>> = {
-  salsa: [
-    'https://open.spotify.com/playlist/12k0ligO1ZLpetaTRLQC12', // salsa, 100 bpm
-    'https://open.spotify.com/playlist/4wWhwtnZIPIcxAifhXU0cI', // salsa, 120 bpm
-  ],
-  salsa_nl: ['https://open.spotify.com/playlist/78nRKh3WcwPwR6QMmlg6zR'],
+  salsa: [SALSA_CORE_URL], // core salsa (saved copy in starterBackups.ts)
+  // Salsa 100 BPM: used only when non-Latin salsa is on without Salsa (see STARTER_ONLY_WITHOUT).
+  salsa_nl: ['https://open.spotify.com/playlist/12k0ligO1ZLpetaTRLQC12'],
   bachata: ['https://open.spotify.com/playlist/3PbBzYXzpMey4k2WoH3JYr'],
   bachata_nl: ['https://open.spotify.com/playlist/0mJA7Z7agM34BpbAJXckhJ'],
   chacha: ['https://open.spotify.com/playlist/3VsLjjAEeZg6imwlYtpLf2'],
   other: ['https://open.spotify.com/playlist/29zrvu22yEsmOwgCyOTexO'],
+  ceroc: ['https://open.spotify.com/playlist/0vTojAuj1M3dzLAMy2bxby'],
+  lindy: ['https://open.spotify.com/playlist/2HFgRajArOx9O903lcGCxe'],
+  wcs: ['https://open.spotify.com/playlist/5GigOXHYhA3rzxs8BR6JC5'],
 };
+
+/**
+ * A style's house lists are used only when the other style is not also on: with Salsa selected,
+ * the core salsa list alone starts the night; non-Latin salsa on its own gets Salsa 100 BPM.
+ */
+export const STARTER_ONLY_WITHOUT: Partial<Record<StyleId, StyleId>> = { salsa_nl: 'salsa' };
 
 /**
  * Curated fallbacks: a second tier after the house starters, credited to the person who made the
@@ -34,6 +42,13 @@ export const CURATED_FALLBACKS: ReadonlyArray<{
     by: 'JBN',
     style: 'bachata',
     url: 'https://open.spotify.com/playlist/4Z2UQriPBXTNxnOtDpp7oP',
+  },
+  {
+    // UNO Salsa, the house salsa list until 2026-12-10.
+    id: 'rxh',
+    by: 'RXH',
+    style: 'salsa',
+    url: 'https://open.spotify.com/playlist/78nRKh3WcwPwR6QMmlg6zR',
   },
 ];
 

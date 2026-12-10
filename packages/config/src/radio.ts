@@ -76,7 +76,7 @@ export const RADIO_DEFAULTS = {
    */
   startGraceMs: 0,
   /** First choice first. Event rules still decide which genres are allowed. */
-  genrePriority: ['salsa', 'bachata', 'other', 'chacha'] as readonly GenreId[],
+  genrePriority: ['salsa', 'bachata', 'other', 'chacha', 'swing'] as readonly GenreId[],
   statusPollMs: 10_000,
   /** A playing station whose sound has not moved for two checks this far apart is reconnected. */
   stallCheckMs: 8000,

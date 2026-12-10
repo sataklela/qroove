@@ -26,6 +26,11 @@ from local files. No accounts needed.
 - How the web app became a Play-ready Android app, step by step (reusable for other apps):
   [decision record](docs/src/knowledge/pwa-to-play-store.md).
 
+## Follow Qroove
+
+- Instagram: [@qroove_official](https://www.instagram.com/qroove_official/) (also linked from the app footer)
+- LinkedIn: [Qroove](https://www.linkedin.com/company/qroove-music)
+
 ## A CSR initiative
 
 Qroove is a corporate social responsibility initiative of [Sataklela OÜ](https://sataklela.com), built for

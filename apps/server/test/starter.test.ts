@@ -1,4 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import {
+  CURATED_FALLBACKS,
+  SALSA_CORE_URL,
+  STARTER_BACKUPS,
+  STARTER_PLAYLISTS,
+} from '@qroove/config';
 import { createStarter } from '../src/ingestion/starter.js';
 import type { Playlist } from '../src/ingestion/playlist.js';
 
@@ -57,5 +63,43 @@ describe('starter songs', () => {
     // Starters first, then the curated list; not cut to the planned time.
     expect(out.findIndex((s) => s.ownerId)).toBe(out.length - 60);
     expect(await withJbn.pick(['salsa'], () => 0.42, 9e9)).toHaveLength(10);
+  });
+
+  it('uses the non-Latin salsa list only when Salsa itself is off', async () => {
+    const both = await starter.pick(['salsa', 'salsa_nl'], () => 0.3, 9e9);
+    expect(both.some((x) => x.title.startsWith('nl-'))).toBe(false);
+    const nlOnly = await starter.pick(['salsa_nl'], () => 0.3, 9e9);
+    expect(nlOnly.length).toBeGreaterThan(0);
+    expect(nlOnly.every((x) => x.title.startsWith('nl-'))).toBe(true);
+  });
+
+  it('starts salsa from the core list, Salsa 100 BPM for non-Latin, and credits UNO Salsa to RXH', () => {
+    expect(STARTER_PLAYLISTS.salsa).toEqual([SALSA_CORE_URL]);
+    expect(STARTER_PLAYLISTS.salsa_nl).toEqual([
+      'https://open.spotify.com/playlist/12k0ligO1ZLpetaTRLQC12',
+    ]);
+    expect(CURATED_FALLBACKS.find((c) => c.id === 'rxh')).toMatchObject({
+      by: 'RXH',
+      style: 'salsa',
+      url: 'https://open.spotify.com/playlist/78nRKh3WcwPwR6QMmlg6zR',
+    });
+  });
+
+  it('falls back to the saved copy of the core salsa list when Spotify cannot be read', async () => {
+    const offline = createStarter({
+      resolvePlaylist: async () => {
+        throw new Error('gone');
+      },
+      now: () => 0,
+      curated: [],
+    });
+    const out = await offline.pick(['salsa'], () => 0.5, 9e9);
+    expect(out).toHaveLength(10);
+    const saved = new Set(STARTER_BACKUPS[SALSA_CORE_URL]!.map((t) => t.title));
+    expect(
+      out.every(
+        (x) => saved.has(x.title) && x.sourceUrl?.startsWith('https://open.spotify.com/track/'),
+      ),
+    ).toBe(true);
   });
 });

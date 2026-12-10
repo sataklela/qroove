@@ -11,7 +11,7 @@ import {
 import type { AdminRequestView, ExportSnapshot, SettingsBody } from '@qroove/contracts';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { GenreSwatch, shortGenreLabel, styleBoxVars } from '../shared/Genre';
+import { GenreSwatch, shortGenreLabel, genreBoxVars } from '../shared/Genre';
 import { SwipeRow } from '../shared/SwipeRow';
 import { WheelPicker } from '../shared/WheelPicker';
 import { DURATIONS, RUN_CAPS, limitChoices } from './choices';
@@ -299,7 +299,7 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
             aria-checked={on(g.id)}
             disabled={busy || (only && on(g.id))}
             className={`btn genre-chip${on(g.id) ? ' on' : ''}`}
-            style={styleBoxVars(g.id)}
+            style={genreBoxVars(g.id)}
             onClick={() => toggle(g.id)}
           >
             <span className="swatch" aria-hidden="true" style={{ width: 10, height: 10 }} />

@@ -1,10 +1,10 @@
 import { useBackCloses } from '../shared/Sheet';
 import { ClipboardPaste, X } from 'lucide-react';
-import { GENRES, STYLE_PRESETS, type GenreId } from '@qroove/config';
+import { GENRES, STYLE_PRESETS, genreOf, type StyleId } from '@qroove/config';
 import { allowedStyles, type EventPublicView } from '@qroove/contracts';
 import { useCallback, useRef, useState } from 'react';
 import { api, ApiError, type Creds, type PlaylistSong } from '../shared/api';
-import { shortGenreLabel, styleBoxVars } from '../shared/Genre';
+import { StyleLabel, shortGenreLabel, styleBoxVars } from '../shared/Genre';
 import { PlaylistInput } from '../shared/PlaylistInput';
 import { SpotifyBrowse } from './SpotifyBrowse';
 import { YouTubeBrowse } from './YouTubeBrowse';
@@ -94,10 +94,20 @@ export function AddMusic({
     }
   }
 
-  /** Songs are sent under the first style the event allows in that genre. */
-  async function add(genre: GenreId) {
-    const style = styles.find((x) => x.genre === genre)?.id;
-    if (!style || take === 0) return;
+  /**
+   * One button per genre, sent under the first style the event allows in it; Swing's dances (Ceroc,
+   * Lindy Hop, West Coast Swing) are different dances, so each allowed one gets its own button.
+   */
+  const targets = genres.flatMap((g): Array<{ key: string; style: StyleId; swing: boolean }> =>
+    g.id === 'swing'
+      ? styles
+          .filter((x) => x.genre === 'swing')
+          .map((x) => ({ key: x.id, style: x.id, swing: true }))
+      : [{ key: g.id, style: styles.find((x) => x.genre === g.id)!.id, swing: false }],
+  );
+
+  async function add(style: StyleId) {
+    if (take === 0) return;
     setBusy(true);
     setError(null);
     try {
@@ -222,20 +232,24 @@ export function AddMusic({
         </p>
       ) : null}
       <div className="genre-add" role="group" aria-label="Add as">
-        {genres.map((g) => {
-          const id = styles.find((x) => x.genre === g.id)!.id;
+        {targets.map((t) => {
+          const id = t.style;
           return (
             <button
-              key={g.id}
+              key={t.key}
               type="button"
               className="btn genre-chip on add-as"
               style={styleBoxVars(id)}
               disabled={busy || take === 0}
               aria-busy={busy}
-              onClick={() => void add(g.id)}
+              onClick={() => void add(id)}
             >
               <span className="swatch" aria-hidden="true" style={{ width: 10, height: 10 }} />
-              {busy ? 'Adding…' : `Add as ${shortGenreLabel(g.id)}`}
+              {busy ? (
+                'Adding…'
+              ) : (
+                <>Add as {t.swing ? <StyleLabel id={id} /> : shortGenreLabel(genreOf(id))}</>
+              )}
             </button>
           );
         })}
