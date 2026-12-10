@@ -89,6 +89,7 @@ holds the drafts. **Nothing here is posted or submitted without the owner's expl
 
 ## Open (owner)
 
-- Which Instagram and LinkedIn accounts post these: the Sataklela company page, a personal profile, or a new
-  Qroove account? UnTXT's accounts are for UnTXT only.
+- ~~Which accounts?~~ Decided 2026-12-10: Qroove's own accounts. Instagram `@qroove_official` and a LinkedIn
+  page for Qroove, both new. There is no Sataklela company Instagram (org rule: products, not the company, hold the
+  audience; see the org knowledge index, "Social accounts per product").
 - Product Hunt date and maker account.
