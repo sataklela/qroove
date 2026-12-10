@@ -3,6 +3,8 @@ import {
   CURATED_MAX_SONGS,
   GENRES,
   STARTER_PER_GENRE,
+  STARTER_BACKUPS,
+  STARTER_ONLY_WITHOUT,
   STARTER_PLAYLISTS,
   genreOf,
   type GenreId,
@@ -45,7 +47,8 @@ export function createStarter(opts: {
       cache.set(url, { at: opts.now(), tracks });
       return tracks;
     } catch {
-      return hit?.tracks ?? [];
+      // Never read before: fall back to the saved copy, if this list has one.
+      return hit?.tracks ?? [...(STARTER_BACKUPS[url] ?? [])];
     }
   }
 
@@ -57,6 +60,8 @@ export function createStarter(opts: {
         const pool: SeedSong[] = [];
         for (const style of styles) {
           if (genreOf(style as ConfigStyle) !== (g.id as GenreId)) continue;
+          const unless = STARTER_ONLY_WITHOUT[style as ConfigStyle];
+          if (unless && styles.includes(unless as StyleId)) continue;
           for (const url of links[style as ConfigStyle] ?? []) {
             for (const t of await load(url)) {
               pool.push({

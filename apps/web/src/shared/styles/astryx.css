@@ -165,7 +165,16 @@ input:focus-visible {
 .footer {
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 10px;
+}
+.footer.landing {
+  /* Two lines on any phone: the text shrinks with the screen, up to 10px. */
+  font-size: min(10px, 2.2vw);
+}
+.footer.landing p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---- Sheet (More, Add a song): rises from the bottom edge --------------------------------- */

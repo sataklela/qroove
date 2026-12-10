@@ -10,7 +10,7 @@ export interface Source {
    * once it plays; YouTube's own player and everything it shows (adverts included) are untouched.
    */
   expectedMs?: number;
-  /** Start this far in (YouTube only): picking a song up again after a reload. */
+  /** Start this far in: picking a song up again after a reload, or a guest listening along. */
   startMs?: number;
 }
 
@@ -167,7 +167,15 @@ export function mountEmbed(
       if (e.source !== frame.contentWindow) return;
       if (e.data?.type === 'ready') {
         frame.contentWindow?.postMessage({ command: 'load_complete_ack' }, '*');
-        const play = () => frame.contentWindow?.postMessage({ command: 'play' }, '*');
+        const play = () => {
+          frame.contentWindow?.postMessage({ command: 'play' }, '*');
+          // Listening along joins a song part-way through (seconds, as Spotify's own API sends).
+          if (source.startMs)
+            frame.contentWindow?.postMessage(
+              { command: 'seek', timestamp: Math.floor(source.startMs / 1000) },
+              '*',
+            );
+        };
         if (!hold) play();
         else void hold.then(() => !gone && play());
       } else if (e.data?.type === 'playback_update' && e.data.payload) track(e.data.payload);

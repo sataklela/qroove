@@ -20,3 +20,13 @@ A one-tap event starts with an empty queue. The organiser wants about ten Salsa 
 - The song that is already reserved as next is not displaced by a new request; the request plays right after, subject to the genre rotation.
 - With guests first switched off, pre-loaded songs and requests play strictly in order of arrival, as before.
 - The house playlists are scraped public pages (see [ADR 0016](/adr/0016-sortable-playlist-import)), so they can break when those sites change.
+
+## Addendum 2026-12-10 (0.5.1)
+
+- Salsa's house list is a new core salsa playlist (`SALSA_CORE_URL`). A saved copy of its songs (titles, artists,
+  lengths, Spotify links) lives in `packages/config/src/starterBackups.ts`. It is used only when the list has never
+  been read on this server and cannot be read now.
+- UNO Salsa, the previous house list, is a curated fallback credited to **RXH**, like JBN's bachata list.
+- `STARTER_ONLY_WITHOUT`: a style's house lists can be limited to events where another style is off. Salsa 100 BPM
+  starts _Non-Latin salsa-compatible_ only when Salsa itself is not selected.
+- Swing's three dances (Ceroc, Lindy Hop, West Coast Swing) each have a house list.

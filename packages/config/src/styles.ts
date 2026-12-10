@@ -10,6 +10,9 @@ export const STYLE_PRESETS = [
   { id: 'chacha', label: 'Cha-cha', genre: 'chacha' },
   { id: 'chacha_nl', label: 'Non-Latin cha-cha-compatible', genre: 'chacha' },
   { id: 'other', label: 'Other (Musicality Exercise)', genre: 'other' },
+  { id: 'ceroc', label: 'Ceroc', genre: 'swing' },
+  { id: 'lindy', label: 'Lindy Hop', genre: 'swing' },
+  { id: 'wcs', label: 'West Coast Swing', short: 'WCS', genre: 'swing' },
 ] as const;
 
 export type StyleId = (typeof STYLE_PRESETS)[number]['id'];
@@ -20,6 +23,7 @@ export const GENRES: ReadonlyArray<{ id: GenreId; label: string }> = [
   { id: 'bachata', label: 'Bachata' },
   { id: 'chacha', label: 'Cha-cha' },
   { id: 'other', label: 'Other (Musicality Exercise)' },
+  { id: 'swing', label: 'Swing' },
 ];
 
 export const genreOf = (style: StyleId): GenreId =>
@@ -46,6 +50,13 @@ export const GENRE_COLOURS: Record<GenreId, string> = {
   bachata: '#3b82f6',
   chacha: '#d97706',
   other: '#a855f7',
+  swing: '#10b981',
 };
 
 export const isNonLatin = (style: StyleId): boolean => style.endsWith('_nl');
+
+/** A short name for narrow screens, when the full one is too long (West Coast Swing → WCS). */
+export const styleShortLabel = (style: StyleId): string => {
+  const p = STYLE_PRESETS.find((s) => s.id === style)!;
+  return 'short' in p ? p.short : p.label;
+};

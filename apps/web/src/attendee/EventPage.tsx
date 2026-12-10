@@ -12,6 +12,7 @@ import { AddMusic } from './AddMusic';
 import { DeckHeader } from './DeckHeader';
 import { GuestQueue } from './GuestQueue';
 import { NowPlaying } from './NowPlaying';
+import { ListenAlong } from './ListenAlong';
 
 export function EventPage() {
   const { slug = '' } = useParams();
@@ -192,6 +193,7 @@ function Loaded({ slug, eventId }: { slug: string; eventId: string }) {
     <div className="deck console">
       <DeckHeader view={view} connection={connection} codename={mine?.nickname ?? null} />
       <NowPlaying view={view} clockOffset={clockOffset} />
+      {ended ? null : <ListenAlong view={view} serverNow={serverNow} />}
       {status ? <p className="muted small deck-line">{status}</p> : null}
       <GuestQueue
         view={view}
