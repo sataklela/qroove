@@ -94,4 +94,4 @@ holds the drafts. **Nothing here is posted or submitted without the owner's expl
   `qroove` and `qroove-app` were taken), both new. The LinkedIn page follows 12 social-dance organisers
   (studios, socials, festivals, a university society) to seed its feed. There is no Sataklela company Instagram (org rule: products, not the company, hold the
   audience; see the org knowledge index, "Social accounts per product").
-- Product Hunt date and maker account.
+- ~~Product Hunt date and maker account.~~ Scheduled 2026-12-11 00:01 PT (owner chose "tomorrow", a Friday, overriding the Tuesday rule; still >7 days from UnTXT). Launch 1354552, hunter/maker @sataklela, page producthunt.com/posts/qroove. Gallery = the 8 Play screenshots on 1270x760 brand canvas.
