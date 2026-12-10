@@ -11,8 +11,11 @@ export const BRAND = {
   privacyEmail: 'sataklela+qroove@gmail.com',
   siteUrl: 'https://qroove.sataklela.com',
   docsPath: '/docs',
-  /** Android app (Capacitor shell around the site, sideloaded APK; ADR 0029). */
-  android: { packageId: 'com.sataklela.qroove' },
+  /** Android app (Capacitor shell around the site; ADR 0029). On Google Play since 2026-12-10. */
+  android: {
+    packageId: 'com.sataklela.qroove',
+    playUrl: 'https://play.google.com/store/apps/details?id=com.sataklela.qroove',
+  },
   pilotCommunity: 'LSU Salsa Society (pilot community; not an endorsement)',
 } as const;
 

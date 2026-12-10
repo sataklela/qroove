@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { PartyPopper, QrCode, ScanLine, SlidersHorizontal, Smartphone } from 'lucide-react';
+import { BRAND } from '@qroove/config';
 import { adminApi, organiserPath } from '../admin/adminApi';
 import { api, ApiError } from '../shared/api';
 import { CodeInput } from '../shared/CodeInput';
@@ -121,8 +122,8 @@ export function Landing() {
       </div>
       {isAndroidBrowser() && !isTv() ? (
         // Hosting from an Android phone: the app keeps the screen on and rides out a weak network.
-        <a className="btn ghost small landing-android" href="/docs/guide/android">
-          <Smartphone aria-hidden size={18} strokeWidth={1.75} /> Android app
+        <a className="btn ghost small landing-android" href={BRAND.android.playUrl}>
+          <Smartphone aria-hidden size={18} strokeWidth={1.75} /> Get it on Google Play
         </a>
       ) : null}
     </div>

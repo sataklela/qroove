@@ -11,9 +11,16 @@ Qroove works in any phone browser, and guests never need anything else. The Andr
 Everything you can do in the app you can also do in the browser, and the other way round. An
 organiser in the app and guests in their browsers (or the reverse) see the same event.
 
-Needs **Android 8 or later**. Coming to **Google Play** (in review); until then, install it as below.
+Needs **Android 8 or later**.
 
 ## Install
+
+**[Get Qroove on Google Play](https://play.google.com/store/apps/details?id=com.sataklela.qroove)** and tap
+**Install**. Play keeps it up to date.
+
+### Without Google Play
+
+For phones without the Play Store:
 
 1. On your Android phone, open **[sataklela.com/case-studies/qroove](https://sataklela.com/case-studies/qroove)**
    and tap **Download for Android**. (The button is only shown on Android phones.)
@@ -32,8 +39,8 @@ is in `SHA256SUMS` on the [GitHub release](https://github.com/sataklela/qroove/r
 ## Update
 
 Most changes need no update: the app shows the live site, so it picks up fixes the next time it
-opens. When a new app version is out, download it from the same page and install it over the old
-one. Your events and sign-ins stay.
+opens. Google Play installs new app versions for you. If you installed the file instead, download the
+new one from the same page and install it over the old one. Your events and sign-ins stay.
 
 ## Use it
 

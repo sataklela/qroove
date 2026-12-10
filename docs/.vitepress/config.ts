@@ -57,6 +57,7 @@ export default defineConfig({
         items: [
           { text: 'PWA → Play-ready Android app', link: '/knowledge/pwa-to-play-store' },
           { text: 'UI: Dancefloor × Astryx', link: '/knowledge/ui-dancefloor-astryx' },
+          { text: 'Launch promo (Google Play)', link: '/knowledge/launch-promo' },
         ],
       },
       { text: 'API', items: [{ text: 'Reference', link: '/api/reference' }] },
