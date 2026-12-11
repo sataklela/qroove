@@ -63,6 +63,21 @@ Users switching must uninstall first (the Android guide already covers "App not 
 
 Publishing to any track is an "ask first" action (CLAUDE.md): the owner confirms each release.
 
+## Later releases: upload through the API
+
+Since 2026-12-11 the org's Play upload service account (`play-publisher@cvaas-001.iam.gserviceaccount.com`, key at
+`/srv/untxt/secrets/play-publisher.json` on the VPS) has Qroove's _Release to production_ and _Release to testing
+tracks_ rights (Play Console → Users and permissions). The browser upload tool cannot take the ~15 MB AAB, so use
+the API:
+
+1. Tag `vX.Y.Z`; download `qroove-X.Y.Z.aab` from the GitHub release and check it against `SHA256SUMS`.
+2. Run UnTXT's `scripts/play-upload.js` with its package set to `com.sataklela.qroove` (a temporary copy with the
+   `PKG` line changed): `node <copy> qroove-X.Y.Z.aab --track production --notes "…"`. Notes are `en-GB`, at most
+   500 characters; end with the Instagram handle and LinkedIn page from `BRAND.social`.
+3. Read the production track back to check the new versionCode is the `completed` release. Play review follows.
+
+A site-only change (anything not in `apps/mobile`) needs no new AAB: the app loads the live site.
+
 ## Play console warnings
 
 - _No deobfuscation file_: fixed from 0.4.1 (R8 map is embedded in the AAB).
