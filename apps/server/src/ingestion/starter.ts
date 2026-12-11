@@ -56,13 +56,16 @@ export function createStarter(opts: {
     async pick(styles, rand, maxMs) {
       const lists: SeedSong[][] = [];
       for (const g of GENRES) {
-        // Every enabled style of the genre contributes its own lists; they are mixed together.
-        const pool: SeedSong[] = [];
+        // Every enabled style of the genre contributes its own lists. A style's lists are in
+        // priority order: the first lists of all styles are mixed together and used first; a
+        // later list only tops up when the earlier ones run short.
+        const tiers: SeedSong[][] = [];
         for (const style of styles) {
           if (genreOf(style as ConfigStyle) !== (g.id as GenreId)) continue;
           const unless = STARTER_ONLY_WITHOUT[style as ConfigStyle];
           if (unless && styles.includes(unless as StyleId)) continue;
-          for (const url of links[style as ConfigStyle] ?? []) {
+          for (const [tier, url] of (links[style as ConfigStyle] ?? []).entries()) {
+            const pool = (tiers[tier] ??= []);
             for (const t of await load(url)) {
               pool.push({
                 title: t.title,
@@ -74,9 +77,10 @@ export function createStarter(opts: {
             }
           }
         }
+        // Each tier shuffled, so each event starts with a different few.
+        for (const t of tiers) if (t) shuffle(t, rand);
+        const pool = tiers.flatMap((t) => t ?? []);
         if (pool.length === 0) continue;
-        // Shuffled, so each event starts with a different few.
-        shuffle(pool, rand);
         lists.push(capPlaytime(pool, Infinity, perGenre));
       }
       const starters = capPlaytime(interleave(lists), maxMs);

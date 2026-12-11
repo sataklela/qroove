@@ -4,10 +4,12 @@ import type { StyleId } from './styles.js';
 /**
  * House playlists: a new one-tap event starts with a few songs from each, so the music can begin
  * before anyone has asked for anything. Public Spotify, Apple Music or YouTube playlist links
- * (the same kinds the playlist importer reads). Links are per style; a genre's styles are mixed together. A style without a link adds nothing.
+ * (the same kinds the playlist importer reads). Links are per style, in priority order: a later
+ * link only tops up when the earlier ones run short. A genre's styles are mixed together. A style without a link adds nothing.
  */
 export const STARTER_PLAYLISTS: Partial<Record<StyleId, readonly string[]>> = {
-  salsa: [SALSA_CORE_URL], // core salsa (saved copy in starterBackups.ts)
+  // Core salsa first (saved copy in starterBackups.ts); Salsa 120 BPM second, topping up only.
+  salsa: [SALSA_CORE_URL, 'https://open.spotify.com/playlist/4wWhwtnZIPIcxAifhXU0cI'],
   // Salsa 100 BPM: used only when non-Latin salsa is on without Salsa (see STARTER_ONLY_WITHOUT).
   salsa_nl: ['https://open.spotify.com/playlist/12k0ligO1ZLpetaTRLQC12'],
   bachata: ['https://open.spotify.com/playlist/3PbBzYXzpMey4k2WoH3JYr'],

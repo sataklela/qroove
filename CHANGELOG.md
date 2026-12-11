@@ -5,6 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.2] — 2026-12-11
+
+### Fixed
+
+- **Salsa 120 BPM** is back as the second salsa house list. 0.5.1 dropped it by mistake. The new core salsa
+  playlist comes first; Salsa 120 BPM only tops up the starter songs when the core list runs short. A style's
+  house lists are now used in order rather than mixed together.
+
 ## [0.5.1] — 2026-12-10
 
 ### Added

@@ -32,16 +32,34 @@ describe('starter songs', () => {
     curated: [],
   });
 
-  it('mixes every list of a genre, keeps each song’s own style, and alternates genres', async () => {
+  it('uses a genre’s first lists first, keeps each song’s own style, and alternates genres', async () => {
     const out = await starter.pick(['salsa', 'salsa_nl', 'bachata'], () => 0.37, 9e9);
     expect(out).toHaveLength(20);
     const salsa = out.filter((s) => s.style.startsWith('salsa'));
     expect(salsa).toHaveLength(10);
-    expect(new Set(salsa.map((s) => s.title.split('-')[0])).size).toBeGreaterThan(1);
+    // s2 is salsa's second list: with s1 long enough, only s1 is used.
+    expect(salsa.every((s) => s.title.startsWith('s1-'))).toBe(true);
     expect(
       salsa.filter((s) => s.style === 'salsa_nl').every((s) => s.title.startsWith('nl-')),
     ).toBe(true);
     expect(out[0]!.style.startsWith('salsa')).not.toBe(out[1]!.style.startsWith('salsa'));
+  });
+
+  it('uses a style’s second list only to top up when the first runs short', async () => {
+    const tiered = (first: number) =>
+      createStarter({
+        resolvePlaylist: async (u) => ({ core: list('core-', first), bpm: list('bpm-', 30) })[u]!,
+        now: () => 0,
+        playlists: { salsa: ['core', 'bpm'] },
+        curated: [],
+      });
+    const full = await tiered(30).pick(['salsa'], () => 0.37, 9e9);
+    expect(full.every((s) => s.title.startsWith('core-'))).toBe(true);
+    const short = await tiered(4).pick(['salsa'], () => 0.37, 9e9);
+    expect(short.map((s) => s.title.split('-')[0])).toEqual([
+      ...Array(4).fill('core'),
+      ...Array(6).fill('bpm'),
+    ]);
   });
 
   it('adds nothing for a style that is not enabled', async () => {
@@ -73,8 +91,12 @@ describe('starter songs', () => {
     expect(nlOnly.every((x) => x.title.startsWith('nl-'))).toBe(true);
   });
 
-  it('starts salsa from the core list, Salsa 100 BPM for non-Latin, and credits UNO Salsa to RXH', () => {
-    expect(STARTER_PLAYLISTS.salsa).toEqual([SALSA_CORE_URL]);
+  it('starts salsa from the core list then Salsa 120 BPM, Salsa 100 BPM for non-Latin, and credits UNO Salsa to RXH', () => {
+    // Salsa 120 BPM is the second salsa list: it only tops up the core list.
+    expect(STARTER_PLAYLISTS.salsa).toEqual([
+      SALSA_CORE_URL,
+      'https://open.spotify.com/playlist/4wWhwtnZIPIcxAifhXU0cI',
+    ]);
     expect(STARTER_PLAYLISTS.salsa_nl).toEqual([
       'https://open.spotify.com/playlist/12k0ligO1ZLpetaTRLQC12',
     ]);

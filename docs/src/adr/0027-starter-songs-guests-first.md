@@ -30,3 +30,7 @@ A one-tap event starts with an empty queue. The organiser wants about ten Salsa 
 - `STARTER_ONLY_WITHOUT`: a style's house lists can be limited to events where another style is off. Salsa 100 BPM
   starts _Non-Latin salsa-compatible_ only when Salsa itself is not selected.
 - Swing's three dances (Ceroc, Lindy Hop, West Coast Swing) each have a house list.
+
+**Addendum 2026-12-11 (0.5.2).** A style's house lists are in priority order: the first list of each enabled style
+is used first, and a later list only tops up when the earlier ones run short. Salsa's lists are the core salsa
+playlist, then Salsa 120 BPM (`4wWhwtnZIPIcxAifhXU0cI`).
