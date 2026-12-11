@@ -19,15 +19,15 @@ export const EVENT_LIMITS = {
   /** The time drum moves in quarter hours. */
   durationStepMin: 15,
   defaultDurationMin: 120,
-  /** Breaks snap to this grid on the timeline. */
+  /**
+   * Switchovers (stored as breaks of zero length) snap to this grid on the timeline. The music never
+   * stops at a switchover: the next song simply follows the next part's styles. A real pause is the
+   * organiser's Pause, not a scheduled gap (pilot feedback, 2026-12-11).
+   */
   breakStartStepMin: 10,
   maxBreaks: 3,
-  breakStepMin: 10,
-  maxBreakMin: 30,
-  /** Breaks may take at most this share of the planned time. */
-  maxBreakShare: 0.5,
-  /** Music that must play between two breaks, or before the first / after the last. */
-  minMusicSegmentMin: 20,
+  /** The shortest part of the evening, between two switchovers or at either end. */
+  minMusicSegmentMin: 10,
 } as const;
 
 /** Songs per person: 20 an hour, so 5 for each quarter hour of planned time. */

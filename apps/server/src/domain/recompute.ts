@@ -29,6 +29,7 @@ export function breakWindows(w: Work, now: number): BreakWindow[] {
   for (const b of w.event.breaks) {
     if (b.actualEnd !== null) continue;
     const ms = b.durationSec * 1000;
+    if (ms === 0) continue; // a switchover: the music carries on, only the rules change
     if (b.actualStart !== null) out.push({ startMs: b.actualStart, endMs: b.actualStart + ms });
     else if (b.startsAt !== null && now < b.startsAt + ms) {
       out.push({ startMs: b.startsAt, endMs: b.startsAt + ms });
@@ -116,7 +117,7 @@ export function recompute(w: Work, now: number): void {
     } else {
       const pool: Candidate[] = all.filter((r) => POOL_STATES.has(r.state)).map(cand);
       const { remainingMs, byBreak } = musicWindowMs(e.endAt, windows, now + nextStartIn);
-      const sel = selectNext(pool, history, rules, { remainingMs });
+      const sel = selectNext(pool, history, rulesAt(e, now + nextStartIn), { remainingMs });
       if (sel.pick) {
         reserved = w.setState(w.requests.get(sel.pick.requestId)!, 'RESERVED_NEXT', now);
         e.reservation = {

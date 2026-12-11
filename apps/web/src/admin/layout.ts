@@ -11,7 +11,8 @@ import { isTv } from '../shared/native';
 export type ConsoleLayout = 'portrait' | 'split' | 'wall';
 
 const KEY = 'qroove.wall';
-export const SPLIT_QUERY = '(orientation: landscape) and (min-width: 900px) and (min-height: 600px)';
+export const SPLIT_QUERY =
+  '(orientation: landscape) and (min-width: 900px) and (min-height: 600px)';
 export const WALL_QUERY = '(orientation: landscape) and (min-width: 1920px)';
 
 const listeners = new Set<() => void>();

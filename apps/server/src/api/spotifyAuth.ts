@@ -110,7 +110,11 @@ export function registerSpotifyAuth(app: FastifyInstance, o: SpotifyAuthOptions)
 
   app.get('/api/spotify/login', async (req, reply) => {
     o.limit(`spotify-login:${req.ip}`, 10, 60_000);
-    const { return: back, for: who, app: inApp } = parse(
+    const {
+      return: back,
+      for: who,
+      app: inApp,
+    } = parse(
       z.object({
         return: z.string().regex(RETURN_PATH),
         for: z.enum(['guest']).optional(),

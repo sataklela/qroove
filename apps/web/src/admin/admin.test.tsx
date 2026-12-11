@@ -187,7 +187,7 @@ describe('CreateEvent', () => {
     expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled();
   });
 
-  it('sends the drum choices and a break tapped on the bar, and shows the generated name', async () => {
+  it('sends the drum choices and a switchover tapped on the bar, and shows the generated name', async () => {
     respond = flow;
     Element.prototype.getBoundingClientRect = () =>
       ({
@@ -210,7 +210,7 @@ describe('CreateEvent', () => {
     await user.click(styleBox('Cha-cha'));
     wheel('Songs per person').focus();
     await user.keyboard('{ArrowDown}{ArrowDown}'); // 20 -> 30, which 2:30 allows
-    // Press and hold the part: the break goes to its middle (2:30 -> 75 min, centred on 10).
+    // Press and hold the part: the switchover goes to its middle (2:30 -> 75 min, snapped to 80).
     fireEvent.keyDown(screen.getAllByRole('button', { name: /^Part/ })[0]!, { key: 'b' });
     expect(screen.getAllByRole('button', { name: /^Part/ })).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: /^Part 2 of 2/ })); // a plain tap selects it
@@ -227,7 +227,7 @@ describe('CreateEvent', () => {
     expect(body).toMatchObject({
       plannedDurationMin: 150,
       submissionLimit: 30,
-      breaks: [{ startMin: 70, durationSec: 600 }],
+      breaks: [{ startMin: 80, durationSec: 0 }],
     });
     const segs = body.segments as Array<{ enabledStyles: string[] }>;
     expect(segs).toHaveLength(2);

@@ -7,7 +7,10 @@ export function initFirestore(
   env: Pick<Env, 'FIREBASE_PROJECT_ID' | 'FIREBASE_SERVICE_ACCOUNT_B64'>,
 ): Firestore {
   const existing = getApps().find((a) => a.name === 'qroove');
-  if (existing) return process.env.FIRESTORE_DATABASE_ID ? getFirestore(existing, process.env.FIRESTORE_DATABASE_ID) : getFirestore(existing);
+  if (existing)
+    return process.env.FIRESTORE_DATABASE_ID
+      ? getFirestore(existing, process.env.FIRESTORE_DATABASE_ID)
+      : getFirestore(existing);
   const projectId = env.FIREBASE_PROJECT_ID ?? process.env.GCLOUD_PROJECT ?? 'qroove-test';
   const emulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
   const app = initializeApp(
