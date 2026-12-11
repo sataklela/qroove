@@ -58,6 +58,7 @@ export default defineConfig({
           { text: 'PWA → Play-ready Android app', link: '/knowledge/pwa-to-play-store' },
           { text: 'UI: Dancefloor × Astryx', link: '/knowledge/ui-dancefloor-astryx' },
           { text: 'Launch promo (Google Play)', link: '/knowledge/launch-promo' },
+          { text: 'Instagram lane: qroovy comics', link: '/knowledge/instagram-dance-lane' },
         ],
       },
       { text: 'API', items: [{ text: 'Reference', link: '/api/reference' }] },
@@ -72,6 +73,7 @@ export default defineConfig({
           { text: 'Fewest-taps checks', link: '/runbook/fewest-taps-checks' },
           { text: 'Android app', link: '/runbook/android' },
           { text: 'Google Play', link: '/runbook/google-play' },
+          { text: 'Instagram lane', link: '/runbook/instagram-lane' },
         ],
       },
       {

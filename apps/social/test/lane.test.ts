@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import { buildCaption, proseOf, FORBIDDEN } from '../src/compose/caption.js';
+import { prefilter, stylesOf } from '../src/compose/fit.js';
+import { buildScene, FW, GAGS, rotation, type GagId } from '../src/mascot/scenes.js';
+import { qroovy } from '../src/mascot/qroovy.js';
+import { nextSlot, isLate } from '../src/schedule.js';
+import type { Candidate } from '../src/source/instagram.js';
+
+const c = (over: Partial<Candidate> = {}): Candidate => ({
+  id: '1',
+  handle: 'socials.example',
+  permalink: 'https://www.instagram.com/p/x/',
+  caption: 'Salsa social tonight, DJ taking requests!',
+  timestamp: '2026-12-10T20:00:00Z',
+  likes: 40,
+  comments: 5,
+  via: 'tag:salsasocial',
+  ...over,
+});
+const now = new Date('2026-12-11T08:00:00Z');
+
+describe('fit (tree B)', () => {
+  it('finds styles, preferred first', () => {
+    expect(stylesOf('tango then west coast swing and bachata')).toEqual([
+      'bachata',
+      'wcs',
+      'tango',
+    ]);
+    expect(stylesOf('meringue night')).toEqual(['merengue']);
+  });
+  it('keeps a recent social post with a covered style', () =>
+    expect(prefilter(c(), new Set(), now).ok).toBe(true));
+  it('drops seen, old, off-limits, uncredited and off-style posts', () => {
+    expect(prefilter(c(), new Set(['1']), now).why).toBe('seen');
+    expect(prefilter(c({ timestamp: '2026-10-01T00:00:00Z' }), new Set(), now).why).toBe('too old');
+    expect(prefilter(c({ caption: 'kids salsa social' }), new Set(), now).why).toBe('off limits');
+    expect(prefilter(c({ handle: '' }), new Set(), now).why).toBe('no author to credit');
+    expect(prefilter(c({ caption: 'hip hop social with a DJ' }), new Set(), now).why).toBe(
+      'no covered style',
+    );
+  });
+  it('weights salsa above tango', () => {
+    expect(prefilter(c(), new Set(), now).weight).toBeGreaterThan(
+      prefilter(c({ caption: 'tango milonga tonight' }), new Set(), now).weight,
+    );
+  });
+});
+
+describe('caption (tree D)', () => {
+  const cap = buildCaption({
+    prose: 'Requests go in the queue.',
+    styles: ['salsa', 'wcs'],
+    credit: { handle: 'socials.example', permalink: 'https://www.instagram.com/p/x/' },
+  });
+  it('credits, links, and leads the tags with #qroove', () => {
+    expect(cap).toContain('Inspired by @socials.example: https://www.instagram.com/p/x/');
+    expect(cap.split('\n\n').at(-1)!.startsWith('#qroove #salsa #westcoastswing')).toBe(true);
+  });
+  it('scores only our prose', () => expect(proseOf(cap)).toBe('Requests go in the queue.'));
+  it('refuses calls to action and emoji', () => {
+    expect(FORBIDDEN.test('link in bio')).toBe(true);
+    expect(FORBIDDEN.test('so good 🎶')).toBe(true);
+    expect(FORBIDDEN.test('The queue takes turns.')).toBe(false);
+  });
+});
+
+describe('scenes (tree M)', () => {
+  it('every gag fills its frames and has a slot on each', () => {
+    for (const g of Object.keys(GAGS) as GagId[]) {
+      const s = buildScene(g, ['salsa', 'bachata']);
+      expect(s.grounds).toHaveLength(s.frames);
+      for (let f = 0; f < s.frames; f += 1) expect(s.slots.some((x) => x.frame === f)).toBe(true);
+      for (const x of s.slots) expect(Math.floor(x.x / FW)).toBe(x.frame);
+    }
+  });
+  it('something crosses a seam in every gag (a world layer spans two frames)', () => {
+    for (const g of Object.keys(GAGS) as GagId[]) {
+      const s = buildScene(g, ['salsa']);
+      const crosses = s.layers.some((l) => {
+        if (l.frame !== undefined) return false;
+        const xs = [...l.pix.cells.keys()].map((k) => l.x + Number(k.split(',')[0]) * l.scale);
+        return new Set(xs.map((x) => Math.floor(x / FW))).size > 1;
+      });
+      expect(crosses).toBe(true);
+    }
+  });
+  it('rotation never runs one style twice', () => {
+    const r = rotation(['bachata'], 6);
+    r.forEach((s, i) => i && expect(s).not.toBe(r[i - 1]));
+  });
+  it('qroovy draws every face', () => {
+    for (const face of [
+      'cool',
+      'happy',
+      'tongue',
+      'sweat',
+      'shock',
+      'dizzy',
+      'love',
+      'sleepy',
+      'smug',
+      'cry',
+    ] as const)
+      expect(qroovy({ face }).cells.size).toBeGreaterThan(400);
+  });
+});
+
+describe('schedule (tree F)', () => {
+  it('posts at 09:00 London on Tuesday to Friday', () => {
+    const s = nextSlot(new Date('2026-12-11T08:00:00Z'), []); // Friday 08:00
+    expect(s.toISOString()).toBe('2026-12-11T09:00:00.000Z');
+    expect(nextSlot(new Date('2026-12-11T10:00:00Z'), []).toISOString()).toBe(
+      '2026-12-15T09:00:00.000Z',
+    ); // Tue
+    expect(nextSlot(new Date('2026-06-02T07:00:00Z'), []).toISOString()).toBe(
+      '2026-06-02T08:00:00.000Z',
+    ); // BST
+  });
+  it('skips a taken day and holds a late post', () => {
+    expect(
+      nextSlot(new Date('2026-12-11T08:00:00Z'), ['2026-12-11T09:00:00.000Z']).toISOString(),
+    ).toBe('2026-12-15T09:00:00.000Z');
+    expect(isLate('2026-12-11T09:00:00Z', new Date('2026-12-11T22:00:00Z'))).toBe(true);
+  });
+});

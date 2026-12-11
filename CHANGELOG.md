@@ -5,6 +5,16 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Instagram lane (`apps/social`)**: pixel-art comic carousels for `@qroove_official` starring qroovy, the Q
+  from the logo, drawn by code in the EDGE paradigm and Qroove's theme. A daily scan reads dance-social posts
+  through the official Graph API, picks one about the fairness of the music, and responds with an own-made
+  comic that credits and links the original post (`#qroove` first). Gates: render fit, a vision judge and the
+  UnTXT voice check. Off by default. ADR 0031; trees in `knowledge/instagram-dance-lane`; runbook `instagram-lane`.
+- The server serves rendered frames at `/social-media/` when `SOCIAL_MEDIA_DIR` is set (Instagram fetches
+  carousel images by URL).
+
 ## [0.5.3] — 2026-12-11
 
 ### Changed
