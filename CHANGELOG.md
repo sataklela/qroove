@@ -5,6 +5,15 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.4] — 2026-12-11
+
+### Changed
+
+- **Switchovers replace breaks** in the event planner. Press and hold a part of the timeline to split it with a
+  thin line: the music never stops, the song playing finishes and the next one follows the next part's styles
+  and ratio (for example 20 minutes of salsa, then 20 of salsa and bachata). No more 10-minute gaps; to pause,
+  use Pause. Each part is at least 10 minutes. Start/End break is gone from the console. ADR 0032.
+
 ## [0.5.3] — 2026-12-11
 
 ### Changed

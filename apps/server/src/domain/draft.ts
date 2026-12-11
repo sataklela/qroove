@@ -96,17 +96,18 @@ export function buildBreaks(
   breaks: ReadonlyArray<BreakInput> = [],
   plannedMin: number | null = null,
 ): BreakSpec[] {
+  // Every break is now a switchover: any length an older client sends is dropped (2026-12-11).
   const problem = validateBreaks(
     plannedMin,
-    breaks.map((b) => ({ startMin: b.startMin, durationMin: b.durationSec / 60 })),
+    breaks.map((b) => ({ startMin: b.startMin, durationMin: 0 })),
   );
   if (problem) throw new DomainError('VALIDATION', problem);
   return [...breaks]
     .sort((a, b) => a.startMin - b.startMin)
     .map((b) => ({
       id: deps.ids.breakId(),
-      label: b.label ?? `${Math.round(b.durationSec / 60)}-minute break`,
-      durationSec: b.durationSec,
+      label: 'Switchover',
+      durationSec: 0,
       startMin: b.startMin,
       startsAt: null,
       actualStart: null,

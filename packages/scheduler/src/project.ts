@@ -54,7 +54,10 @@ export interface Projection {
 export function projectQueue(input: ProjectInput): Projection {
   const horizon = input.horizon ?? 50;
   const overheadMs = input.overheadSec * 1000;
-  const breaks = [...input.breaks].sort((a, b) => a.startMs - b.startMs);
+  // A zero-length window is a switchover: only the rules change, the music never waits for it.
+  const breaks = input.breaks
+    .filter((b) => b.endMs > b.startMs)
+    .sort((a, b) => a.startMs - b.startMs);
   const rulesAt = (t: number): SchedulerRules => {
     let r = input.rules;
     for (const w of input.ruleWindows ?? []) if (w.fromMs <= t) r = w.rules;
@@ -106,6 +109,17 @@ export function projectQueue(input: ProjectInput): Projection {
         sel.blocked.every((b) => b.reason === 'WOULD_EXCEED_END' || b.reason === 'STYLE_DISABLED')
       ) {
         t = limitedBy.endMs;
+        continue;
+      }
+      // Nothing allowed in this part of the evening: the next part (after a switchover) may allow it.
+      const nextPart = (input.ruleWindows ?? []).find((w) => w.fromMs > t);
+      if (
+        nextPart &&
+        (windowEnd === null || nextPart.fromMs < windowEnd) &&
+        sel.blocked.length > 0 &&
+        sel.blocked.every((b) => b.reason === 'STYLE_DISABLED')
+      ) {
+        t = nextPart.fromMs;
         continue;
       }
       terminalBlocked = sel.blocked;

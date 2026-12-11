@@ -68,14 +68,23 @@ export function ProgressionFlow({
             .map((r) => `${label(r.genre)} ${r.count}`)
             .join(', ')}${runs.length > 12 ? ', and so on' : ''}`}
         >
-          {breaks.map((b, i) => (
-            <span
-              key={`b${i}`}
-              className="flow-break"
-              title={`Break · ${b.durationMin} min`}
-              style={{ left: pct(b.startMin), width: pct(b.durationMin) }}
-            />
-          ))}
+          {breaks.map((b, i) =>
+            b.durationMin === 0 ? (
+              <span
+                key={`b${i}`}
+                className="flow-switch"
+                title={`Next part · ${hm(b.startMin)}`}
+                style={{ left: pct(b.startMin) }}
+              />
+            ) : (
+              <span
+                key={`b${i}`}
+                className="flow-break"
+                title={`Break · ${b.durationMin} min`}
+                style={{ left: pct(b.startMin), width: pct(b.durationMin) }}
+              />
+            ),
+          )}
           {songs.map((s, i) => (
             <span
               key={i}
@@ -98,7 +107,10 @@ export function ProgressionFlow({
                 <GenreSwatch style={p.id} size={14} label={false} /> {styleName(p.id)}
               </li>
             ))}
-            {breaks.length ? <li className="legend-break">Break</li> : null}
+            {breaks.some((b) => b.durationMin === 0) ? (
+              <li className="legend-switch">Next part</li>
+            ) : null}
+            {breaks.some((b) => b.durationMin > 0) ? <li className="legend-break">Break</li> : null}
           </ul>
           <details className="flow-text">
             <summary>The rotation as text</summary>

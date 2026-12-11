@@ -14,6 +14,8 @@ describe('artworkOf', () => {
     );
   });
   it('is null when there is nothing', () => {
-    expect(artworkOf({ artworkUrl: null, sourceUrl: 'https://open.spotify.com/track/x' })).toBeNull();
+    expect(
+      artworkOf({ artworkUrl: null, sourceUrl: 'https://open.spotify.com/track/x' }),
+    ).toBeNull();
   });
 });

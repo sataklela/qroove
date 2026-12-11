@@ -711,7 +711,7 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
       await expectCode(cmd.joinEvent(deps, { eventId: ev.eventId }), 'EVENT_ENDED');
     });
 
-    it('enforces the break limits: half of the time, spacing, steps of ten minutes', async () => {
+    it('switchovers: no length, on the 10-minute grid, every part at least 10 minutes', async () => {
       const deps = makeDeps(await make());
       const mk = (planned: number | undefined, spec: Array<[number, number]>) =>
         cmd.createEvent(deps, {
@@ -719,31 +719,24 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
           ...(planned ? { plannedDurationMin: planned } : {}),
           breaks: spec.map(([startMin, m]) => ({ startMin, durationSec: m * 60 })),
         });
-      await mk(120, [[60, 10]]);
-      await mk(120, [
-        [30, 20],
-        [70, 20],
-      ]); // two breaks, 20 minutes of music between them
+      const ev = await mk(120, [
+        [20, 0],
+        [40, 0],
+      ]); // 20 min salsa, 20 min salsa + bachata, then the rest: no gaps
+      expect((await snap(deps, ev.eventId)).event.breaks.map((x) => x.durationSec)).toEqual([0, 0]);
+      // An older client that still sends a 10-minute break gets a switchover instead.
+      const old = await mk(120, [[60, 10]]);
+      expect((await snap(deps, old.eventId)).event.breaks[0]!.durationSec).toBe(0);
+      await expectCode(mk(undefined, [[60, 0]]), 'VALIDATION'); // needs a planned time
+      await expectCode(mk(120, [[55, 0]]), 'VALIDATION'); // not on the 10-minute grid
+      await expectCode(mk(60, [[0, 0]]), 'VALIDATION'); // an empty first part
       await expectCode(
-        mk(120, [
-          [40, 30],
-          [70, 30],
+        mk(60, [
+          [30, 0],
+          [30, 0],
         ]),
         'VALIDATION',
-      ); // back to back: nothing between them
-      await expectCode(
-        mk(120, [
-          [20, 30],
-          [60, 30],
-          [100, 30],
-        ]),
-        'VALIDATION',
-      ); // over half
-      await expectCode(mk(undefined, [[60, 10]]), 'VALIDATION'); // needs a planned time
-      await expectCode(mk(120, [[60, 15]]), 'VALIDATION'); // not a ten-minute step
-      await expectCode(mk(120, [[55, 10]]), 'VALIDATION'); // not on the 10-minute grid
-      await mk(60, [[20, 20]]);
-      await expectCode(mk(60, [[10, 30]]), 'VALIDATION'); // only 10 minutes of music before it
+      ); // an empty middle part
     });
 
     it('gives each part of the evening its own styles', async () => {
@@ -751,7 +744,7 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
       const ev = await cmd.createEvent(deps, {
         timezone: 'UTC',
         plannedDurationMin: 120,
-        breaks: [{ startMin: 60, durationSec: 600 }],
+        breaks: [{ startMin: 60, durationSec: 0 }],
         segments: [{ enabledStyles: ['salsa'] }, { enabledStyles: ['chacha', 'other'] }],
       });
       expect(ev.rules.segments.map((s) => s.enabledStyles)).toEqual([
@@ -762,7 +755,7 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
         cmd.createEvent(deps, {
           timezone: 'UTC',
           plannedDurationMin: 120,
-          breaks: [{ startMin: 60, durationSec: 600 }],
+          breaks: [{ startMin: 60, durationSec: 0 }],
           segments: [{ enabledStyles: ['salsa'] }], // one part short
         }),
         'VALIDATION',
@@ -778,37 +771,36 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
       const early = await cmd.submitRequest(deps, { ...g, style: 'chacha', track: track(2) });
       const salsa = await cmd.submitRequest(deps, { ...h, style: 'salsa', track: track(3) });
       const s = await snap(deps, ev.eventId);
-      // The cha-cha song came first but is only allowed after the break; salsa is reserved now.
+      // The cha-cha song came first but is only allowed after the switchover; salsa is reserved now.
       expect(s.state(salsa.request.id)).toBe('RESERVED_NEXT');
       const brk = s.event.breaks[0]!;
       expect(s.state(early.request.id)).toBe('QUEUED');
       const at = s.event.preview.items.find((i) => i.requestId === early.request.id)!;
-      expect(at.predictedStartMs!).toBeGreaterThanOrEqual(brk.startsAt! + 600_000); // after the break
+      expect(at.predictedStartMs!).toBeGreaterThanOrEqual(brk.startsAt!); // from the switchover on
     });
 
-    it('stops reserving songs that would run into a break, and resumes after it', async () => {
-      // 2 h event, a 10-minute break tapped at the midpoint: music until 1:00, break 1:00-1:10.
-      const { deps, ev, admin, submit, player } = await setup({
-        plannedDurationMin: 120,
-        breaks: [{ startMin: 60, durationSec: 600 }],
+    it('keeps the music going through a switchover, and the next song follows the next part', async () => {
+      // 1 h: salsa only for 20 min, then salsa and bachata. A switchover at 0:20, no gap.
+      const { deps, ev, submit } = await setup({
+        plannedDurationMin: 60,
+        breaks: [{ startMin: 20, durationSec: 0 }],
+        segments: [{ enabledStyles: ['salsa'] }, { enabledStyles: ['salsa', 'bachata'] }],
       });
       const brk = (await snap(deps, ev.eventId)).event.breaks[0]!;
-      expect(brk.startsAt).toBe(deps.clock.now() + 60 * 60_000);
-      deps.clock.advance(57 * 60_000);
-      await submit(await guest(deps, ev.eventId), 1, 'salsa', 240_000); // 4 min: ends 1:01 > 1:00
+      deps.clock.advance(18 * 60_000);
+      // A 4-minute salsa at 0:18 runs past the switchover: it still plays (the music never stops).
+      const g = await guest(deps, ev.eventId);
+      const salsa = await submit(g, 1, 'salsa', 240_000);
       let s = await snap(deps, ev.eventId);
-      expect(s.event.reservation).toBeNull();
-      expect(s.event.waitingReason).toMatch(/break/i);
-      expect(
-        s.event.preview.items.some((i) => i.predictedStartMs! >= brk.startsAt! + 600_000),
-      ).toBe(true);
-      deps.clock.advance(4 * 60_000); // 1:01
-      await cmd.startBreak(deps, { ...admin, breakId: brk.id });
-      deps.clock.advance(10 * 60_000);
-      await cmd.endBreak(deps, { ...admin, breakId: brk.id });
+      expect(s.event.reservation?.requestId).toBe(salsa.request.id);
+      expect(s.event.waitingReason).toBeNull();
+      // A bachata asked for before the switchover is planned for right after it, with no gap.
+      const h = await guest(deps, ev.eventId);
+      const bach = await submit(h, 2, 'bachata', 200_000);
       s = await snap(deps, ev.eventId);
-      expect(s.event.reservation).not.toBeNull();
-      await (await player()).start();
+      const at = s.event.preview.items.find((i) => i.requestId === bach.request.id)!;
+      expect(at.predictedStartMs!).toBeGreaterThanOrEqual(brk.startsAt!);
+      expect(at.predictedStartMs!).toBeLessThan(brk.startsAt! + 5 * 60_000);
     });
 
     it('treats salsa and non-Latin salsa-compatible as one genre', async () => {
