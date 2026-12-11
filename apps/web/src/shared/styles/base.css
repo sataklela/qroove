@@ -610,7 +610,13 @@ input[type='number'] {
 }
 .landing-android {
   align-self: center;
-  min-height: 44px;
+  display: block;
+  line-height: 0;
+}
+.landing-android img {
+  display: block;
+  width: auto;
+  height: 64px; /* about 44px of black badge, inside Google's own margin */
 }
 .code-input {
   display: flex;

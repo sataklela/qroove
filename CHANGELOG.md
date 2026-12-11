@@ -5,6 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.3] — 2026-12-11
+
+### Changed
+
+- **Get it on Google Play**: on an Android phone's browser, the landing page now shows Google's official black
+  badge, linking to Qroove on the Play Store, in place of the plain text button. It is not shown inside the app,
+  on Android TV, or on other devices.
+
 ## [0.5.2] — 2026-12-11
 
 ### Fixed

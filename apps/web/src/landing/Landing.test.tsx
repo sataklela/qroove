@@ -161,4 +161,22 @@ describe('useLockedPage', () => {
     document.body.dispatchEvent(free);
     expect(free.defaultPrevented).toBe(false);
   });
+
+  it('shows the official Google Play badge only to Android browsers', () => {
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      userAgent: 'Mozilla/5.0 (Linux; Android 14; moto g35)',
+    });
+    home();
+    const link = screen.getByRole('link', { name: 'Get it on Google Play' });
+    expect(link).toHaveAttribute(
+      'href',
+      'https://play.google.com/store/apps/details?id=com.sataklela.qroove',
+    );
+    expect(link.querySelector('img')).toHaveAttribute('src', '/badges/google-play-en.png');
+    cleanup();
+    vi.unstubAllGlobals();
+    home();
+    expect(screen.queryByRole('link', { name: 'Get it on Google Play' })).toBeNull();
+  });
 });
