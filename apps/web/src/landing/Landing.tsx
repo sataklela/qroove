@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { PartyPopper, QrCode, ScanLine, SlidersHorizontal, Smartphone } from 'lucide-react';
+import { PartyPopper, QrCode, ScanLine, SlidersHorizontal } from 'lucide-react';
 import { BRAND } from '@qroove/config';
 import { adminApi, organiserPath } from '../admin/adminApi';
 import { api, ApiError } from '../shared/api';
@@ -122,8 +122,14 @@ export function Landing() {
       </div>
       {isAndroidBrowser() && !isTv() ? (
         // Hosting from an Android phone: the app keeps the screen on and rides out a weak network.
-        <a className="btn ghost small landing-android" href={BRAND.android.playUrl}>
-          <Smartphone aria-hidden size={18} strokeWidth={1.75} /> Get it on Google Play
+        // Google's official badge, unaltered (Play brand guidelines); the image carries its own margin.
+        <a className="landing-android" href={BRAND.android.playUrl}>
+          <img
+            src="/badges/google-play-en.png"
+            alt="Get it on Google Play"
+            width={646}
+            height={250}
+          />
         </a>
       ) : null}
     </div>

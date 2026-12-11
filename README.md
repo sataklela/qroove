@@ -21,7 +21,8 @@ from local files. No accounts needed.
 - **Web:** any phone or computer browser; guests never need to install anything.
 - **Android** (phones, tablets, **Android TV and projectors**): the same app in a thin native shell, with the
   screen kept on, songs that ride out a weak network, QR scanning and a remote-control TV layout.
-  Download from the [GitHub releases](../../releases/latest); Google Play listing in review.
+  [Get it on Google Play](https://play.google.com/store/apps/details?id=com.sataklela.qroove), or download the APK
+  from the [GitHub releases](../../releases/latest).
   Guide: [Android app](https://qroove.sataklela.com/docs/guide/android).
 - How the web app became a Play-ready Android app, step by step (reusable for other apps):
   [decision record](docs/src/knowledge/pwa-to-play-store.md).

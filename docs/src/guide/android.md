@@ -16,7 +16,8 @@ Needs **Android 8 or later**.
 ## Install
 
 **[Get Qroove on Google Play](https://play.google.com/store/apps/details?id=com.sataklela.qroove)** and tap
-**Install**. Play keeps it up to date.
+**Install**. Play keeps it up to date. Opening qroove.sataklela.com in an Android phone's browser also shows a
+**Get it on Google Play** badge under the host button.
 
 ### Without Google Play
 
