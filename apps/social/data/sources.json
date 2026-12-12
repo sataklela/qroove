@@ -1,0 +1,17 @@
+{
+  "_note": "Seed accounts (public business/creator accounts of socials, schools, DJs and festivals) and hashtags the daily scan reads. Add or remove freely; tree A in docs/src/knowledge/instagram-dance-lane.md. An account that asks not to be featured goes in optOut and is never read again.",
+  "accounts": [],
+  "hashtags": [
+    "salsasocial",
+    "bachatasocial",
+    "westcoastswing",
+    "wcsdance",
+    "salsadj",
+    "bachatadj",
+    "socialdancing",
+    "dancesocial",
+    "salsanight",
+    "lindyhop"
+  ],
+  "optOut": []
+}

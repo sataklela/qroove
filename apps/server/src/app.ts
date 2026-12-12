@@ -242,6 +242,7 @@ export async function buildApp(
   await registerStatic(app, {
     web: env.WEB_DIST ?? resolve(here, '../../web/dist'),
     docs: env.DOCS_DIST ?? resolve(here, '../../../docs/.vitepress/dist'),
+    socialMedia: env.SOCIAL_MEDIA_DIR,
   });
 
   return app;

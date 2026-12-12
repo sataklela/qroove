@@ -13,6 +13,8 @@ const schema = z.object({
   /** Test rigs only (ignored in production): e2e and load runs share one IP. */
   RATE_LIMIT_OFF: z.enum(['1']).optional(),
   CRON_SECRET: z.string().optional(),
+  // Rendered Instagram frames from apps/social, served at /social-media/ (a Coolify volume).
+  SOCIAL_MEDIA_DIR: z.string().optional(),
   SPOTIFY_CLIENT_ID: z.string().optional(),
   SPOTIFY_CLIENT_SECRET: z.string().optional(),
   SPOTIFY_DEV_CLIENT_ID: z.string().optional(),

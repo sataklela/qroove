@@ -17,8 +17,18 @@ function setHeaders(res: FastifyReply, path: string) {
 
 export async function registerStatic(
   app: FastifyInstance,
-  dirs: { web: string; docs: string },
+  dirs: { web: string; docs: string; socialMedia?: string | undefined },
 ): Promise<void> {
+  // Rendered Instagram frames (apps/social): Instagram fetches carousel images by URL.
+  if (dirs.socialMedia && existsSync(dirs.socialMedia)) {
+    await app.register(fastifyStatic, {
+      root: dirs.socialMedia,
+      prefix: '/social-media/',
+      decorateReply: false,
+      index: false,
+      setHeaders: (res) => res.header('Cache-Control', 'public, max-age=86400'),
+    });
+  }
   const docsPrefix = `${BRAND.docsPath}/`;
 
   if (existsSync(dirs.docs)) {
