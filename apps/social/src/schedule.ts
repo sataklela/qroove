@@ -1,8 +1,9 @@
 /**
- * Tree F: when a post goes out. Feed posts at 09:00 London, Tuesday to Friday (UnTXT's own
- * data, the org default until Qroove has its own), at most one a day. Pure.
+ * Tree F: when a post goes out. Feed posts at 09:00 London, Tuesday to Sunday, at most one a day.
+ * Saturday and Sunday are active (owner, 2026-12-12): Qroove is used at weekend dances, so unlike
+ * UnTXT its people are around then. Monday stays off. Pure.
  */
-const DAYS = new Set([2, 3, 4, 5]);
+const DAYS = new Set([0, 2, 3, 4, 5, 6]);
 export const HOUR = 9;
 export const LATE_MS = 12 * 3600e3;
 

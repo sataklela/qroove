@@ -11,6 +11,8 @@ holds the drafts. **Nothing here is posted or submitted without the owner's expl
   Dance-scene outreach (schools, Facebook groups) is not in this round.
 - **Posting times:** reuse the UnTXT analysis (org knowledge index, "Ideal posting times"):
   Instagram feed 09:00 UK Tue–Fri, LinkedIn Mon/Tue. Our own data for Qroove does not exist yet.
+  Qroove's Instagram posts on Saturdays and Sundays too (owner, 2026-12-12: weekend dances are when
+  its users are active).
 - **Product Hunt is a separate launch from UnTXT's.** Two launches from the same maker must not fall in the
   same week. UnTXT is set for 2027-01-04, so Qroove goes on a Tuesday at least 7 days away from that.
 
