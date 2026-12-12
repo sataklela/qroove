@@ -528,7 +528,9 @@ describe('misc routes', () => {
   it('updates a draft, then freezes rules', async () => {
     const t = await testApp();
     apps.push(t.app);
-    const c = await t.api.call('POST', '/api/events', { body: { timezone: 'UTC', starter: false } });
+    const c = await t.api.call('POST', '/api/events', {
+      body: { timezone: 'UTC', starter: false },
+    });
     const id = c.json.eventId;
     await t.api.call('POST', `/api/events/${id}/admin/session`, {
       body: { secret: new URL(c.json.adminUrl).hash.slice(3) },

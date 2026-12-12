@@ -7,6 +7,8 @@ Update at the end of every phase (see `plan/EXECUTION_PLAN.md` §5).
 
 **Instagram lane (2026-12-11, branch `feat/ig-dance-lane`):** built and dry-run (one octo-dj post passed the vision judge; caption 0/100 on UnTXT). Switched off. To go live, in order: merge; Meta tokens for `@qroove_official` (owner: Instagram-Login publish token; Facebook-Login token + Instagram Public Content Access app review for sources); `/srv/qroove/secrets/social.env` with Qroove's own `ANTHROPIC_API_KEY` and an `UNTXT_QROOVE_API_KEY`; Coolify volume + `SOCIAL_MEDIA_DIR`; `/srv/qroove/lane` checkout + cron (runbook `instagram-lane`); then `QROOVE_IG_SCAN=1`, review the first queued post, then `QROOVE_IG_PUBLISH=1`.
 
+**0.5.4 (2026-12-11):** switchovers replace scheduled breaks (ADR 0032), live on the site; the Android shell gets it from the site. Next AAB is 0.5.4 (versionCode from `apps/web/package.json`): build and upload with the next patch.
+
 ## Phases
 
 - [x] 0 — Accounts, MCP & infra provisioning

@@ -25,7 +25,7 @@ gaps. Every new event gets them, one-tap or custom, for each genre it plays (onl
 
 ## Plan in detail (optional)
 
-For an evening with breaks, different genres before and after a break, ratios, or your own playlists, use the small
+For an evening in parts (say salsa first, then salsa and bachata), ratios, or your own playlists, use the small
 **Plan in detail** link under the button (`/new`). Everything is set by spinning drums, tapping swatches and looking
 at one bar.
 
@@ -44,13 +44,13 @@ at one bar.
 - **Visual event progression:** above the bar, a ratio badge, an approximate song count and the rotation drawn
   song by song from the same scheduler the queue uses, with a legend and the same sequence written out ("The rotation as
   text"). The count is a rough guide (one song every 3.5 to 5 minutes of music); the real number depends on what people add.
-- **The bar:** the whole evening, always as wide as the screen, with the minutes written above every part and every
-  break. **Press and hold a part** to add a 10-minute break in the middle of it (on the 10-minute grid). **Drag a
-  break** to move it; drag its **end handle** to make it longer or shorter (10 to 30 minutes, one direction only).
-  Tap a break and press ✕ to remove it. You cannot go past the limits: at most 3 breaks, together at most half of
-  the time, and at least 20 minutes of music before, between and after, so breaks never touch.
-- **Parts of the evening:** each break splits the bar. **Tap a part** of the bar to give it its own styles and
-  numbers; new parts start as copies of the one they came from. A song waits for a part that allows its style.
+- **The bar:** the whole evening, always as wide as the screen, with the minutes written above every part.
+  **Press and hold a part** to split it with a **switchover** in the middle (a thin line, on the 10-minute grid).
+  **Drag the line** to move it; tap it and press ✕ to remove it. At most 4 parts, each at least 10 minutes.
+- **Parts of the evening:** a switchover is not a break: **the music never stops**. The song playing when the
+  switchover comes finishes, and the next one follows the next part's styles and ratio. For a pause, use **Pause**
+  (now, or at the end of the song). **Tap a part** of the bar to give it its own styles and numbers; new parts start
+  as copies of the one they came from. A song waits for a part that allows its style.
 - **Songs in a row** is 1 to 3 (default 1, applied to every genre), and songs per person defaults to 20, in steps of 5, up to 5 for each 15 planned minutes. Under the ratio
   summary you can give each genre its own number; the default is an equal split, and no genre may get less than 1
   part in 10 of the total.
@@ -82,8 +82,7 @@ purpose, use **Hand over** (below) before you leave.
   you are and also work as buttons). Only the queue list scrolls up and down.
 
 - **Playing (first page):** now playing, next, the genre run, why the queue is waiting, and the controls: **Start**,
-  **Pause** and **Resume** (icons), **Skip** (two taps; it still counts as played) and **Start break / End break**
-  when a break is due. Under them is the queue on its own blue-grey background: only what is still to come, in the
+  **Pause** and **Resume** (icons), **Skip** (two taps; it still counts as played). Parts change over by themselves; nothing to press. Under them is the queue on its own blue-grey background: only what is still to come, in the
   order it will play, each with the guest's codename (or _Starter_). **Swipe a song to the left** to remove it, or
   tap **✕** and then **Remove**; that frees the guest's slot. A song marked _Possible duplicate_ is held until you
   choose **Distinct** or **Reject**.

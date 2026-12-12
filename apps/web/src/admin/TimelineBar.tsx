@@ -12,17 +12,18 @@ import { useRef, useState } from 'react';
 export const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
 
 const STEP = EVENT_LIMITS.breakStartStepMin;
-/** How long a press must last to add a break, so it cannot be confused with tapping to select. */
+/** How long a press must last to add a switchover, so it cannot be confused with tapping to select. */
 export const LONG_PRESS_MS = 450;
 const MOVE_SLOP = 8; // px
 
 /**
  * The whole evening as one bar, always the width of its container.
  *  - Tap a part of the evening to choose which styles play then.
- *  - Press and hold a part to add a break in the middle of it.
- *  - Drag a break to move it; drag its end handle to make it longer or shorter (one direction only).
- * Minutes are written above each part and each break. Hard limits are enforced as you drag: a move
- * that would break them (back to back, too much break time, too little music) does not happen.
+ *  - Press and hold a part to split it with a switchover in the middle.
+ *  - Drag a switchover to move it. It has no length: the music never stops, the next song simply
+ *    follows the next part's styles (pilot feedback, 2026-12-11; a real pause is the Pause button).
+ * Minutes are written above each part. Hard limits are enforced as you drag: a move that would
+ * leave a part shorter than the minimum does not happen.
  */
 export function TimelineBar({
   plannedMin,
@@ -66,14 +67,14 @@ export function TimelineBar({
     setTimeout(() => setRejected(false), 400);
   };
 
-  /** A new break goes to the middle of the part. If that is not legal, the nearest legal spot in it. */
+  /** A new switchover goes to the middle of the part. If that is not legal, the nearest legal spot in it. */
   function addIn(i: number) {
     const [from, to] = spans[i]!;
-    const centre = snapStart((from + to) / 2 - 5);
+    const centre = snapStart((from + to) / 2);
     for (let d = 0; d <= to - from; d += STEP) {
       for (const s of d === 0 ? [centre] : [centre - d, centre + d]) {
-        if (s < from || s + 10 > to) continue;
-        const slot = { startMin: s, durationMin: 10 };
+        if (s <= from || s >= to) continue;
+        const slot = { startMin: s, durationMin: 0 };
         if (fits([...breaks, slot])) {
           onAdd(slot);
           return;
@@ -99,7 +100,7 @@ export function TimelineBar({
     if (press.current) clearTimeout(press.current.timer);
   }
 
-  /** Moves the whole break, keeping its length. */
+  /** Moves a switchover along the 10-minute grid. */
   function moveTo(i: number, clientX: number) {
     const b = breaks[i]!;
     const start = snapStart(minuteAt(clientX) - grab.current);
@@ -108,21 +109,9 @@ export function TimelineBar({
     if (fits(breaks.map((x, j) => (j === i ? next : x)))) onChange(i, next);
   }
 
-  /** The end handle changes the length only: the start stays where it is. */
-  function resizeTo(i: number, clientX: number) {
+  const nudge = (i: number, dir: -1 | 1) => {
     const b = breaks[i]!;
-    const end = snapStart(minuteAt(clientX));
-    const next = { ...b, durationMin: end - b.startMin };
-    if (next.durationMin === b.durationMin) return;
-    if (fits(breaks.map((x, j) => (j === i ? next : x)))) onChange(i, next);
-  }
-
-  const nudge = (i: number, field: 'move' | 'length', dir: -1 | 1) => {
-    const b = breaks[i]!;
-    const next =
-      field === 'move'
-        ? { ...b, startMin: b.startMin + dir * STEP }
-        : { ...b, durationMin: b.durationMin + dir * STEP };
+    const next = { ...b, startMin: b.startMin + dir * STEP };
     if (fits(breaks.map((x, j) => (j === i ? next : x)))) onChange(i, next);
   };
 
@@ -139,7 +128,7 @@ export function TimelineBar({
   return (
     <div className="tl">
       {/* Every time stamp sits above the bar, out from under the thumb. The rows have fixed
-          heights, so selecting a break or adding one never moves the bar. */}
+          heights, so selecting a switchover or adding one never moves the bar. */}
       <div className="tl-stamps">
         <span aria-hidden="true">0:00</span>
         <span className="tl-sel" role="status">
@@ -148,14 +137,14 @@ export function TimelineBar({
               <button
                 type="button"
                 className="btn"
-                aria-label={`Remove break ${selBreak + 1}`}
-                title={`Remove break ${selBreak + 1}`}
+                aria-label={`Remove switchover ${selBreak + 1}`}
+                title={`Remove switchover ${selBreak + 1}`}
                 onClick={() => {
                   onRemove(selBreak);
                   setSelBreak(null);
                 }}
               >
-                ✕ Remove break
+                ✕ Remove switchover
               </button>
             </>
           ) : null}
@@ -163,17 +152,6 @@ export function TimelineBar({
         <span aria-hidden="true">{hm(plannedMin)}</span>
       </div>
       <div className="tl-labels" aria-hidden="true">
-        <div className="tl-labels-breaks">
-          {breaks.map((b, i) => (
-            <span
-              key={i}
-              className="tl-label brk"
-              style={{ left: mid(b.startMin, b.startMin + b.durationMin) }}
-            >
-              {b.durationMin}
-            </span>
-          ))}
-        </div>
         <div className="tl-labels-parts">
           {spans.map(([from, to], i) => (
             <span
@@ -190,7 +168,7 @@ export function TimelineBar({
         ref={bar}
         className={`tl-bar${rejected ? ' rejected' : ''}`}
         role="group"
-        aria-label="Evening timeline. Tap a part to choose its styles, press and hold to add a break."
+        aria-label="Evening timeline. Tap a part to choose its styles, press and hold to split it."
       >
         {spans.map(([from, to], i) => (
           <div
@@ -210,7 +188,7 @@ export function TimelineBar({
             onPointerLeave={cancelPress}
             onContextMenu={(e) => e.preventDefault()}
             onClick={() => {
-              // A long press already added a break; the click that follows it is not a selection.
+              // A long press already added a switchover; the click that follows it is not a selection.
               if (press.current?.fired) {
                 press.current = null;
                 return;
@@ -237,13 +215,13 @@ export function TimelineBar({
             key={i}
             role="slider"
             tabIndex={0}
-            aria-label={`Break ${i + 1}`}
+            aria-label={`Switchover ${i + 1}`}
             aria-valuemin={0}
             aria-valuemax={plannedMin}
             aria-valuenow={b.startMin}
-            aria-valuetext={`${hm(b.startMin)}, ${b.durationMin} minutes`}
-            className={`tl-break${selBreak === i ? ' sel' : ''}`}
-            style={{ left: pct(b.startMin), width: pct(b.durationMin) }}
+            aria-valuetext={`at ${hm(b.startMin)}, the music carries on`}
+            className={`tl-switch${selBreak === i ? ' sel' : ''}`}
+            style={{ left: pct(b.startMin) }}
             onPointerDown={(e) => {
               e.stopPropagation();
               e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -253,33 +231,9 @@ export function TimelineBar({
               if (e.buttons || e.pressure > 0) moveTo(i, e.clientX);
             }}
             onClick={() => setSelBreak(selBreak === i ? null : i)}
-            onKeyDown={(e) => arrows(e, (dir) => nudge(i, 'move', dir))}
-          />
-        ))}
-        {breaks.map((b, i) => (
-          <div
-            key={`end-${i}`}
-            role="slider"
-            tabIndex={0}
-            aria-label={`Break ${i + 1} end`}
-            aria-orientation="horizontal"
-            aria-valuemin={0}
-            aria-valuemax={plannedMin}
-            aria-valuenow={b.startMin + b.durationMin}
-            aria-valuetext={hm(b.startMin + b.durationMin)}
-            className="tl-handle end"
-            style={{ left: pct(b.startMin + b.durationMin) }}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              e.currentTarget.setPointerCapture?.(e.pointerId);
-              setSelBreak(i);
-            }}
-            onPointerMove={(e) => {
-              if (e.buttons || e.pressure > 0) resizeTo(i, e.clientX);
-            }}
-            onKeyDown={(e) => arrows(e, (dir) => nudge(i, 'length', dir))}
+            onKeyDown={(e) => arrows(e, (dir) => nudge(i, dir))}
           >
-            <span aria-hidden="true" className="tl-grip" />
+            <span aria-hidden="true" className="tl-switch-line" />
           </div>
         ))}
       </div>

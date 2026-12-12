@@ -123,7 +123,12 @@ export function RadioFallback({
   }, [holdUntil, view.serverNow]);
 
   const choice = useMemo(() => {
-    const done = view.breaks.filter((b) => b.actualEnd !== null).length;
+    // Parts passed: real breaks that have ended, and switchovers whose time has come.
+    const done = view.breaks.filter(
+      (b) =>
+        b.actualEnd !== null ||
+        (b.durationSec === 0 && b.startsAt !== null && b.startsAt <= view.serverNow),
+    ).length;
     const seg = view.rules?.segments[Math.min(done, (view.rules?.segments.length ?? 1) - 1)];
     const allowed: GenreId[] = seg ? genresOf(seg.enabledStyles as StyleId[]) : [];
     const ri = view.runIndicator;
@@ -135,7 +140,7 @@ export function RadioFallback({
     };
     // `tick` re-evaluates after a station failure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.breaks, view.rules, view.runIndicator, tick]);
+  }, [view.breaks, view.rules, view.runIndicator, view.serverNow, tick]);
 
   const pick = useCallback((): RadioStation | null => {
     const t = Date.now();

@@ -42,10 +42,12 @@ export function PlaybackPanel({ s, cmd, refresh }: PanelProps) {
   const next = v.queue.find((q) => !q.overflow);
   const overflow = v.preview.items.filter((i) => i.overflow).length;
   const live = LIVE.has(v.state);
-  // The break to act on: the one in progress, else the next one that has not started.
+  // The break to act on: the one in progress, else the next one that has not started. Switchovers
+  // (no length) need nothing from the organiser: the music carries on into the next part.
+  const real = v.breaks.filter((b) => b.durationSec > 0);
   const brk =
-    v.breaks.find((b) => b.actualStart !== null && b.actualEnd === null) ??
-    v.breaks.find((b) => b.actualStart === null && b.actualEnd === null);
+    real.find((b) => b.actualStart !== null && b.actualEnd === null) ??
+    real.find((b) => b.actualStart === null && b.actualEnd === null);
   return (
     <section className="card stack compact playback-bar" aria-label="Playback">
       {!v.nowPlaying && v.waitingReason ? (

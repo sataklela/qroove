@@ -179,7 +179,7 @@ test('one tap → guests join by opening → add, withdraw → live settings →
   for (const p of [typed, ...people, second]) await p.context.close();
 });
 
-test('the detailed planner is one link away and still plans breaks', async ({ page }) => {
+test('the detailed planner is one link away and splits the evening with a switchover', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Plan in detail' }).click();
   await expectAccessible(page, '/new');
@@ -187,7 +187,7 @@ test('the detailed planner is one link away and still plans breaks', async ({ pa
     'aria-valuetext',
     '2:00',
   );
-  // Pressing and holding the bar adds a break in the middle of the part.
+  // Pressing and holding the bar adds a switchover in the middle of the part.
   const part1 = page.getByRole('button', { name: /^Part 1 of 1/ });
   await part1.click();
   const box = (await part1.boundingBox())!;
@@ -196,8 +196,10 @@ test('the detailed planner is one link away and still plans breaks', async ({ pa
   await page.waitForTimeout(700);
   await page.mouse.up();
   await expect(page.getByRole('button', { name: /^Part/ })).toHaveCount(2);
-  await expectAccessible(page, '/new (with a break)');
+  await expect(page.getByRole('slider', { name: 'Switchover 1' })).toBeVisible();
+  await expectAccessible(page, '/new (with a switchover)');
   await page.getByRole('button', { name: 'Create event' }).click();
   await expect(page).toHaveURL(/\/admin\//);
-  await expect(page.getByRole('button', { name: /Start break/ })).toBeVisible();
+  // The music never stops for a switchover: there is no break for the organiser to start.
+  await expect(page.getByRole('button', { name: /Start break/ })).toHaveCount(0);
 });

@@ -1,14 +1,9 @@
-import {
-  EVENT_LIMITS,
-  RULE_DEFAULTS,
-  genreOf,
-  genresOf,
-  type StyleId,
-} from '@qroove/config';
+import { EVENT_LIMITS, RULE_DEFAULTS, genreOf, genresOf, type StyleId } from '@qroove/config';
 
 export interface BreakSlot {
-  /** Minutes from the start of the event to the start of the break (a multiple of 10). */
+  /** Minutes from the start of the event to the switchover (a multiple of 10). */
   startMin: number;
+  /** Always 0 for new events; older events may still hold a real break here. */
   durationMin: number;
 }
 
@@ -32,43 +27,34 @@ export function segmentSpans(
   return spans;
 }
 
-/** Returns a plain-language problem, or null when the breaks fit. Hard limits, enforced server-side. */
+/**
+ * Returns a plain-language problem, or null when the switchovers fit. Hard limits, enforced
+ * server-side. A switchover has no length: the evening moves straight on to the next part.
+ */
 export function validateBreaks(
   plannedMin: number | null,
   breaks: readonly BreakSlot[],
 ): string | null {
   if (breaks.length === 0) return null;
-  if (plannedMin === null) return 'Set a planned time before adding breaks.';
-  if (breaks.length > EVENT_LIMITS.maxBreaks) return `At most ${EVENT_LIMITS.maxBreaks} breaks.`;
+  if (plannedMin === null) return 'Set a planned time before splitting the evening.';
+  if (breaks.length > EVENT_LIMITS.maxBreaks)
+    return `At most ${EVENT_LIMITS.maxBreaks + 1} parts in an evening.`;
   for (const b of breaks) {
-    const d = b.durationMin;
-    if (
-      !Number.isInteger(d) ||
-      d % EVENT_LIMITS.breakStepMin !== 0 ||
-      d <= 0 ||
-      d > EVENT_LIMITS.maxBreakMin
-    ) {
-      return `Breaks are ${EVENT_LIMITS.breakStepMin} to ${EVENT_LIMITS.maxBreakMin} minutes, in steps of ${EVENT_LIMITS.breakStepMin}.`;
-    }
+    if (b.durationMin !== 0) return 'A switchover has no length: the music never stops.';
     if (!Number.isInteger(b.startMin) || b.startMin % EVENT_LIMITS.breakStartStepMin !== 0) {
-      return `Breaks start on a ${EVENT_LIMITS.breakStartStepMin}-minute mark.`;
+      return `Switchovers sit on a ${EVENT_LIMITS.breakStartStepMin}-minute mark.`;
     }
   }
-  const total = breaks.reduce((a, b) => a + b.durationMin, 0);
-  if (total > plannedMin * EVENT_LIMITS.maxBreakShare) {
-    return `Breaks can take at most half of the planned time (${Math.floor(plannedMin * EVENT_LIMITS.maxBreakShare)} min here).`;
-  }
-  // Breaks may never run back to back: music must fill every stretch between them.
   const sorted = [...breaks].sort((a, b) => a.startMin - b.startMin);
   let cursor = 0;
   for (const s of sorted) {
     if (s.startMin - cursor < EVENT_LIMITS.minMusicSegmentMin) {
-      return `Keep at least ${EVENT_LIMITS.minMusicSegmentMin} minutes of music between breaks and before the first one.`;
+      return `Every part of the evening needs at least ${EVENT_LIMITS.minMusicSegmentMin} minutes.`;
     }
-    cursor = s.startMin + s.durationMin;
+    cursor = s.startMin;
   }
   if (plannedMin - cursor < EVENT_LIMITS.minMusicSegmentMin) {
-    return `Keep at least ${EVENT_LIMITS.minMusicSegmentMin} minutes of music after the last break.`;
+    return `Every part of the evening needs at least ${EVENT_LIMITS.minMusicSegmentMin} minutes.`;
   }
   return null;
 }
@@ -101,5 +87,7 @@ export function songCoverageProblem(
   }
   const have = new Set(songStyles.map(genreOf));
   const missing = genresOf(allowed).filter((g) => !have.has(g));
-  return missing.length > 0 ? 'Every genre needs at least one playlist song, or remove them all.' : null;
+  return missing.length > 0
+    ? 'Every genre needs at least one playlist song, or remove them all.'
+    : null;
 }

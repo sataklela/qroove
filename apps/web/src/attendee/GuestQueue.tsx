@@ -60,7 +60,9 @@ export function GuestQueue({
             if (row.kind === 'break') {
               return (
                 <li key={row.b.id} className="qrow note">
-                  Break · {breakMinutes(row.b)} min
+                  {row.b.durationSec === 0
+                    ? 'Next part of the evening'
+                    : `Break · ${breakMinutes(row.b)} min`}
                   {row.b.startsAt !== null
                     ? ` · about ${formatClock(row.b.startsAt, view.timezone)}`
                     : ''}

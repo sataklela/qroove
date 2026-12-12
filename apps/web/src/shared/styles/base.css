@@ -962,6 +962,47 @@ body.console .layout main {
 .tl-band.striped {
   background-image: repeating-linear-gradient(45deg, #fff 0 2px, transparent 2px 6px);
 }
+/* A switchover: a thin line in a wide, invisible touch target. The parts either side meet: no gap. */
+.tl-switch {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 28px;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  cursor: grab;
+  touch-action: none;
+}
+.tl-switch-line {
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.tl-switch.sel .tl-switch-line {
+  background: var(--accent);
+}
+.tl-switch:focus-visible {
+  outline: 3px solid var(--accent);
+}
+.flow-switch {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--text);
+  z-index: 1;
+}
+.legend-switch::before {
+  content: '';
+  width: 2px;
+  height: 14px;
+  background: var(--text);
+}
 .tl-break {
   position: absolute;
   top: -4px;

@@ -108,16 +108,19 @@ describe('breaks', () => {
     ]);
     expect(segmentSpans(120, [])).toEqual([[0, 120]]);
   });
-  it('enforces the hard limits', () => {
-    expect(validateBreaks(120, [b(55 + 5, 10)])).toBeNull(); // on the grid, 60 to 70
-    expect(validateBreaks(120, [b(40, 30), b(70, 30)])).toMatch(/between breaks/); // back to back
-    expect(validateBreaks(120, [b(20, 30), b(60, 30), b(100, 30)])).toMatch(/half|at most/i);
-    expect(validateBreaks(120, [b(60, 15)])).toMatch(/steps of 10/);
-    expect(validateBreaks(120, [b(55, 10)])).toMatch(/10-minute mark/);
-    expect(validateBreaks(120, [b(10, 10)])).toMatch(/before the first/);
-    expect(validateBreaks(120, [b(100, 10)])).toMatch(/after the last/);
-    expect(validateBreaks(null, [b(60, 10)])).toMatch(/planned time/);
-    expect(validateBreaks(480, [b(20, 10), b(60, 10), b(100, 10), b(140, 10)])).toMatch(/At most/);
+  it('enforces the hard limits: switchovers have no length', () => {
+    expect(validateBreaks(120, [b(20, 0), b(40, 0)])).toBeNull(); // 20 + 20 + 80, no gaps
+    expect(segmentSpans(120, [b(20, 0), b(40, 0)])).toEqual([
+      [0, 20],
+      [20, 40],
+      [40, 120],
+    ]);
+    expect(validateBreaks(120, [b(60, 10)])).toMatch(/no length/);
+    expect(validateBreaks(120, [b(55, 0)])).toMatch(/10-minute mark/);
+    expect(validateBreaks(120, [b(30, 0), b(30, 0)])).toMatch(/at least 10/);
+    expect(validateBreaks(120, [b(120, 0)])).toMatch(/at least 10/);
+    expect(validateBreaks(null, [b(60, 0)])).toMatch(/planned time/);
+    expect(validateBreaks(480, [b(20, 0), b(60, 0), b(100, 0), b(140, 0)])).toMatch(/At most/);
     expect(validateBreaks(null, [])).toBeNull();
   });
 });

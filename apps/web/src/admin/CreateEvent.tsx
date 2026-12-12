@@ -185,7 +185,7 @@ export default function CreateEvent() {
           ? {
               breaks: breaks.map((b) => ({
                 startMin: b.startMin,
-                durationSec: b.durationMin * 60,
+                durationSec: 0, // a switchover: the music carries on
               })),
             }
           : {}),
