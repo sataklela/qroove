@@ -19,7 +19,7 @@ All in `/srv/qroove/secrets/social.env` (mode 600, owner `deploy`). Values never
 | `QROOVE_IG_PUBLISH=1`          | Posts what is due.                                                                                                           |
 | `QROOVE_IG_ORIGINALS=1`        | On a day with no sourced post, compose an original comic (no credit).                                                        |
 | `QROOVE_IG_TOKEN`              | Instagram-Login token for `@qroove_official` (`instagram_business_basic`, `instagram_business_content_publish`). Publishing. |
-| `IG_FB_TOKEN`, `IG_FB_USER_ID` | Facebook-Login token and the IG professional account id, for Business Discovery / Hashtag Search / oEmbed (sources).         |
+| `IG_FB_TOKEN`, `IG_FB_USER_ID` | Facebook-Login Page token and the IG professional account id: sources, and publishing when `QROOVE_IG_TOKEN` is unset.       |
 | `ANTHROPIC_API_KEY`            | Writer and judges.                                                                                                           |
 | `UNTXT_QROOVE_API_KEY`         | UnTXT API key (internal org `sataklela-101070`, unlimited) for the voice gate.                                               |
 | `SOCIAL_DIR`                   | Default `/srv/qroove/social` (`state.json`, `media/`).                                                                       |
