@@ -4,10 +4,14 @@
  * caption, then media_publish. Nothing is on the account until media_publish. A publish whose
  * answer is lost is "check-instagram", never retried blind (it may have gone out).
  */
-const HOST = 'https://graph.instagram.com/v24.0';
+const IG_HOST = 'https://graph.instagram.com/v24.0';
+const FB_HOST = 'https://graph.facebook.com/v24.0';
 
 export interface IgEnv {
   token: string;
+  /** The IG professional account id. Set it to publish with a Facebook-Login (Page) token on
+   *  graph.facebook.com: new Meta apps cannot use Instagram Login. Unset: graph.instagram.com, me. */
+  igUserId?: string;
   fetchImpl?: typeof fetch;
   wait?: (ms: number) => Promise<void>;
 }
@@ -18,7 +22,7 @@ async function call<T>(
   method: 'GET' | 'POST',
   params: Record<string, string>,
 ): Promise<T> {
-  const u = new URL(`${HOST}/${path}`);
+  const u = new URL(`${e.igUserId ? FB_HOST : IG_HOST}/${path}`);
   const body = new URLSearchParams({ ...params, access_token: e.token });
   const r =
     method === 'GET'
@@ -51,23 +55,24 @@ export async function publishCarousel(
 ): Promise<string> {
   if (imageUrls.length < 2 || imageUrls.length > 10)
     throw new Error('a carousel takes 2 to 10 images');
+  const me = e.igUserId ?? 'me';
   const children: string[] = [];
   for (const url of imageUrls) {
-    const c = await call<{ id: string }>(e, 'me/media', 'POST', {
+    const c = await call<{ id: string }>(e, `${me}/media`, 'POST', {
       image_url: url,
       is_carousel_item: 'true',
     });
     await ready(e, c.id);
     children.push(c.id);
   }
-  const parent = await call<{ id: string }>(e, 'me/media', 'POST', {
+  const parent = await call<{ id: string }>(e, `${me}/media`, 'POST', {
     media_type: 'CAROUSEL',
     children: children.join(','),
     caption,
   });
   await ready(e, parent.id);
   try {
-    const done = await call<{ id: string }>(e, 'me/media_publish', 'POST', {
+    const done = await call<{ id: string }>(e, `${me}/media_publish`, 'POST', {
       creation_id: parent.id,
     });
     return done.id;

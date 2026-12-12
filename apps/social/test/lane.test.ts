@@ -123,3 +123,27 @@ describe('schedule (tree F)', () => {
     expect(isLate('2026-12-11T09:00:00Z', new Date('2026-12-11T22:00:00Z'))).toBe(true);
   });
 });
+
+describe('publishing with a Facebook-Login token (new Meta apps)', () => {
+  it('uses graph.facebook.com and the IG account id instead of me', async () => {
+    const { publishCarousel } = await import('../src/publish/instagram.js');
+    const urls: string[] = [];
+    let n = 0;
+    const fetchImpl = (async (u: string | URL) => {
+      urls.push(String(u));
+      const body = String(u).includes('fields=status_code')
+        ? { status_code: 'FINISHED' }
+        : { id: `c${(n += 1)}` };
+      return new Response(JSON.stringify(body), { status: 200 });
+    }) as typeof fetch;
+    const id = await publishCarousel(
+      { token: 't', igUserId: '1784', fetchImpl, wait: async () => {} },
+      ['https://x/a.jpg', 'https://x/b.jpg'],
+      'caption',
+    );
+    expect(id).toMatch(/^c\d+$/);
+    const posts = urls.filter((u) => !u.includes('fields='));
+    expect(posts.every((u) => u.startsWith('https://graph.facebook.com/v24.0/1784/'))).toBe(true);
+    expect(posts.at(-1)).toContain('/1784/media_publish');
+  });
+});

@@ -8,10 +8,12 @@ import { load, save } from '../src/store.js';
 
 const env = process.env;
 if (env.QROOVE_IG_PUBLISH !== '1') process.exit(0);
-const token = env.QROOVE_IG_TOKEN;
+// Instagram-Login token, or else the Facebook-Login token the scan uses (with the IG account id).
+const token = env.QROOVE_IG_TOKEN || env.IG_FB_TOKEN;
+const igUserId = env.QROOVE_IG_TOKEN ? undefined : env.IG_FB_USER_ID;
 const base = env.SOCIAL_MEDIA_BASE ?? 'https://qroove.sataklela.com/social-media';
 if (!token) {
-  console.error('[publish] QROOVE_IG_TOKEN is not set');
+  console.error('[publish] neither QROOVE_IG_TOKEN nor IG_FB_TOKEN is set');
   process.exit(1);
 }
 const now = new Date();
@@ -26,7 +28,7 @@ for (const p of state.posts.filter((x) => x.status === 'queued' && new Date(x.sl
   save(state);
   try {
     p.igMediaId = await publishCarousel(
-      { token },
+      { token, ...(igUserId ? { igUserId } : {}) },
       p.frames.map((f) => `${base}/${f}`),
       p.caption,
     );
