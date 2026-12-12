@@ -15,6 +15,11 @@ versioning: [SemVer](https://semver.org/).
 - The server serves rendered frames at `/social-media/` when `SOCIAL_MEDIA_DIR` is set (Instagram fetches
   carousel images by URL).
 
+### Changed
+
+- Instagram lane posts on **Saturday and Sunday** too (Tuesday to Sunday, 09:00 London; Monday off): Qroove's
+  users are active at weekend dances, unlike UnTXT's (owner, 2026-12-12).
+
 ## [0.5.4] — 2026-12-11
 
 ### Changed

@@ -106,12 +106,15 @@ describe('scenes (tree M)', () => {
 });
 
 describe('schedule (tree F)', () => {
-  it('posts at 09:00 London on Tuesday to Friday', () => {
+  it('posts at 09:00 London on Tuesday to Sunday', () => {
     const s = nextSlot(new Date('2026-12-11T08:00:00Z'), []); // Friday 08:00
     expect(s.toISOString()).toBe('2026-12-11T09:00:00.000Z');
     expect(nextSlot(new Date('2026-12-11T10:00:00Z'), []).toISOString()).toBe(
+      '2026-12-12T09:00:00.000Z',
+    ); // Sat
+    expect(nextSlot(new Date('2026-12-13T10:00:00Z'), []).toISOString()).toBe(
       '2026-12-15T09:00:00.000Z',
-    ); // Tue
+    ); // Sun past, Monday off, so Tue
     expect(nextSlot(new Date('2026-06-02T07:00:00Z'), []).toISOString()).toBe(
       '2026-06-02T08:00:00.000Z',
     ); // BST
@@ -119,7 +122,7 @@ describe('schedule (tree F)', () => {
   it('skips a taken day and holds a late post', () => {
     expect(
       nextSlot(new Date('2026-12-11T08:00:00Z'), ['2026-12-11T09:00:00.000Z']).toISOString(),
-    ).toBe('2026-12-15T09:00:00.000Z');
+    ).toBe('2026-12-12T09:00:00.000Z');
     expect(isLate('2026-12-11T09:00:00Z', new Date('2026-12-11T22:00:00Z'))).toBe(true);
   });
 });
