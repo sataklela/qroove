@@ -150,3 +150,22 @@ describe('publishing with a Facebook-Login token (new Meta apps)', () => {
     expect(posts.at(-1)).toContain('/1784/media_publish');
   });
 });
+
+describe('retention', () => {
+  it('drops seen ids after 90 days and credited handles after 30', async () => {
+    const { prune } = await import('../src/store.js');
+    const now = new Date('2027-03-01T00:00:00Z');
+    const ago = (d: number) => new Date(now.getTime() - d * 864e5).toISOString();
+    const s = prune(
+      {
+        seen: { old: ago(91), fresh: ago(89) },
+        credited: { a: ago(31), b: ago(29) },
+        posts: [],
+        gags: [],
+      },
+      now,
+    );
+    expect(Object.keys(s.seen)).toEqual(['fresh']);
+    expect(Object.keys(s.credited)).toEqual(['b']);
+  });
+});

@@ -74,6 +74,7 @@ export default defineConfig({
           { text: 'Android app', link: '/runbook/android' },
           { text: 'Google Play', link: '/runbook/google-play' },
           { text: 'Instagram lane', link: '/runbook/instagram-lane' },
+          { text: 'Meta App Review', link: '/runbook/meta-app-review' },
         ],
       },
       {
