@@ -17,8 +17,9 @@ versioning: [SemVer](https://semver.org/).
 
 ### Changed
 
-- Instagram lane posts on **Saturday and Sunday** too (Tuesday to Sunday, 09:00 London; Monday off): Qroove's
-  users are active at weekend dances, unlike UnTXT's (owner, 2026-12-12).
+- Instagram lane posts on **Saturday and Sunday** too (Monday off): Qroove's users are active at weekend
+  dances, unlike UnTXT's (owner, 2026-12-12). Weekday posts 09:00 London; Saturday 17:30 (getting ready
+  for the night's social) and Sunday 13:00 (recovering from it) (owner, 2026-12-15).
 
 ## [0.5.4] — 2026-12-11
 

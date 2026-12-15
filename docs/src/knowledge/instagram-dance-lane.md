@@ -91,8 +91,10 @@ that the credit is a real account and that the QR code is real.
 
 ## F. When does it go out?
 
-- Feed posts at **09:00 London, Tuesday to Sunday**. At most one a day. **Saturday and Sunday are
-  active** (owner, 2026-12-12): Qroove is used at weekend dances, so its people are around then.
+- Feed posts **Tuesday to Friday at 09:00 London, Saturday at 17:30, Sunday at 13:00**. At most one a
+  day. **Weekends are active** (owner, 2026-12-12): Qroove is used at weekend dances. The weekend times
+  follow UK social dancers (owner, 2026-12-15): Saturday as they get ready for the night's social,
+  Sunday as they recover from it.
   This departs from the org default (UnTXT's Tue–Fri, where Saturday reach was lowest); Monday stays off.
 - A post more than 12 hours past its slot is **held**, not posted late.
 - A publish whose answer is lost is **check-instagram**: it may be live, so it is never retried blind.

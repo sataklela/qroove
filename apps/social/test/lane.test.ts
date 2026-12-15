@@ -106,13 +106,16 @@ describe('scenes (tree M)', () => {
 });
 
 describe('schedule (tree F)', () => {
-  it('posts at 09:00 London on Tuesday to Sunday', () => {
+  it('posts Tue-Fri 09:00, Sat 17:30, Sun 13:00 London', () => {
     const s = nextSlot(new Date('2026-12-11T08:00:00Z'), []); // Friday 08:00
     expect(s.toISOString()).toBe('2026-12-11T09:00:00.000Z');
     expect(nextSlot(new Date('2026-12-11T10:00:00Z'), []).toISOString()).toBe(
-      '2026-12-12T09:00:00.000Z',
-    ); // Sat
-    expect(nextSlot(new Date('2026-12-13T10:00:00Z'), []).toISOString()).toBe(
+      '2026-12-12T17:30:00.000Z',
+    ); // Sat, getting ready for the night
+    expect(nextSlot(new Date('2026-12-12T18:00:00Z'), []).toISOString()).toBe(
+      '2026-12-13T13:00:00.000Z',
+    ); // Sun, recovering
+    expect(nextSlot(new Date('2026-12-13T14:00:00Z'), []).toISOString()).toBe(
       '2026-12-15T09:00:00.000Z',
     ); // Sun past, Monday off, so Tue
     expect(nextSlot(new Date('2026-06-02T07:00:00Z'), []).toISOString()).toBe(
@@ -122,7 +125,7 @@ describe('schedule (tree F)', () => {
   it('skips a taken day and holds a late post', () => {
     expect(
       nextSlot(new Date('2026-12-11T08:00:00Z'), ['2026-12-11T09:00:00.000Z']).toISOString(),
-    ).toBe('2026-12-12T09:00:00.000Z');
+    ).toBe('2026-12-12T17:30:00.000Z');
     expect(isLate('2026-12-11T09:00:00Z', new Date('2026-12-11T22:00:00Z'))).toBe(true);
   });
 });
