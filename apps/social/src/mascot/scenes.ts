@@ -172,7 +172,7 @@ function octoDj(styles: string[]): Scene {
   const qr = new Pixels();
   qrCard(qr, 0, 0);
   const qs = qrCard(new Pixels(), 0, 0);
-  layers.push(layer(qr, 9, F3 + 30, 830 - qs * 9, 2)); // bottom edge at y 830, where the hand grips
+  layers.push(layer(qr, 9, F3 + 20, 800 - qs * 9, 2)); // bottom edge at y 800, just above the hand: nothing covers the code
   layers.push(layer(calm, 12, F3 + 290, 700, 2)); // after the card: the hand grips its edge
   const q = new Pixels();
   const turn = rotation(styles, 4);
