@@ -80,6 +80,50 @@ export function Privacy() {
         </a>
         , including the Limited Use requirements.
       </p>
+      <h2 id="instagram">Instagram (our @qroove_official comics)</h2>
+      <p>
+        Qroove runs one Instagram account, @qroove_official, which posts short comics about the
+        music at dance socials. This section applies to Instagram accounts whose public posts we
+        read for it. It does not involve anyone who uses the Qroove app.
+      </p>
+      <h3>What we access</h3>
+      <p>
+        Through Meta’s Instagram Graph API we read public posts from public business and creator
+        accounts of dance socials, schools, DJs and festivals, and public posts under dance
+        hashtags. For each post we read the account’s username, the caption, the link, the time it
+        was posted and its like and comment counts. We never read private accounts, direct messages,
+        followers, or anyone’s photos or videos, and we never copy anyone’s media.
+      </p>
+      <h3>How we use it</h3>
+      <p>
+        Only to decide whether a post is about the music at a social and, if it is, to draw our own
+        comic in reply. A comic that replies to a post credits its author by username, with a link
+        to their post. We post nothing on anyone else’s account and send no comments or messages. No
+        advertising, no profiling, no selling, and no training of AI models.
+      </p>
+      <h3>Who we share it with</h3>
+      <p>
+        The caption and username of a post we read are sent to Anthropic’s API, which checks whether
+        the post fits and helps write our comic. Anthropic processes it on our behalf and does not
+        use it to train its models. Nothing else is shared, sold or transferred.
+      </p>
+      <h3 id="instagram-deletion">How long we keep it, and how to delete it</h3>
+      <ul>
+        <li>We keep the ids of posts we have read for 90 days, so we do not read them twice.</li>
+        <li>
+          We keep the username of an account we have credited for 30 days, so we credit the same
+          account at most once a month.
+        </li>
+        <li>
+          We keep no captions, counts or media after the daily run. A published comic keeps its
+          credit and link for as long as the comic is up.
+        </li>
+        <li>
+          To have your data deleted, a comic that credits you taken down, or your account never read
+          again: email {BRAND.privacyEmail} or send @qroove_official a message on Instagram. We act
+          within 7 days and confirm when it is done.
+        </li>
+      </ul>
       <p>
         Questions or deletion requests: email{' '}
         <a href={`mailto:${BRAND.privacyEmail}`}>{BRAND.privacyEmail}</a>.

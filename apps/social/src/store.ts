@@ -29,6 +29,15 @@ export interface State {
   gags: string[];
 }
 
+/** Retention (privacy page, Instagram section): seen media ids 90 days, credited handles 30 days. */
+export function prune(s: State, now: Date): State {
+  const keep = (rec: Record<string, string>, days: number) =>
+    Object.fromEntries(
+      Object.entries(rec).filter(([, t]) => now.getTime() - new Date(t).getTime() < days * 864e5),
+    );
+  return { ...s, seen: keep(s.seen, 90), credited: keep(s.credited, 30) };
+}
+
 export const socialDir = (env = process.env) => env.SOCIAL_DIR ?? '/srv/qroove/social';
 
 export function load(dir = socialDir()): State {

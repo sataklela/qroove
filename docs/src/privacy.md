@@ -29,3 +29,5 @@ a server Sataklela rents and runs itself, and the database on Google Cloud Fires
 ## Google user data
 
 Signing in with Google (scope `youtube.readonly`) is optional and only lets a guest pick songs from their own YouTube playlists. The full disclosures — what is accessed, how it is used, sharing, protection, retention and deletion, and Limited Use compliance — are on the app's [privacy page](https://qroove.sataklela.com/privacy). In short: playlist names and ids, video ids, titles, channel names and lengths are read on request and not stored; the refresh token is sealed (AES-256-GCM) in an HttpOnly cookie on the guest's device for up to 180 days and never stored server-side; nothing is sold or shared.
+
+The @qroove_official Instagram comics read public posts from dance accounts and hashtags through Meta's Instagram Graph API. What is read, how it is used (Anthropic's API helps write the comic), retention (post ids 90 days, credited usernames 30 days) and how to have data deleted are on the app's [privacy page](https://qroove.sataklela.com/privacy#instagram).

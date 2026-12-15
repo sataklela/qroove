@@ -18,7 +18,7 @@ import {
   type Candidate,
   type GraphEnv,
 } from '../src/source/instagram.js';
-import { load, mediaDir, save, type State } from '../src/store.js';
+import { load, mediaDir, prune, save, type State } from '../src/store.js';
 
 const env = process.env;
 if (env.QROOVE_IG_SCAN !== '1') {
@@ -156,6 +156,6 @@ async function run(): Promise<void> {
 try {
   await run();
 } finally {
-  save(state);
+  save(prune(state, now));
   await closeBrowser();
 }
