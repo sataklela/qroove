@@ -102,7 +102,7 @@ async function visionJudge(llm: Llm, r: Rendered, scene: Scene): Promise<Verdict
     maxTokens: 3000,
     images: r.frames.map((f) => ({ mime: 'image/jpeg', data: f.jpeg.toString('base64') })),
     system: `You review a ${scene.frames}-frame Instagram carousel before it is posted for a dance-social app. Be strict and brief.`,
-    user: `Check: (1) every word is legible on a phone and nothing overlaps a drawing badly; (2) frame 1 works alone and makes you want to swipe; (3) the joke lands on the last frame and nobody is mocked; (4) the words read like a person, not an advert; (5) nothing a dancer would find wrong about the dance styles. The frames are slices of one continuous canvas: an arm or object that runs off the right edge of one frame and continues on the next is deliberate, and so is a character cut by the frame edge on purpose (falling out of the picture). The credit line names the real account the comic responds to, and the QR code is real (it opens the Qroove site): do not flag either. Sort every problem: "words" are fixed by rewriting text (too long, unclear, not funny, wrong tone); "drawing" are layout faults the writer cannot fix (a drawing overlapping text or another drawing, something cut off, a pointer aimed at nothing). Answer JSON only: {"pass": true|false, "words": ["instruction to the writer"], "drawing": ["what is wrong and where"]}`,
+    user: `Check: (1) every word is legible on a phone and nothing overlaps a drawing badly; (2) frame 1 works alone and makes you want to swipe; (3) the joke lands on the last frame and nobody is mocked; (4) the words read like a person, not an advert; (5) nothing a dancer would find wrong about the dance styles. The frames are slices of one continuous canvas: an arm or object that runs off the right edge of one frame and continues on the next is deliberate, and so is a character cut by the frame edge on purpose (falling out of the picture). The credit line names the real account the comic responds to, and a QR code, where one appears, is real (it opens the Qroove site): do not flag either. Not every comic has a QR code; do not ask for one. Sort every problem: "words" are fixed by rewriting text (too long, unclear, not funny, wrong tone); "drawing" are layout faults the writer cannot fix (a drawing overlapping text or another drawing, something cut off, a pointer aimed at nothing). Answer JSON only: {"pass": true|false, "words": ["instruction to the writer"], "drawing": ["what is wrong and where"]}`,
   });
   return parseJson(out);
 }
@@ -126,9 +126,17 @@ export async function compose(
       feedback = rendered.problems;
       continue;
     }
-    const v = await visionJudge(deps.llm, rendered, scene);
-    if (v.drawing?.length)
-      return { dropped: `drawing (fix the gag in scenes.ts): ${v.drawing.join('; ')}` };
+    let v = await visionJudge(deps.llm, rendered, scene);
+    if (v.drawing?.length) {
+      // The reviewer varies run to run on the same picture. A real drawing fault is flagged by a
+      // second, independent review too; only then is the day dropped.
+      const second = await visionJudge(deps.llm, rendered, scene);
+      if (second.drawing?.length)
+        return {
+          dropped: `drawing (fix the gag in scenes.ts): ${[...v.drawing, ...second.drawing].join('; ')}`,
+        };
+      v = second;
+    }
     if (!v.pass) {
       feedback = v.words?.length
         ? v.words

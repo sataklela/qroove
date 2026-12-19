@@ -62,6 +62,7 @@ export function card(p: Pixels, x: number, y: number, style: string, needle = fa
   p.rect(x + 1, y, CARD_W - 2, 7, c);
   p.rect(x, y + 1, CARD_W, 5, c);
   p.rect(x + 2, y + 2, 3, 3, PAL.white); // album square
+  p.rect(x + 3, y + 3, 1, 1, c); // with a record hole, so it reads as a record, not an empty box
   if (needle) p.rect(x - 2, y - 1, 1, 9, '#f5a524');
 }
 
@@ -157,7 +158,7 @@ export function tapHand(
   length = 14,
 ): void {
   const s = dir === 'right' ? 1 : -1;
-  p.line(x + s * 2, y, x + s * length, y + 2, '#5b3d2a', 3);
+  p.line(x + s * 2, y, x + s * length, y + 2, '#5b3d2a', 1); // as thin as the other dancers' arms
   p.rect(x - 1, y - 1, 3, 3, '#8d5a3b');
   p.rect(x - 1 - s * 2, y - 1, 2, 1, '#8d5a3b'); // tapping finger
 }
