@@ -11,7 +11,6 @@ import {
   bubble,
   card,
   deck,
-  motion,
   note,
   partner,
   phone,
@@ -265,7 +264,7 @@ function shoulderTap(styles: string[]): Scene {
         arms: [
           {
             from: 'right',
-            to: [Math.round(unit(130, S, px1 + 14)), Math.round(unit(640, S, py1 + 6 * S))],
+            to: [Math.round(unit(130, S, px1 + 14)), Math.round(unit(640, S, py1 + 9 * S))], // her hand, not her face
             hand: 'fist',
           },
           { from: 'top-left', to: [-6, -10], hand: 'open' },
@@ -286,15 +285,17 @@ function shoulderTap(styles: string[]): Scene {
   layers.push(layer(n1, 10, 380, 420, 0));
 
   // frames 2–3: the tapping arm reaches across the seam from frame 3 to qroovy's shoulder in frame 2
-  const qx2 = FW + 120;
+  const qx2 = FW + 220; // the raised hand stays inside the frame
   const qy2 = 640;
   layers.push(
     layer(
       qroovy({
-        face: 'shock',
-        sweat: 2,
+        face: 'shock', // no sweat drops: they sat on the raised arm and against the tapping hand
         legs: 'tiptoe',
-        arms: [{ from: 'left', to: [-7, -2], hand: 'open' }],
+        arms: [
+          { from: 'left', to: [-7, -2], hand: 'open' },
+          { from: 'low-right', to: [39, 33], hand: 'open' }, // letting go of the partner
+        ],
       }),
       S,
       qx2,
@@ -303,21 +304,23 @@ function shoulderTap(styles: string[]): Scene {
     ),
   );
   const tap = new Pixels();
-  tapHand(tap, 0, 0, 'right', 74);
-  layers.push(layer(tap, S, qx2 + 27 * S, qy2 + 1 * S));
+  tapHand(tap, 0, 0, 'right', 76);
+  // fingertip on the right shoulder; the arm runs across the seam to the asker in frame 3
+  layers.push(layer(tap, S, qx2 + 33 * S, qy2 + 16 * S));
   const sp = new Pixels();
-  partner(sp, 0, 0, dress, 'spin');
-  layers.push(layer(sp, S, FW + 650, 890, 1));
-  const mo = new Pixels();
-  motion(mo, 0, 0, 16, -1);
-  layers.push(layer(mo, 12, FW + 640, 960, 1));
+  partner(sp, 0, 0, dress, 'dance'); // still in hold: she spins out in frame 3
+  layers.push(layer(sp, S, FW + 784, 985, 1)); // below the tapping arm's path
   // frame 3: the asker's phone at the end of the arm; partner falling off the bottom edge
   const ph = new Pixels();
   phone(ph, 0, 0, STYLE_COLOURS[styles[1] ?? 'bachata'] ?? '#3b82f6');
-  layers.push(layer(ph, 14, 2 * FW + 380, 560, 2));
+  layers.push(layer(ph, 14, 2 * FW + 796, 748, 2)); // over her raised hand
+  // the asker: the tapping arm ends at their shoulder; the phone is in their other hand
+  const asker = new Pixels();
+  partner(asker, 0, 0, STYLE_COLOURS[styles[1] ?? 'bachata'] ?? '#3b82f6', 'dance');
+  layers.push(layer(asker, S, 2 * FW + 640, 798, 2));
   const bub = new Pixels();
-  bubble(bub, 0, 0, 52, 10, 'right');
-  layers.push(layer(bub, 10, 2 * FW + 120, 400, 2));
+  bubble(bub, 0, 0, 52, 10, 'right'); // tail lands just above the asker's head
+  layers.push(layer(bub, 10, 2 * FW + 260, 608, 2));
   const fall = new Pixels();
   partner(fall, 0, 0, dress, 'fall');
   layers.push(layer(fall, 16, 2 * FW + 700, FH - 120, 2));
@@ -335,19 +338,19 @@ function shoulderTap(styles: string[]): Scene {
         ],
       }),
       S,
-      F4 + 130,
+      F4 + 230,
       700,
       3,
     ),
   );
   const pa4 = new Pixels();
   partner(pa4, 0, 0, dress, 'spin');
-  layers.push(layer(pa4, S, F4 + 630, 760, 3));
+  layers.push(layer(pa4, S, F4 + 730, 760, 3));
   const q = new Pixels();
   const turn = rotation(styles, 3);
-  turn.forEach((st, i) => card(q, i * (CARD_W + 3), 0, st, i === 0));
-  layers.push(layer(q, 10, F4 + 110, 470, 3));
-  turn.forEach((st, i) => cardLabels(labels, F4 + 110 + i * (CARD_W + 3) * 10, 470, 10, st));
+  turn.forEach((st, i) => card(q, i * (CARD_W + 3), 0, st));
+  layers.push(layer(q, 10, F4 + 80, 470, 3));
+  turn.forEach((st, i) => cardLabels(labels, F4 + 80 + i * (CARD_W + 3) * 10, 470, 10, st));
 
   return {
     gag: 'shoulder-tap',
@@ -369,11 +372,11 @@ function shoulderTap(styles: string[]): Scene {
       },
       {
         id: 'beat',
-        kind: 'body',
+        kind: 'display',
         frame: 1,
         x: FW + 80,
-        y: 160,
-        w: 800,
+        y: 110,
+        w: 920,
         maxChars: 50,
         align: 'left',
         brief: 'Frame 2: the tap. One short line.',
@@ -382,8 +385,8 @@ function shoulderTap(styles: string[]): Scene {
         id: 'ask',
         kind: 'bubble',
         frame: 2,
-        x: 2 * FW + 135,
-        y: 418,
+        x: 2 * FW + 275,
+        y: 626,
         w: 490,
         h: 75,
         maxChars: 22,
@@ -391,11 +394,11 @@ function shoulderTap(styles: string[]): Scene {
       },
       {
         id: 'fallout',
-        kind: 'body',
+        kind: 'display',
         frame: 2,
         x: 2 * FW + 80,
-        y: 1000,
-        w: 560,
+        y: 160,
+        w: 920,
         maxChars: 50,
         align: 'left',
         brief: 'Frame 3: the consequence, deadpan.',
