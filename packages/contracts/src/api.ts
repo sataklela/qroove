@@ -153,6 +153,8 @@ export const SettingsBody = z
     plannedDurationMin: z.number().int().min(15).max(480).multipleOf(15).optional(),
     enabledStyles: z.array(StyleId).min(1).optional(),
     masterRunCap: z.number().int().min(1).max(3).optional(),
+    /** Per-genre ratio parts, as in the planner; applies to every part of the evening (ADR 0025). */
+    ratio: z.partialRecord(StyleId, z.number().int().min(1).max(3)).optional(),
     submissionLimit: z.number().int().min(1).max(160).optional(),
     guestsFirst: z.boolean().optional(),
     expectedVersion: z.number().int().optional(),

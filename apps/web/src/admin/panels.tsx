@@ -4,14 +4,16 @@ import {
   EVENT_LIMITS,
   GENRES,
   STYLE_PRESETS,
+  genresOf,
   maxSubmissionLimit,
   type GenreId,
   type StyleId,
 } from '@qroove/config';
 import type { AdminRequestView, ExportSnapshot, SettingsBody } from '@qroove/contracts';
+import { ratioProblem } from '@qroove/contracts/breaks';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { GenreSwatch, shortGenreLabel, genreBoxVars } from '../shared/Genre';
+import { GenreDot, GenreSwatch, shortGenreLabel, genreBoxVars } from '../shared/Genre';
 import { SwipeRow } from '../shared/SwipeRow';
 import { WheelPicker } from '../shared/WheelPicker';
 import { DURATIONS, RUN_CAPS, limitChoices } from './choices';
@@ -237,6 +239,17 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
     if (next.length > 0) save({ enabledStyles: next });
   }
   const only = GENRES.filter((g) => on(g.id)).length === 1;
+  // The ratio between genres, as in the planner: one wheel per genre. A change saves at once and the
+  // server rejigs the queue under the new caps. A ratio below the floor is shown, not sent.
+  const genres = genresOf(seg.enabledStyles);
+  const parts = (g: GenreId) => seg.runCaps[g] ?? seg.masterRunCap;
+  const [ratioIssue, setRatioIssue] = useState<string | null>(null);
+  function setRatio(g: GenreId, n: number) {
+    const next = Object.fromEntries(genres.map((x) => [x, x === g ? n : parts(x)]));
+    const problem = ratioProblem(genres.map((x) => next[x]!));
+    setRatioIssue(problem);
+    if (!problem) save({ ratio: next });
+  }
   return (
     <section className="stack settings" aria-label="Settings">
       <div className="params">
@@ -309,6 +322,32 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
           </button>
         ))}
       </div>
+      {genres.length > 1 ? (
+        <details className="ratio">
+          <summary aria-label="Ratio between genres">
+            <span aria-hidden="true">Ratio {genres.map(parts).join(' : ')}</span>
+          </summary>
+          <div className="drums">
+            {genres.map((g) => (
+              <div key={g} className="drum-cell">
+                <WheelPicker
+                  label={`Ratio ${g}`}
+                  values={RUN_CAPS.includes(parts(g)) ? RUN_CAPS : [...RUN_CAPS, parts(g)]}
+                  value={parts(g)}
+                  onChange={(n) => setRatio(g, n)}
+                  className="small"
+                />
+                <GenreDot genre={g} />
+              </div>
+            ))}
+          </div>
+          {ratioIssue ? (
+            <p className="error" role="alert">
+              {ratioIssue}
+            </p>
+          ) : null}
+        </details>
+      ) : null}
       <label className="check">
         <input
           type="checkbox"

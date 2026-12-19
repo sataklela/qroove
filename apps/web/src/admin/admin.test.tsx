@@ -746,6 +746,29 @@ describe('AdminPage', () => {
     );
   });
 
+  it('changes the ratio between genres while the event runs, as in the planner', async () => {
+    ok();
+    const user = userEvent.setup();
+    page();
+    await user.click(await screen.findByRole('tab', { name: 'More' }));
+    const sent = () => calls.filter((c) => c.url.endsWith('/admin/settings')).map((c) => c.body);
+    await user.click(screen.getByLabelText('Ratio between genres'));
+    const salsa = screen.getByRole('spinbutton', { name: 'Ratio salsa' });
+    const start = Number(salsa.getAttribute('aria-valuenow'));
+    salsa.focus();
+    await user.keyboard('{ArrowUp}');
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    const body = sent()[0] as { ratio: Record<string, number> };
+    // The whole ratio is sent, every genre in force, only salsa changed.
+    expect(Object.keys(body.ratio)).toEqual(['salsa', 'bachata']);
+    expect(body.ratio.salsa).not.toBe(start);
+    expect(body.ratio.bachata).toBe(
+      Number(
+        screen.getByRole('spinbutton', { name: 'Ratio bachata' }).getAttribute('aria-valuenow'),
+      ),
+    );
+  });
+
   it('ends the event with two distinct clicks and no typing', async () => {
     ok();
     const user = userEvent.setup();

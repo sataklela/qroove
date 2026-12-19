@@ -122,6 +122,8 @@ export interface SettingsInput extends AdminInput {
   plannedDurationMin?: number | undefined;
   enabledStyles?: readonly StyleId[] | undefined;
   masterRunCap?: number | undefined;
+  /** Per-genre ratio parts (keys are genre ids), as in the planner. */
+  ratio?: Partial<Record<StyleId, number>> | undefined;
   submissionLimit?: number | undefined;
   guestsFirst?: boolean | undefined;
 }
@@ -166,13 +168,23 @@ export function updateSettings(deps: Deps, input: SettingsInput) {
     const rulesChanged =
       input.enabledStyles !== undefined ||
       input.masterRunCap !== undefined ||
+      input.ratio !== undefined ||
       input.submissionLimit !== undefined;
     if (rulesChanged) {
-      // Giving both styles and the cap makes `buildRules` rewrite every segment.
+      const seg = e.rules.segments[0]!;
+      // The ratio in force: genres whose cap differs from "songs in a row". A new "songs in a row"
+      // resets it to an equal split, as in the planner; switching genres keeps the others' parts.
+      const kept = Object.fromEntries(
+        Object.entries(seg.runCaps).filter(([, n]) => n !== seg.masterRunCap),
+      ) as Partial<Record<StyleId, number>>;
+      const ratio = input.ratio ?? (input.masterRunCap !== undefined ? {} : kept);
+      // Giving both styles and the cap makes `buildRules` rewrite every segment; the queue is then
+      // recomputed under the new caps when the work is committed.
       e.rules = buildRules(
         {
-          enabledStyles: input.enabledStyles ?? e.rules.segments[0]!.enabledStyles,
-          masterRunCap: input.masterRunCap ?? e.rules.segments[0]!.masterRunCap,
+          enabledStyles: input.enabledStyles ?? seg.enabledStyles,
+          masterRunCap: input.masterRunCap ?? seg.masterRunCap,
+          ratio,
           submissionLimit: limit,
         },
         e.rules.segments.length,

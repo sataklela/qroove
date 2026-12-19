@@ -1078,6 +1078,49 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
         );
       });
 
+      it('changes the ratio between genres while the event runs and rejigs the queue', async () => {
+        const { deps, ev, admin, order } = await seeded();
+        const g = await guest(deps, ev.eventId);
+        for (const n of ['s1', 's2', 's3']) {
+          await cmd.submitRequest(deps, { ...g, style: 'salsa', track: track(n) });
+        }
+        // 1:1, one song in a row: salsa must alternate, so two salsas have nothing to follow.
+        expect(await order()).toEqual([
+          'Starter 1',
+          'Starter 2',
+          'Song s1',
+          'Starter 4',
+          'Song s2',
+        ]);
+        const before = (await snap(deps, ev.eventId)).event.rulesHash;
+        await cmd.updateSettings(deps, { ...admin, ratio: { salsa: 2, bachata: 1 } });
+        let e = (await snap(deps, ev.eventId)).event;
+        expect(e.rules.segments[0]!.runCaps).toEqual({ salsa: 2, bachata: 1 });
+        expect(e.rulesHash).toBe(hashRules(e.rules));
+        expect(e.rulesHash).not.toBe(before);
+        // 2:1: the queue is rejigged at once, salsa in pairs, and every song fits again.
+        expect(await order()).toEqual([
+          'Starter 1',
+          'Song s1',
+          'Starter 2',
+          'Song s2',
+          'Song s3',
+          'Starter 4',
+          'Starter 3',
+        ]);
+        // Switching a genre on keeps the others' parts; the new genre starts at "songs in a row".
+        await cmd.updateSettings(deps, {
+          ...admin,
+          enabledStyles: ['salsa', 'bachata', 'chacha'],
+        });
+        e = (await snap(deps, ev.eventId)).event;
+        expect(e.rules.segments[0]!.runCaps).toEqual({ salsa: 2, bachata: 1, chacha: 1 });
+        // A new "songs in a row" resets the ratio to an equal split, as in the planner.
+        await cmd.updateSettings(deps, { ...admin, masterRunCap: 3 });
+        e = (await snap(deps, ev.eventId)).event;
+        expect(e.rules.segments[0]!.runCaps).toEqual({ salsa: 3, bachata: 3, chacha: 3 });
+      });
+
       it('changes time, genres, run cap and limit while the event runs', async () => {
         const { deps, ev, admin, order } = await seeded();
         const before = (await snap(deps, ev.eventId)).event;
