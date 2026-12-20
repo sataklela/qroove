@@ -3,6 +3,8 @@
 Update at the end of every phase (see `plan/EXECUTION_PLAN.md` §5).
 
 **Current phase:** 19–20 — Android app (Capacitor) + gapless playback on a weak network (2026-11-23)
+**Instagram lane PAUSED 2026-12-20, until further notice (owner: no budget for daily comics).** Both lane crons for `deploy` are commented out (`# PAUSED 2026-12-20`), `QROOVE_IG_SCAN/PUBLISH/ORIGINALS=0` in `social.env`, and the Anthropic Qroove workspace has a $1/month spend limit. Do not switch any of it back on without the owner's explicit say. Meta App Review prep is parked with it.
+
 **Live ratio (2026-12-19, branch `feat/live-ratio`):** the organiser can change the ratio between genres from the console while the event runs; the queue is rejigged at once (ADR 0025 addendum). Site-only; ships with the next deploy after merge.
 
 **Next session starts with:** 0.5.2 is live: Salsa 120 BPM restored as the second salsa house list (house lists are now used in priority order). 0.5.1 (Swing, Listen along, footer, core salsa) is live and on Play production (versionCode 501, in review 2026-12-11); the play-publisher service account now has Qroove release rights, so future AABs go up with the API (`UnTXT/scripts/play-upload.js` pattern, package `com.sataklela.qroove`). 0.5.2 is site-only: no new AAB needed. Still to do: check Listen along on a phone with a real YouTube and Spotify song; refreshed Play/README screenshots.
