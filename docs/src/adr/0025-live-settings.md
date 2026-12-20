@@ -20,3 +20,12 @@ Rules were frozen when the event started (SPEC §3.1), so an organiser had to ge
 - Guests see a changed limit or genre list on their next update; nothing is announced to them.
 - Per-part genres and ratios set in the planner are flattened if the organiser later changes genres or the run cap from the console.
 - Breaks cannot be added or moved once the event runs. The planner remains for evenings that need them.
+
+**Addendum 2026-12-19 — ratio while the event runs.** `updateSettings` also accepts `ratio` (per-genre parts,
+1–3, keys are genre ids, as `PATCH /admin/draft`). It applies to every part of the evening, like genres and
+songs in a row, and the queue is recomputed under the new caps on commit. The floor (no genre below 1 part
+in 10) is checked by the rules schema, so a bad ratio is refused with `VALIDATION`; the console checks it
+first and does not send it. The ratio in force is read back from the run caps (genres whose cap differs from
+songs in a row). Switching genres keeps the other genres' parts (a genre switched on starts at songs in a
+row); a new songs-in-a-row number resets the ratio to an equal split, as the planner does. This replaces the
+consequence above that a console change flattens the planner's ratio; per-part ratios are still flattened.

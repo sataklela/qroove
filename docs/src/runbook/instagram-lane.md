@@ -1,5 +1,7 @@
 # Instagram lane (qroovy comics)
 
+> **Paused since 2026-12-20, until further notice (owner's decision: no budget for daily comics).** Crons commented out, switches at 0, Anthropic Qroove workspace capped at $1/month. Restart only on the owner's word: uncomment the two `deploy` crons, set the switches, raise the workspace limit.
+
 Decision trees: [knowledge/instagram-dance-lane](/knowledge/instagram-dance-lane). ADR 0031.
 
 ## The day

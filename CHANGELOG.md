@@ -7,6 +7,12 @@ versioning: [SemVer](https://semver.org/).
 
 ### Added
 
+- **Ratio between genres while the event runs**: the console's settings have the same ratio wheels as the
+  planner (one per genre in force). A change saves at once and the queue is rejigged under the new caps;
+  a ratio below the 1-in-10 floor is shown and not sent. Switching a genre on or off now keeps the other
+  genres' parts instead of flattening the ratio; a new "songs in a row" still resets it to an equal split.
+  ADR 0025 addendum.
+
 - **Instagram lane (`apps/social`)**: pixel-art comic carousels for `@qroove_official` starring qroovy, the Q
   from the logo, drawn by code in the EDGE paradigm and Qroove's theme. A daily scan reads dance-social posts
   through the official Graph API, picks one about the fairness of the music, and responds with an own-made
