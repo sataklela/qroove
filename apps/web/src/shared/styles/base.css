@@ -2407,6 +2407,31 @@ body.console .layout main {
 .settings .genre-add {
   gap: 0.3rem;
 }
+/* Tighter spacing, so Settings with its Ratio row still fits a 360 × 640 phone (tap targets stay 44px). */
+.settings.stack > * + * {
+  margin-top: 0.5rem;
+}
+/* The collapsed Ratio control shares a line with the guests-first switch; opened, it takes the line. */
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.settings-row > .check {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+.settings details.ratio {
+  margin: 0;
+  order: 1;
+}
+.settings details.ratio[open] {
+  flex-basis: 100%;
+}
+.settings details.ratio > summary {
+  font-size: 0.9rem;
+}
 /* All five genres in one row, so Settings still fits a 360 × 640 phone. */
 .settings .genre-add .btn {
   flex: 1 1 0;

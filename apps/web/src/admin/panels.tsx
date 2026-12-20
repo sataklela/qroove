@@ -322,41 +322,43 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
           </button>
         ))}
       </div>
-      {genres.length > 1 ? (
-        <details className="ratio">
-          <summary aria-label="Ratio between genres">
-            <span aria-hidden="true">Ratio {genres.map(parts).join(' : ')}</span>
-          </summary>
-          <div className="drums">
-            {genres.map((g) => (
-              <div key={g} className="drum-cell">
-                <WheelPicker
-                  label={`Ratio ${g}`}
-                  values={RUN_CAPS.includes(parts(g)) ? RUN_CAPS : [...RUN_CAPS, parts(g)]}
-                  value={parts(g)}
-                  onChange={(n) => setRatio(g, n)}
-                  className="small"
-                />
-                <GenreDot genre={g} />
-              </div>
-            ))}
-          </div>
-          {ratioIssue ? (
-            <p className="error" role="alert">
-              {ratioIssue}
-            </p>
-          ) : null}
-        </details>
-      ) : null}
-      <label className="check">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={s.guestsFirst}
-          onChange={(e) => save({ guestsFirst: e.target.checked })}
-        />
-        <span>Guest requests play before starter songs</span>
-      </label>
+      <div className="settings-row">
+        {genres.length > 1 ? (
+          <details className="ratio">
+            <summary aria-label="Ratio between genres">
+              <span aria-hidden="true">Ratio {genres.map(parts).join(' : ')}</span>
+            </summary>
+            <div className="drums">
+              {genres.map((g) => (
+                <div key={g} className="drum-cell">
+                  <WheelPicker
+                    label={`Ratio ${g}`}
+                    values={RUN_CAPS.includes(parts(g)) ? RUN_CAPS : [...RUN_CAPS, parts(g)]}
+                    value={parts(g)}
+                    onChange={(n) => setRatio(g, n)}
+                    className="small"
+                  />
+                  <GenreDot genre={g} />
+                </div>
+              ))}
+            </div>
+            {ratioIssue ? (
+              <p className="error" role="alert">
+                {ratioIssue}
+              </p>
+            ) : null}
+          </details>
+        ) : null}
+        <label className="check">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={s.guestsFirst}
+            onChange={(e) => save({ guestsFirst: e.target.checked })}
+          />
+          <span>Guest requests play before starter songs</span>
+        </label>
+      </div>
       <ErrorLine error={error} />
     </section>
   );
