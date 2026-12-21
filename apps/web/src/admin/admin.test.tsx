@@ -557,6 +557,44 @@ describe('CreateEvent', () => {
       expect(body.songs).toHaveLength(3);
     });
 
+    it('waits for a pasted link and never creates the event without its songs', async () => {
+      // Only "Other" selected, as an organiser did: a failing link must block Create, not fall back to house songs.
+      respond = (c: Call) =>
+        c.url === '/api/resolve-playlist' ? { status: 502, body: null } : flow(c);
+      const user = userEvent.setup();
+      page('/new#playlist');
+      await user.click(styleBox('Other (Musicality Exercise)'));
+      for (const s of [
+        'Salsa',
+        'Non-Latin salsa-compatible',
+        'Bachata',
+        'Non-Latin bachata-compatible',
+      ])
+        await user.click(styleBox(s));
+      await user.type(link('Other (Musicality Exercise)'), `${SPOT}?si=abc&utm_source=copy-link`);
+      expect(screen.getByRole('button', { name: 'Create event' })).toBeDisabled();
+      expect(
+        await screen.findByText(/could not be read/i, {}, { timeout: 4000 }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Create event' })).toBeDisabled();
+      // Once it loads, its songs are sent and house songs are switched off.
+      respond = withPlaylists;
+      await user.clear(link('Other (Musicality Exercise)'));
+      await user.type(link('Other (Musicality Exercise)'), SPOT);
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled(),
+      );
+      await user.click(screen.getByRole('button', { name: 'Create event' }));
+      await screen.findByRole('heading', { name: 'Friday Social' });
+      const body = calls.find((c) => c.url === '/api/events')!.body as {
+        songs: Array<{ style: string }>;
+        starter?: boolean;
+      };
+      expect(body.starter).toBe(false);
+      expect(body.songs).toHaveLength(6);
+      expect(new Set(body.songs.map((x) => x.style))).toEqual(new Set(['other']));
+    });
+
     it('asks for cha-cha songs too once it is selected', async () => {
       respond = withPlaylists;
       const user = userEvent.setup();

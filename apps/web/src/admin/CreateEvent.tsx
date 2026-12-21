@@ -111,6 +111,10 @@ export default function CreateEvent() {
       );
     });
   }, []);
+  const [linkStatus, setLinkStatus] = useState<Partial<Record<StyleId, string>>>({});
+  const onStatus = useCallback((key: string, status: string) => {
+    setLinkStatus((prev) => (prev[key as StyleId] === status ? prev : { ...prev, [key]: status }));
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const go = useNavigate();
@@ -146,11 +150,30 @@ export default function CreateEvent() {
     active.map((x) => x.style),
   );
   const covered = new Set(active.map((x) => genreOfStyle(x.style)));
+  // A link the organiser pasted must have loaded before the event is made: otherwise the event
+  // would silently start with house songs instead of theirs.
+  const linkedStyles = everyStyle.filter((id) => (lists[id] ?? '').trim());
+  const linkLoading = linkedStyles.some(
+    (id) => linkStatus[id] !== 'ready' && linkStatus[id] !== 'error',
+  );
+  const linkFailed = linkedStyles.some((id) => linkStatus[id] === 'error');
   const playlistsUsed = visible.length > 0;
-  const ready = !empty && ratioIssues.every((x) => !x) && !coverageProblem && !busy;
+  const ready =
+    !empty &&
+    ratioIssues.every((x) => !x) &&
+    !coverageProblem &&
+    !linkLoading &&
+    !linkFailed &&
+    !busy;
   const problem = empty
     ? 'Pick at least one style in every part of the evening.'
-    : (ratioIssues.find((x) => x) ?? coverageProblem ?? null);
+    : (ratioIssues.find((x) => x) ??
+      coverageProblem ??
+      (linkFailed
+        ? 'A playlist link could not be read. Fix or clear it before creating the event.'
+        : linkLoading
+          ? 'Loading playlist songs…'
+          : null));
   const rotation = useMemo(
     () => segs.map((s) => ({ styles: orderedStyles(s.styles), master: s.master, ratio: s.ratio })),
     [segs],
@@ -189,6 +212,8 @@ export default function CreateEvent() {
               })),
             }
           : {}),
+        // Playlist songs replace the house starter songs; never mix them in behind the organiser's back.
+        ...(linkedStyles.length ? { starter: false } : {}),
         ...(active.length
           ? {
               songs: active.map(({ title, artist, durationMs, sourceUrl, style }) => ({
@@ -382,6 +407,7 @@ export default function CreateEvent() {
                 onChange={(v) => setLists({ ...lists, [id]: v })}
                 id={id}
                 onTracks={onTracks}
+                onStatus={onStatus}
                 missing={playlistsUsed && !covered.has(genreOfStyle(id))}
               />
             ) : (

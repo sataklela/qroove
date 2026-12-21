@@ -19,9 +19,18 @@ export function usePlaylist(url: string): PlaylistState {
   useEffect(() => {
     if (!link) return;
     const ctl = new AbortController();
+    // One quiet retry: a slow or briefly failing playlist page should not lose the organiser's songs.
+    const load = () =>
+      api.resolvePlaylist(link, ctl.signal).catch(async (e: unknown) => {
+        const transient =
+          !(e instanceof ApiError) || e.status === 0 || e.status === 429 || e.status >= 500;
+        if (!transient || ctl.signal.aborted) throw e;
+        await new Promise((r) => setTimeout(r, 1500));
+        if (ctl.signal.aborted) throw new DOMException('aborted', 'AbortError');
+        return api.resolvePlaylist(link, ctl.signal);
+      });
     const t = setTimeout(() => {
-      api
-        .resolvePlaylist(link, ctl.signal)
+      load()
         .then((r) => setDone({ link, state: { status: 'ready', tracks: r.tracks, error: null } }))
         .catch((e: unknown) => {
           if (e instanceof DOMException && e.name === 'AbortError') return;
