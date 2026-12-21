@@ -13,6 +13,7 @@ export function PlaylistInput({
   value,
   onChange,
   onTracks,
+  onStatus,
   label,
   style,
   missing = false,
@@ -23,6 +24,8 @@ export function PlaylistInput({
   /** Tells the parent which input these songs came from (so one input can be replaced alone). */
   id: string;
   onTracks: (id: string, tracks: PlaylistSong[]) => void;
+  /** Reports whether this link is still loading or failed, so a form can wait for its songs. */
+  onStatus?: (id: string, status: 'idle' | 'loading' | 'ready' | 'error') => void;
   label: string;
   style?: StyleId;
   missing?: boolean;
@@ -33,6 +36,9 @@ export function PlaylistInput({
     onTracks(id, pl.tracks);
     // `pl.tracks` is stable between loads, so this fires once per loaded (or cleared) playlist.
   }, [id, pl.tracks, onTracks]);
+  useEffect(() => {
+    onStatus?.(id, pl.status);
+  }, [id, pl.status, onStatus]);
   return (
     <div className={`playlist-cell${missing ? ' missing' : ''}`}>
       {style ? <GenreSwatch style={style} size={22} /> : null}

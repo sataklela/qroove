@@ -5,6 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Starting playlist ignored when it loaded slowly or failed**: an organiser could press Create while a pasted
+  playlist link was still loading (or had failed), and the event then started with the house starter songs
+  instead. Create now waits for every pasted link, says when one could not be read, retries a transient
+  failure once, and sends `starter: false` whenever a link was given. Fixes the web app and the Android app
+  (which opens the live site).
+
 ### Added
 
 - **Ratio between genres while the event runs**: the console's settings have the same ratio wheels as the
