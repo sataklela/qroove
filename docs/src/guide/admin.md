@@ -62,6 +62,13 @@ at one bar.
   salsa song both count for salsa. These are public web pages, so the import is best effort and long playlists are
   cut short.
 
+### Start from a shared playlist
+
+On Android, share a playlist from Spotify, YouTube or Apple Music and pick **Qroove** (in Spotify, under
+**More…**), then **Start a new event with it** and the style it is for. The planner opens with that style and the
+playlist already loaded; add more styles or links before **Create event**. **Create event** waits until every pasted
+link has loaded, and says so if one cannot be read, so the event always starts with your songs, not the house list.
+
 ## After you create it
 
 Pressing **Create event** takes you straight to the organiser page: this browser is signed in automatically and the

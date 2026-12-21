@@ -5,22 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.5] — 2026-12-21
+
 ### Added
 
 - **Share to Qroove**: Qroove appears in Android's share sheet (the app, and the site once installed
   from the browser). A shared Spotify, YouTube or Apple Music song or playlist link opens a small page:
   add it to your requests at an event you are in (the Add sheet opens with it loaded), or start a new
   event with it in the style you pick (the planner opens with the playlist already loaded). ADR 0033.
-
-### Fixed
-
-- **Starting playlist ignored when it loaded slowly or failed**: an organiser could press Create while a pasted
-  playlist link was still loading (or had failed), and the event then started with the house starter songs
-  instead. Create now waits for every pasted link, says when one could not be read, retries a transient
-  failure once, and sends `starter: false` whenever a link was given. Fixes the web app and the Android app
-  (which opens the live site).
-
-### Added
 
 - **Ratio between genres while the event runs**: the console's settings have the same ratio wheels as the
   planner (one per genre in force). A change saves at once and the queue is rejigged under the new caps;
@@ -35,6 +27,15 @@ versioning: [SemVer](https://semver.org/).
   UnTXT voice check. Off by default. ADR 0031; trees in `knowledge/instagram-dance-lane`; runbook `instagram-lane`.
 - The server serves rendered frames at `/social-media/` when `SOCIAL_MEDIA_DIR` is set (Instagram fetches
   carousel images by URL).
+
+### Fixed
+
+- **Starting playlist ignored when it loaded slowly or failed**: an organiser could press Create while a pasted
+  playlist link was still loading (or had failed), and the event then started with the house starter songs
+  instead. Create now waits for every pasted link, says when one could not be read, retries a transient
+  failure once, and sends `starter: false` whenever a link was given. Fixes the web app and the Android app
+  (which opens the live site).
+- **Share page layout**: long shared links wrap and the event buttons have no stray bullet.
 
 ### Changed
 

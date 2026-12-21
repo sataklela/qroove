@@ -76,6 +76,13 @@ the API:
    500 characters; end with the Instagram handle and LinkedIn page from `BRAND.social`.
 3. Read the production track back to check the new versionCode is the `completed` release. Play review follows.
 
+**Native changes: QA through the internal track first** (0.5.5, 2026-12-21). A phone with the Play build cannot
+take CI's APK (different signing key). Upload with `--track internal`; the tester's account must be in
+**Qroove Testers** and have accepted the invite from the internal-testing join link (Testing → Internal testing →
+Testers → Copy link; separate from the closed/beta opt-in). Play offers the update after ~10 minutes. When the
+device checks pass, promote that same versionCode: a small edit that `PUT`s `tracks/production` with
+`versionCodes: ['<code>']`, `status: 'completed'` and the notes, then commits (do not upload the AAB again).
+
 A site-only change (anything not in `apps/mobile`) needs no new AAB: the app loads the live site.
 
 ## Play console warnings

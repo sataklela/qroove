@@ -271,3 +271,19 @@ Qroove 0.1.0 is live at https://qroove.sataklela.com: fair queue scheduler, atte
 - Not possible: caching YouTube/Spotify audio (terms + project rules). A long outage still stops streamed songs once their buffer runs out; only remembered local files play with no network.
 - Verified 2026-11-23: lint, typecheck, unit tests (server 185, web 134), build, debug + signed release APK. e2e: 7 of 7 (2026-11-24: `flow.spec.ts` now removes the starters ahead of the guest's song before the manual step). Fixed two a11y issues e2e found (radio group label, focusable guest queue).
 - Release key created on the VPS (`/srv/qroove/secrets/`, owner to back up offline); GitHub `ANDROID_*` secrets and Coolify `ANDROID_CERT_SHA256` set.
+
+### Starting playlist fix + Share to Qroove (2026-12-21, 0.5.5)
+
+- **Bug:** an organiser with only "Other" and a Spotify playlist got the 5 house starter songs. The server read the
+  link fine; the planner let Create through while the link was loading or had failed, so no songs were sent and the
+  server seeded its starter list. Fixed in #62: Create waits for every pasted link, shows a failed one, retries a
+  transient failure once, sends `starter: false` when a link was given.
+- **Share to Qroove (#63, ADR 0033):** Android share sheet (SEND text/plain → `/share#t=`) and PWA `share_target`.
+  `/share` offers *Add at <code>* (events joined on this device in the last 18 h, still open) or *Start a new event*
+  in a chosen style. Layout fix after device QA in #64.
+- **Verified on the moto g35 (Play build 505 via the internal track):** Qroove listed for SEND text/plain; shared
+  playlist → planner with Other only and 6 songs → event `1TM-GZ8` seeded with exactly those songs; shared song →
+  *Add at 1TM-GZ8* → Add sheet loaded → "1 added". First share after the update hit the cached old site once.
+- **Released:** 0.5.5 (505) promoted to production 2026-12-21; Play review pending.
+- **Not verified:** a share started from inside the Spotify app's own Share button (the intent was sent with adb).
+- Tests: web 152; CI green (android-tv emulator flaked once, passed on re-run).
