@@ -9,6 +9,7 @@ import { clearCreds, loadCreds, saveCreds } from '../shared/storage';
 import { useLockedPage } from '../shared/useLockedPage';
 import { useEventStream, useTick } from '../shared/useEventStream';
 import { AddMusic } from './AddMusic';
+import { forgetShared, rememberEvent, sharedForEvent } from '../share/shared';
 import { DeckHeader } from './DeckHeader';
 import { GuestQueue } from './GuestQueue';
 import { NowPlaying } from './NowPlaying';
@@ -115,6 +116,13 @@ function Loaded({ slug, eventId }: { slug: string; eventId: string }) {
   }, [notice]);
 
   const open = view ? view.state !== 'ENDED' && view.state !== 'ARCHIVED' : false;
+  // A song or playlist shared into Qroove for this event opens the Add sheet with it loaded.
+  const [sharedUrl, setSharedUrl] = useState(() => sharedForEvent(slug) ?? '');
+  useEffect(() => {
+    if (!creds || !open) return;
+    rememberEvent(slug);
+    if (sharedUrl) forgetShared();
+  }, [creds, open, slug, sharedUrl]);
   useEffect(() => {
     if (creds || !open) return;
     let live = true;
@@ -239,7 +247,7 @@ function Loaded({ slug, eventId }: { slug: string; eventId: string }) {
           Joining…
         </p>
       )}
-      {adding && creds ? (
+      {(adding || (sharedUrl && open)) && creds ? (
         <div className="sheet" role="dialog" aria-modal="true" aria-label="Add a song">
           <AddMusic
             view={view}
@@ -247,9 +255,14 @@ function Loaded({ slug, eventId }: { slug: string; eventId: string }) {
             creds={creds}
             remaining={left}
             quota={mine ? { accepted: mine.accepted, limit: mine.limit } : null}
-            onClose={() => setAdding(false)}
+            initialUrl={sharedUrl}
+            onClose={() => {
+              setAdding(false);
+              setSharedUrl('');
+            }}
             onAdded={(message) => {
               setAdding(false);
+              setSharedUrl('');
               setNotice(message);
               reload();
             }}

@@ -35,6 +35,12 @@ export default defineConfig({
         id: '/',
         start_url: '/',
         scope: '/',
+        // Installed from the browser, Qroove appears in Android's share sheet: links land on /share.
+        share_target: {
+          action: '/share',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

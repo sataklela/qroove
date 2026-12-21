@@ -595,6 +595,21 @@ describe('CreateEvent', () => {
       expect(new Set(body.songs.map((x) => x.style))).toEqual(new Set(['other']));
     });
 
+    it('starts from a playlist shared into Qroove: its style alone, the link already loaded', async () => {
+      respond = withPlaylists;
+      sessionStorage.setItem(
+        'qroove:shared',
+        JSON.stringify({ link: SPOT, to: { style: 'other' } }),
+      );
+      page('/new');
+      expect(styleBox('Other (Musicality Exercise)')).toHaveAttribute('aria-checked', 'true');
+      expect(styleBox('Salsa')).toHaveAttribute('aria-checked', 'false');
+      expect(link('Other (Musicality Exercise)')).toHaveValue(SPOT);
+      const list = await screen.findByRole('list', { name: 'Playlist songs' });
+      await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(6));
+      expect(sessionStorage.getItem('qroove:shared')).toBeNull();
+    });
+
     it('asks for cha-cha songs too once it is selected', async () => {
       respond = withPlaylists;
       const user = userEvent.setup();

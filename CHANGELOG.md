@@ -5,6 +5,13 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Share to Qroove**: Qroove appears in Android's share sheet (the app, and the site once installed
+  from the browser). A shared Spotify, YouTube or Apple Music song or playlist link opens a small page:
+  add it to your requests at an event you are in (the Add sheet opens with it loaded), or start a new
+  event with it in the style you pick (the planner opens with the playlist already loaded). ADR 0033.
+
 ### Fixed
 
 - **Starting playlist ignored when it loaded slowly or failed**: an organiser could press Create while a pasted

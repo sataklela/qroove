@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">Qroove</string>
+    <string name="share_label">Qroove</string>
     <string name="title_activity_main">Qroove</string>
     <string name="package_name">com.sataklela.qroove</string>
     <string name="site_host">qroove.sataklela.com</string>

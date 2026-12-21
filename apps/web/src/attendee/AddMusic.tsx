@@ -31,6 +31,7 @@ export function AddMusic({
   quota,
   onAdded,
   onClose,
+  initialUrl = '',
 }: {
   view: EventPublicView;
   eventId: string;
@@ -42,11 +43,13 @@ export function AddMusic({
   /** Called with a short message ("2 added.") once songs are in the queue. */
   onAdded: (message: string) => void;
   onClose: () => void;
+  /** A link shared into Qroove from another app, loaded straight away. */
+  initialUrl?: string;
 }) {
   const allowed = view.rules ? allowedStyles(view.rules) : null;
   const styles = STYLE_PRESETS.filter((s) => !allowed || allowed.includes(s.id));
   const genres = GENRES.filter((g) => styles.some((s) => s.genre === g.id));
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(initialUrl);
   const [songs, setSongs] = useState<ListSong[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);

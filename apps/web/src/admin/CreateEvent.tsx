@@ -16,7 +16,7 @@ import {
   type BreakSlot,
 } from '@qroove/contracts/breaks';
 import { InfoTip } from '../shared/InfoTip';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../shared/api';
 import { GenreDot, GenreGroups } from '../shared/Genre';
@@ -30,6 +30,7 @@ import { ProgressionFlow } from './ProgressionFlow';
 import { syncedLimit } from './progression';
 import { hm, TimelineBar } from './TimelineBar';
 import { ErrorLine } from './useAction';
+import { forgetShared, sharedForNewEvent } from '../share/shared';
 
 interface Seg {
   styles: Set<StyleId>;
@@ -87,7 +88,14 @@ export default function CreateEvent() {
   const loc = useLocation();
   const [planned, setPlanned] = useState<number>(EVENT_LIMITS.defaultDurationMin);
   const [breaks, setBreaks] = useState<BreakSlot[]>([]);
-  const [segs, setSegs] = useState<Seg[]>([newSeg()]);
+  // A playlist shared into Qroove for a new event: its style alone, with the link already pasted.
+  const [shared] = useState(sharedForNewEvent);
+  useEffect(() => {
+    if (shared) forgetShared();
+  }, [shared]);
+  const [segs, setSegs] = useState<Seg[]>(() =>
+    shared ? [{ ...newSeg(), styles: new Set([shared.style]) }] : [newSeg()],
+  );
   const [sel, setSel] = useState(0);
   const [wantedLimit, setLimit] = useState<number>(RULE_DEFAULTS.submissionLimit);
   // While synced, choosing a new planned time also sets the songs per person. Switching sync on
@@ -98,7 +106,9 @@ export default function CreateEvent() {
   const limit = Math.min(wantedLimit, maxLimit);
   const limits = limitChoices(maxLimit);
   // Playlists: one link per style; their songs go into one list the organiser can sort.
-  const [lists, setLists] = useState<Partial<Record<StyleId, string>>>({});
+  const [lists, setLists] = useState<Partial<Record<StyleId, string>>>(() =>
+    shared ? { [shared.style]: shared.link } : {},
+  );
   const [songs, setSongs] = useState<Array<ListSong & { style: StyleId }>>([]);
   const onTracks = useCallback((key: string, tracks: PlaylistSong[]) => {
     const style = key as StyleId;
@@ -392,7 +402,11 @@ export default function CreateEvent() {
         ) : null}
       </section>
 
-      <details className="card" id="playlist" open={loc.hash === '#playlist' || undefined}>
+      <details
+        className="card"
+        id="playlist"
+        open={loc.hash === '#playlist' || !!shared || undefined}
+      >
         <summary aria-label="Start from playlists">
           <span aria-hidden="true">♫ Start from playlists</span>
         </summary>
