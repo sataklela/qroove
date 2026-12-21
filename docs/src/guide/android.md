@@ -47,6 +47,8 @@ new one from the same page and install it over the old one. Your events and sign
 
 - **Host:** tap **Host an event**. Keep Qroove open on screen while the music plays.
 - **Join a room:** tap **Scan QR**, or type the code, or open the room link from a message.
+- **Share music in:** in Spotify, YouTube or Apple Music tap **Share** and pick **Qroove** (in Spotify, under
+  **More…**): add it to your requests at your event, or start a new event with it.
 - **Sign in:** under **Add a song → My YouTube playlist → Google**. The sign-in opens in a browser
   tab and brings you back to the app. Spotify (pilot accounts only) is under **More**.
 
@@ -65,6 +67,7 @@ new one from the same page and install it over the old one. Your events and sign
 | A song is skipped with "could not be played here"           | Its video does not allow playing outside YouTube (or Spotify offered only a preview). Qroove moves on to the next song by itself; the requester gets their slot back.                                     |
 | The screen turns off                                        | Keep Qroove on screen (not in the background) and the phone on a charger. Some phones also need **Settings → Battery → Qroove → Unrestricted**.                                                           |
 | Music stops when you switch apps                            | Android may pause web audio in the background. Come back to Qroove and keep it on screen while you host.                                                                                                  |
+| Sharing to Qroove opens the home screen                     | Right after an app update the app can show the previous site once. Open Qroove, then share again.                                                                                                         |
 | Blank or "can't reach Qroove" screen                        | No connection at first start. Connect to the internet and reopen the app.                                                                                                                                 |
 
 Still stuck? Open the site in the phone's browser instead (it does everything the app does), and

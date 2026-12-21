@@ -59,6 +59,15 @@ Web app (PWA) works in any browser
 │     ├─ Upload format ....... AAB (CI builds it next to the APK)
 │     ├─ Signing ............. Play App Signing; our key = upload key; append Play's signing
 │     │                        SHA-256 to assetlinks (comma list) after the first upload
+│     ├─ QA a native change on a phone that has the Play build?   (2026-12-21, 0.5.5)
+│     │     CI's APK carries our upload key, Play's install carries Play's key →
+│     │     INSTALL_FAILED_UPDATE_INCOMPATIBLE. Don't uninstall (wipes the app's data):
+│     │     upload the AAB to the INTERNAL track, tester account in the "<App> Testers" list
+│     │     AND opted in via the join link (internal opt-in is separate from closed/beta),
+│     │     wait ~10 min for Update in Play. Then PROMOTE that same versionCode to
+│     │     production (PUT the track with versionCodes; never re-upload: Play rejects repeats).
+│     │     After an update the WebView may serve the cached old site once: open the app,
+│     │     then test.
 │     ├─ Target SDK .......... 36 (Play's minimum for new apps is 35 in 2026)
 │     ├─ Listing ............. icon 512, feature graphic 1024×500, ≥2 phone screenshots,
 │     │                        privacy URL, terms URL (/terms added for this)
@@ -71,7 +80,7 @@ Web app (PWA) works in any browser
 │                               "no native debug symbols" → expected: only Google's prebuilt,
 │                               stripped libraries (ML Kit barcode, CameraX)
 │
-└─ Q10 Android TV / projectors (0.4.1)
+├─ Q10 Android TV / projectors (0.4.1)
       ├─ Show on TV home ..... LEANBACK_LAUNCHER filter, 320×180 banner, camera/touchscreen
       │                        required=false (CAMERA permission otherwise hides the app on TV)
       ├─ Detect TV ........... MainActivity adds "LeanbackShell" to the WebView UA in TV mode;
@@ -81,7 +90,22 @@ Web app (PWA) works in any browser
       ├─ Test ................ Android 11 TV emulator in CI (runner has KVM) drives a debug build
       │                        pointed at the branch server; browser TV test at 960×540
       └─ 10-foot layout ...... overscan-safe padding (48/27 dp), bigger type and targets,
-                               always-visible focus ring, host screen with a large join QR
+│                              always-visible focus ring, host screen with a large join QR
+│
+└─ Q11 Receive shares from other apps (Android share sheet)?   → ADR 0033 (0.5.5)
+      ├─ App .................. ACTION_SEND text/plain filter (no per-app filter exists);
+      │                         MainActivity turns it into a VIEW of https://<site>/share#t=<text>
+      │                         BEFORE super.onCreate / super.onNewIntent, so Capacitor's
+      │                         appUrlOpen → native.ts route it like a room link. Fragment, so
+      │                         the text never reaches server logs.
+      ├─ Installed PWA ........ manifest share_target (GET /share, title/text/url); the link
+      │                         is usually in `text`, not `url`.
+      ├─ Hand-off ............. sessionStorage to the next page, never a URL; peek in the
+      │                         state initialiser, forget in an effect (Strict Mode safe).
+      └─ Test ................. adb shell am start -a android.intent.action.SEND -t text/plain
+                                --es android.intent.extra.TEXT "<text>" -n <pkg>/.MainActivity;
+                                `cmd package query-activities -a android.intent.action.SEND
+                                -t text/plain` lists the app. In Spotify it shows under "More…".
 ```
 
 ## Decisions at a glance
@@ -106,6 +130,8 @@ Web app (PWA) works in any browser
 | 16  | Shrinking             | Off · R8                                   | R8 from 0.4.1                                      | Smaller (AAB 20.5 → 15.5 MB), clears warning               | Qroove PR #26                       |
 | 17  | Terms                 | None · page                                | `/terms` in app + docs                             | Play listing and users                                     | Qroove PR #27                       |
 | 18  | TV                    | Separate app · same app                    | Same app, TV mode                                  | One build, one listing                                     | Qroove 0.4.1                        |
+| 19  | Share sheet           | None · SEND filter + PWA share_target      | Both, landing on `/share`                          | Guests and organisers start from their music app           | ADR 0033, Qroove #63                |
+| 20  | QA vs Play install    | Uninstall + sideload · internal track      | Internal track, then promote the same versionCode  | Keeps the phone's data; tests the exact Play-signed build  | this page, `runbook/google-play.md` |
 
 ## Gotchas that cost time
 

@@ -1,6 +1,6 @@
 # ADR 0033 — Share to Qroove from other apps (Android share sheet)
 
-**Status:** accepted · **Date:** 2026-12-21
+**Status:** accepted, released in 0.5.5 · **Date:** 2026-12-21
 
 ## Context
 
@@ -22,7 +22,7 @@ requests for the event they are in (guest).
   Apple Music hosts. It offers two things:
   - **Add to my requests** for each event this device joined as a guest in the last 18 hours that
     is still open (`qroove:recent-events` in localStorage, written by the event page; checked
-    against `/api/events/:slug/public`). The event page opens *Add a song* with the link loaded;
+    against `/api/events/:slug/public`). The event page opens _Add a song_ with the link loaded;
     the guest still taps the genre, because adding is per genre (ADR 0018).
   - **Start a new event with it:** the person picks the style the music is for; the planner opens
     with that style alone and the link already in its playlist field (ADR 0014/0016). More styles
@@ -35,5 +35,7 @@ requests for the event they are in (guest).
 - Needs a new app build (the intent filter is native); everything else ships with the site.
 - In Spotify, Qroove is listed under the system share sheet ("More…"), not in Spotify's own short
   row of apps; that row is Spotify's choice.
+- Right after an app update the WebView can serve the cached previous site once, so the first share
+  may land on the home page (seen in device QA, 2026-12-21); opening the app once fixes it.
 - Short `spotify.link` URLs are still refused (they need a redirect, see `parseLink`); the add
   sheet says so.

@@ -48,6 +48,13 @@ send it to the top. Only as many songs as you have left are added; the rest are 
 Songs already in the event are skipped and do not use up your limit. If you ask for a song the organiser pre-loaded,
 it simply becomes yours.
 
+### Share from Spotify, YouTube or Apple Music
+
+On Android you can also start in your music app: tap **Share** on a song or playlist and pick **Qroove** (in
+Spotify it is under **More…**). Choose **Add at** your event's code; the add form opens with the music loaded, and
+you tap the genre as usual. Only events you joined on the same phone (in the last few hours) are listed. This works
+in the Android app, and on the website once it is installed from Chrome (**Add to Home screen**).
+
 ## Taking a song back
 
 In the queue, **swipe your song to the left**: a red bin appears, and letting go past a third of the way withdraws
