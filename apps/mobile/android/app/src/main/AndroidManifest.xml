@@ -42,6 +42,13 @@
                 <data android:pathPrefix="/h/" />
             </intent-filter>
 
+            <!-- Share sheet: a song or playlist link shared from Spotify, YouTube, etc. (ADR 0033). -->
+            <intent-filter android:label="@string/share_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
             <!-- Back from Google/Spotify sign-in in a Custom Tab (ADR 0029). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

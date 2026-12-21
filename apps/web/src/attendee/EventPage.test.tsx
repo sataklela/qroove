@@ -289,6 +289,37 @@ describe('EventPage', () => {
     await waitFor(() => expect(gone).toEqual(['q3', 'q4']));
   });
 
+  it('opens Add a song with a link shared into Qroove for this event, and remembers the event', async () => {
+    stored();
+    sessionStorage.setItem(
+      'qroove:shared',
+      JSON.stringify({
+        link: 'https://open.spotify.com/track/2bDENJyfbxj0neGiXUFvIX',
+        to: { slug: 'ABC123' },
+      }),
+    );
+    const mine = { nickname: 'Carrot Octopus', accepted: 0, limit: 5, requests: [] as unknown[] };
+    handler = (url) => {
+      if (url.includes('by-slug')) return SLUG;
+      if (url.endsWith('/my-requests')) return { body: mine };
+      if (url.endsWith('/resolve-playlist'))
+        return {
+          body: {
+            tracks: [
+              { title: 'Legendary', artist: 'Welshly Arms', durationMs: 232173, sourceUrl: null },
+            ],
+          },
+        };
+      return { body: baseView };
+    };
+    renderPage();
+    const field = await screen.findByLabelText('Search Spotify or paste a link');
+    expect(field).toHaveValue('https://open.spotify.com/track/2bDENJyfbxj0neGiXUFvIX');
+    expect(await screen.findByText('Legendary')).toBeInTheDocument();
+    await waitFor(() => expect(sessionStorage.getItem('qroove:shared')).toBeNull());
+    expect(JSON.parse(localStorage.getItem('qroove:recent-events')!)[0].slug).toBe('ABC123');
+  });
+
   it('adds from a link in one tap: the genre button is the add button', async () => {
     stored();
     const mine = { nickname: 'Carrot Octopus', accepted: 3, limit: 5, requests: [] as unknown[] };
