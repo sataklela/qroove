@@ -12,6 +12,8 @@ versioning: [SemVer](https://semver.org/).
   recent events' songs in memory and reads one document to check they are current.
 - When the database is unavailable, the app says so at once (`BUSY`, 503) instead of hanging for minutes, and a
   failed live update no longer goes unhandled.
+- Adding a song took 5 to 10 seconds. The server made its database checks one after another, about 0.4 s
+  each; it now makes them in one request. Organiser commands save a step the same way.
 
 ## [0.5.5] — 2026-12-21
 

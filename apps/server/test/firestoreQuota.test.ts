@@ -15,7 +15,7 @@ function exhausted() {
       for (let n = 1; ; n++) {
         attempts();
         try {
-          return await fn({ get: quota, set: () => undefined });
+          return await fn({ get: quota, getAll: quota, set: () => undefined });
         } catch (e) {
           if ((e as { code?: unknown }).code !== 8 || n === 10) throw e;
         }

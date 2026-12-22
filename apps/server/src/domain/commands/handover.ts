@@ -19,20 +19,25 @@ export function createHandoverOffer(
   deps: Deps,
   input: CommandOpts & { eventId: string; adminSecret: string },
 ) {
-  return runCommand(deps, input.eventId, { expectedVersion: input.expectedVersion }, async (c) => {
-    await requireAdmin(c.tx, input.adminSecret);
-    const s = c.event.state;
-    if (s === 'ENDED' || s === 'ARCHIVED') throw new DomainError('EVENT_ENDED');
-    if (s === 'DRAFT') throw new DomainError('EVENT_NOT_ACTIVE');
-    const w = await loadWork(c);
-    const code = deps.ids.handoverCode();
-    const offerId = sha256(code);
-    const expiresAt = c.now + HANDOVER_TTL_MS;
-    c.tx.putHandoverOffer({ id: offerId, expiresAt, usedAt: null });
-    w.event = { ...c.event, state: 'TRANSFERRING', transferOfferId: offerId };
-    audit(c, 'handover.offer', 'admin');
-    return { code, expiresAt, version: commit(c, w) };
-  });
+  return runCommand(
+    deps,
+    input.eventId,
+    { expectedVersion: input.expectedVersion, adminSecret: input.adminSecret },
+    async (c) => {
+      await requireAdmin(c.tx, input.adminSecret);
+      const s = c.event.state;
+      if (s === 'ENDED' || s === 'ARCHIVED') throw new DomainError('EVENT_ENDED');
+      if (s === 'DRAFT') throw new DomainError('EVENT_NOT_ACTIVE');
+      const w = await loadWork(c);
+      const code = deps.ids.handoverCode();
+      const offerId = sha256(code);
+      const expiresAt = c.now + HANDOVER_TTL_MS;
+      c.tx.putHandoverOffer({ id: offerId, expiresAt, usedAt: null });
+      w.event = { ...c.event, state: 'TRANSFERRING', transferOfferId: offerId };
+      audit(c, 'handover.offer', 'admin');
+      return { code, expiresAt, version: commit(c, w) };
+    },
+  );
 }
 
 /** Revokes every live admin grant (not recovery) and mints a fresh one. */

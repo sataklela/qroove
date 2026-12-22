@@ -44,7 +44,7 @@ export function claimLease(
   deps: Deps,
   input: { eventId: string; adminSecret: string; takeover?: boolean },
 ) {
-  return runCommand(deps, input.eventId, {}, async (c) => {
+  return runCommand(deps, input.eventId, { adminSecret: input.adminSecret }, async (c) => {
     await requireAdmin(c.tx, input.adminSecret);
     requireLive(c.event.state);
     const old = c.event.lease;

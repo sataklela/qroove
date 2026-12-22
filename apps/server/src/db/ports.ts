@@ -16,6 +16,13 @@ import type {
   RequestFilter,
 } from './types.js';
 
+export interface PrefetchKeys {
+  idempotencyKey?: string | undefined;
+  participantId?: string | undefined;
+  adminGrantId?: string | undefined;
+  recordingKeys?: readonly string[] | undefined;
+}
+
 /**
  * One serialisable transaction scoped to a single event.
  *
@@ -23,6 +30,11 @@ import type {
  * buffered and flushed when the callback resolves; a read after a write throws.
  */
 export interface EventTx {
+  /**
+   * Fetches the event and these documents in one round trip; the getters below then answer from
+   * them. Optional, for speed only: each separate read costs about 0.4 s in production.
+   */
+  prefetch(keys: PrefetchKeys): Promise<void>;
   getEvent(): Promise<EventDoc | null>;
   /** Stores the doc with `version = doc.version + 1` (or unchanged when `silent`); returns it. */
   putEvent(doc: EventDoc, opts?: { silent?: boolean }): number;

@@ -1,8 +1,14 @@
 import { createHash } from 'node:crypto';
 import { DomainError } from '@qroove/contracts';
 import type { YouTubeMatchDoc } from '../types.js';
-import type { DocumentReference, Firestore, Query, Transaction } from 'firebase-admin/firestore';
-import type { EventTx, Repository } from '../ports.js';
+import type {
+  DocumentReference,
+  DocumentSnapshot,
+  Firestore,
+  Query,
+  Transaction,
+} from 'firebase-admin/firestore';
+import type { EventTx, PrefetchKeys, Repository } from '../ports.js';
 import type {
   AdminGrantDoc,
   AuditDoc,
@@ -52,8 +58,8 @@ async function failFast<T>(p: Promise<T>): Promise<T> {
 
 export class FirestoreRepository implements Repository {
   private readonly cache = new EventCache();
-  /** Billed document reads of event data since start (tests hold the budget with it). */
-  readonly usage = { reads: 0 };
+  /** Billed document reads and round trips for them since start (tests hold the budget with it). */
+  readonly usage = { reads: 0, trips: 0 };
 
   constructor(private readonly db: Firestore) {}
 
@@ -251,6 +257,8 @@ export class FirestoreRepository implements Repository {
 
 class FirestoreTx implements EventTx {
   private readonly writes: Array<() => void> = [];
+  /** Documents read by `prefetch`, by path. Part of this transaction, so as current as any read. */
+  private readonly fetched = new Map<string, DocumentSnapshot>();
   private readEvent: EventDoc | null = null;
   private writtenEvent: EventDoc | null = null;
   private loaded: RequestDoc[] | null = null;
@@ -261,7 +269,7 @@ class FirestoreTx implements EventTx {
     private readonly t: Transaction,
     private readonly ref: DocumentReference,
     private readonly cache: EventCache,
-    private readonly usage: { reads: number },
+    private readonly usage: { reads: number; trips: number },
   ) {}
 
   /** What this transaction did, for the cache; null when it never read the event. */
@@ -286,8 +294,12 @@ class FirestoreTx implements EventTx {
 
   private async get<T>(ref: DocumentReference): Promise<T | null> {
     this.guard();
-    const s = await failFast(this.t.get(ref));
-    this.usage.reads++;
+    let s = this.fetched.get(ref.path);
+    if (!s) {
+      s = await failFast(this.t.get(ref));
+      this.usage.reads++;
+      this.usage.trips++;
+    }
     return s.exists ? (s.data() as T) : null;
   }
 
@@ -297,6 +309,20 @@ class FirestoreTx implements EventTx {
 
   private col(name: string) {
     return this.ref.collection(name);
+  }
+
+  async prefetch(k: PrefetchKeys) {
+    this.guard();
+    const refs = [this.ref];
+    if (k.idempotencyKey) refs.push(this.col('idempotency').doc(hashId(k.idempotencyKey)));
+    if (k.participantId) refs.push(this.col('participants').doc(k.participantId));
+    if (k.adminGrantId) refs.push(this.col('adminGrants').doc(k.adminGrantId));
+    for (const key of new Set(k.recordingKeys))
+      refs.push(this.col('recordingKeys').doc(hashId(key)));
+    const snaps = await failFast(this.t.getAll(...refs));
+    this.usage.reads += snaps.length;
+    this.usage.trips++;
+    for (const s of snaps) this.fetched.set(s.ref.path, s);
   }
 
   async getEvent() {
@@ -350,6 +376,7 @@ class FirestoreTx implements EventTx {
     }
     const snap = await failFast(this.t.get(q));
     this.usage.reads += snap.size;
+    this.usage.trips++;
     const list = snap.docs.map((d) => d.data() as RequestDoc).sort(bySeq);
     if (filter.ownerId === undefined && filter.states === undefined) {
       this.loaded = structuredClone(list);
