@@ -3,6 +3,15 @@ import { expect, type Browser, type Page } from '@playwright/test';
 
 /** Fails on serious/critical WCAG A/AA violations, listing them in the message. */
 export async function expectAccessible(page: Page, label: string) {
+  // Colours are measured at rest: a button that has just been enabled fades in for a moment.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((x) => x.effect?.getComputedTiming().endTime !== Infinity)
+        .map((x) => x.finished.catch(() => null)),
+    ).then(() => undefined),
+  );
   const r = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
