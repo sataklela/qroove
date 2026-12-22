@@ -222,9 +222,15 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
   const { run, error } = useAction(refresh);
   const planned = s.plannedDurationMin ?? EVENT_LIMITS.defaultDurationMin;
   const [sheet, setSheet] = useState(false);
-  const closeSheet = useCallback(() => setSheet(false), []);
+  // Tabs are only seen in the sheet. While it is open the part stays put, even when a switchover
+  // passes; closed, the settings are about the part playing now.
   const [chosen, setChosen] = useState<number | null>(null);
-  const part = Math.min(chosen ?? currentPart(s.view), s.rules.segments.length - 1);
+  const now = currentPart(s.view);
+  const part = Math.min(chosen ?? now, s.rules.segments.length - 1);
+  const closeSheet = useCallback(() => {
+    setSheet(false);
+    setChosen(null);
+  }, []);
   const stored = s.rules.segments[part]!;
   // What was just changed shows at once, until the server's answer replaces it.
   const [draft, setDraft] = useState<{ rules: unknown; part: number; seg: Segment } | null>(null);
@@ -272,6 +278,7 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
         <div className="drum-cell">
           <span className="param-label" aria-hidden="true">
             Songs in a row
+            {spans.length > 1 ? `, ${hm(spans[part]![0])}–${hm(spans[part]![1])}` : ''}
           </span>
           <WheelPicker
             label="Songs in a row"
@@ -300,7 +307,10 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
         type="button"
         className="btn genres-open"
         aria-haspopup="dialog"
-        onClick={() => setSheet(true)}
+        onClick={() => {
+          setChosen(now);
+          setSheet(true);
+        }}
       >
         <span>Genres and order</span>
         <StyleSwatches styles={seg.enabledStyles} size={18} />

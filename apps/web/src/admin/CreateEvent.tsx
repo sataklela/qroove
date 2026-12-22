@@ -60,6 +60,14 @@ const DEFAULT_SONG_MS = 4 * 60_000; // a song of unknown length counts as four m
 
 type StyledSong = ListSong & { style: StyleId };
 
+/** Takes one from each list in turn. */
+function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
+  return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [
+    ...a.slice(i, i + 1),
+    ...b.slice(i, i + 1),
+  ]).flat();
+}
+
 /** One song of each style in turn, in the order of the styles, so no playlist waits for another. */
 function inTurn(songs: readonly StyledSong[], order: readonly StyleId[]): StyledSong[] {
   const lists = order.map((id) => songs.filter((x) => x.style === id));
@@ -114,7 +122,11 @@ export default function CreateEvent() {
     setSongs((prev) => {
       const rest = prev.filter((x) => x.style !== style);
       if (tracks.length === 0) return rest.length === prev.length ? prev : rest;
-      return [...rest, ...tracks.map((t, i) => ({ ...t, style, id: `${style}:${i}:${t.title}` }))];
+      // Mixed in, so that a list sorted by hand does not push a new playlist past the time limit.
+      return interleave(
+        rest,
+        tracks.map((t, i) => ({ ...t, style, id: `${style}:${i}:${t.title}` })),
+      );
     });
   }, []);
   const [linkStatus, setLinkStatus] = useState<Partial<Record<StyleId, string>>>({});

@@ -114,9 +114,13 @@ Within each style use chronological first-accepted order as the default preferen
 
 ### 3.6 Style run caps and multiple styles
 
+> **Superseded in part (2026-12-22, ADR 0034):** every style has its own cap, 1 to 3, set per part of the evening.
+
 For two active styles default to `max_consecutive[Salsa]=2` and `max_consecutive[Bachata]=2`. This is **not** a duty-cycle ratio or mandatory 2:2 block. A single Salsa followed by one Bachata is legal. For other enabled styles, use configurable initial caps (recommend 1 as a conservative default), each frozen at event start. Where a style has no candidate, prefer any eligible different style; do not inject an ineligible song or silently exceed a cap. If no eligible candidate, enter `WAITING_FOR_ELIGIBLE_SUBMISSION` and give an administrator-readable reason.
 
 ### 3.7 Selection and deadlock
+
+> **Superseded in part (2026-12-22, ADR 0034):** run caps are per style (rules version 4). Songs that arrived together (house starter songs) rotate in the organiser's order of styles; requests stay oldest first.
 
 Use deterministic comparator: (1) prefer style other than last if its run cap is hit; (2) among eligible styles, choose one with longer waiting eligible request or older earliest entry, with a balanced-style tie-breaker to approximate the 2:2 maximum; (3) select oldest eligible song in selected style; (4) resolve exact ties using accepted sequence then stable ID. To prevent style starvation, expose an ageing bonus, but never let it overrule hard constraints. Do not change comparators mid-event. If no candidate is eligible, pause automatic advancement in `WAITING`; automatically retry whenever new submissions arrive, a playable source is made available, or current settings permit a new eligible move. A human cannot bypass the frozen constraints; the admin can remove a problematic request, solicit new contributors or end the event.
 

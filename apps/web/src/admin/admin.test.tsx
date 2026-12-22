@@ -557,6 +557,21 @@ describe('CreateEvent', () => {
       expect(body.songs).toHaveLength(3);
     });
 
+    it('a playlist added after sorting by hand still gets its songs in', async () => {
+      respond = withPlaylists;
+      const user = userEvent.setup();
+      page('/new#playlist');
+      wheel('Total duration').focus();
+      await user.keyboard('{Home}{ArrowDown}'); // 0:30, so 29 minutes: seven four-minute songs
+      await user.type(link('Salsa'), SPOT);
+      const list = await screen.findByRole('list', { name: 'Playlist songs' });
+      await user.click(within(list).getAllByRole('button', { name: /^Move .* down$/ })[0]!);
+      await user.type(link('Bachata'), APPLE);
+      await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(12));
+      expect(within(list).getAllByRole('listitem')[1]).toHaveAccessibleName(/^Ap 0/);
+      expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled();
+    });
+
     it('waits for a pasted link and never creates the event without its songs', async () => {
       // Only "Other" selected, as an organiser did: a failing link must block Create, not fall back to house songs.
       respond = (c: Call) =>
@@ -817,6 +832,37 @@ describe('AdminPage', () => {
     await waitFor(() =>
       expect(sent()[1]).toEqual({ enabledStyles: ['bachata', 'salsa'], part: 0 }),
     );
+  });
+
+  it('in two parts: tabs belong to the open sheet, and the outer wheel to the part playing now', async () => {
+    const two = { ...rules, segments: [rules.segments[0], rules.segments[0]] };
+    const brk = {
+      id: 'b1',
+      label: '',
+      durationSec: 0,
+      startMin: 60,
+      startsAt: 5000,
+      actualStart: null,
+      actualEnd: null,
+    };
+    respond = (c) =>
+      c.method === 'GET'
+        ? { body: state({ rules: two }, { rules: two, breaks: [brk] }) }
+        : { body: { ok: true } };
+    const user = userEvent.setup();
+    page();
+    await user.click(await screen.findByRole('tab', { name: 'More' }));
+    const sent = () => calls.filter((c) => c.url.endsWith('/admin/settings')).map((c) => c.body);
+    expect(screen.getByText(/Songs in a row, 0:00–1:00/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Genres and order/ }));
+    await user.click(screen.getByRole('tab', { name: '1:00–2:00' }));
+    await user.click(screen.getByRole('button', { name: 'Move Bachata up' }));
+    await waitFor(() => expect(sent()).toEqual([{ enabledStyles: ['bachata', 'salsa'], part: 1 }]));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.getByText(/Songs in a row, 0:00–1:00/)).toBeInTheDocument();
+    screen.getByRole('spinbutton', { name: 'Songs in a row' }).focus();
+    await user.keyboard('{ArrowDown}');
+    await waitFor(() => expect(sent()[1]).toEqual({ masterRunCap: 3, part: 0 }));
   });
 
   it('ends the event with two distinct clicks and no typing', async () => {

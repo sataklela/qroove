@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 const ITEM = 44; // px; also the touch-target size
 const ITEM_X = 38; // px: an item of a sideways wheel, inside a row that is itself a full target
@@ -44,6 +44,13 @@ export function WheelPicker<T extends string | number>({
   useEffect(() => {
     reported.current = value;
   }, [value]);
+
+  // Moving the wheel to another place in the page (a row that was reordered) resets its scrolling to
+  // the start, without a change of value. Put it back before that shows or is taken for a choice.
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el && index > 0 && !spinning.current && el[pos] === 0) el[pos] = index * item;
+  });
 
   // Follow external changes (defaults, keyboard) without fighting a spin in progress.
   useEffect(() => {
