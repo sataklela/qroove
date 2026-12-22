@@ -7,6 +7,10 @@ Update at the end of every phase (see `plan/EXECUTION_PLAN.md` §5).
 
 **Outage 2026-12-21 (Firestore read quota):** cause, fix and recovery steps in `docs/src/runbook/firebase.md`. The owner chose to stay on the free plan (2026-12-22): keep reads low, do not enable billing.
 
+**0.6.0 (2026-12-22):** Android user feedback in two PRs: clearer planner and landing (#67), then genre order and per-style
+frequency (ADR 0034, rules version 4). Web only; the Android shell gets it from the site. A rollback past this version
+cannot read events made after it.
+
 **Live ratio (2026-12-19, branch `feat/live-ratio`):** the organiser can change the ratio between genres from the console while the event runs; the queue is rejigged at once (ADR 0025 addendum). Site-only; ships with the next deploy after merge.
 
 **Next session starts with:** 0.5.2 is live: Salsa 120 BPM restored as the second salsa house list (house lists are now used in priority order). 0.5.1 (Swing, Listen along, footer, core salsa) is live and on Play production (versionCode 501, in review 2026-12-11); the play-publisher service account now has Qroove release rights, so future AABs go up with the API (`UnTXT/scripts/play-upload.js` pattern, package `com.sataklela.qroove`). 0.5.2 is site-only: no new AAB needed. Still to do: check Listen along on a phone with a real YouTube and Spotify song; refreshed Play/README screenshots.

@@ -1,9 +1,10 @@
 import type { RulesSnapshot } from '@qroove/contracts';
-import { BRAND, genresOf } from '@qroove/config';
+import { runCapOf } from '@qroove/contracts/breaks';
+import { BRAND } from '@qroove/config';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ConnectionBadge } from '../attendee/ConnectionBadge';
-import { GenreDot, StyleSwatches } from './Genre';
+import { GenreSwatch } from './Genre';
 import type { Connection } from './useEventStream';
 import { BookOpen, ListMusic, Menu, Moon, Sun, Tv } from 'lucide-react';
 import { Sheet } from './Sheet';
@@ -64,14 +65,12 @@ export function RulesList({ rules }: { rules: RulesSnapshot }) {
   return (
     <ul className="rules-list">
       {rules.segments.map((seg, i) => {
-        const genres = genresOf(seg.enabledStyles);
         return (
           <li key={i}>
             {single ? null : <strong>{i + 1}. </strong>}
-            <StyleSwatches styles={seg.enabledStyles} size={16} />{' '}
-            {genres.map((g) => (
-              <span key={g} className="cap">
-                <GenreDot genre={g} size={12} />×{seg.runCaps[g]}
+            {seg.enabledStyles.map((id) => (
+              <span key={id} className="cap">
+                <GenreSwatch style={id} size={16} />×{runCapOf(seg, id)}
               </span>
             ))}
           </li>

@@ -241,23 +241,48 @@ describe('CreateEvent', () => {
     expect(segs[1]!.enabledStyles).toEqual(['salsa', 'salsa_nl', 'bachata_nl', 'chacha']);
   });
 
-  it('defaults to 1:1, stops at 3, and scales songs per person with the planned time', async () => {
+  it('gives every style its own number up to 3, and scales songs per person with the time', async () => {
     respond = flow;
     const user = userEvent.setup();
     page('/new');
-    await user.click(styleBox('Cha-cha')); // three genres
-    await user.click(screen.getByLabelText('Ratio between genres'));
-    for (const g of ['salsa', 'bachata', 'chacha']) {
-      expect(wheel(`Ratio ${g}`)).toHaveAttribute('aria-valuenow', '1');
-    }
-    wheel('Ratio bachata').focus();
+    const own = (name: string) => wheel(`${name}: songs in a row`);
+    expect(own('Salsa')).toHaveAttribute('aria-valuenow', '1');
+    own('Bachata').focus();
     await user.keyboard('{End}');
-    expect(wheel('Ratio bachata')).toHaveAttribute('aria-valuenow', '3');
+    expect(own('Bachata')).toHaveAttribute('aria-valuenow', '3');
+    expect(own('Non-Latin bachata-compatible')).toHaveAttribute('aria-valuenow', '1');
     const songs = wheel('Songs per person');
     expect(songs).toHaveAttribute('aria-valuenow', '20');
     songs.focus();
     await user.keyboard('{End}');
     expect(songs).toHaveAttribute('aria-valuenow', '40'); // the default 2 hours allow 40
+  });
+
+  it('keeps an order and numbers for each part, chosen on tabs, and sends them', async () => {
+    respond = flow;
+    const user = userEvent.setup();
+    page('/new');
+    expect(screen.queryByRole('tab')).toBeNull(); // one piece: nothing to choose
+    await user.click(screen.getByRole('button', { name: 'Split part 1 at 1:00' }));
+    const tab = (name: string) => screen.getByRole('tab', { name });
+    expect(tab('0:00–1:00')).toHaveAttribute('aria-selected', 'true');
+    await user.click(tab('1:00–2:00'));
+    await user.click(screen.getByRole('button', { name: 'Move Bachata up' }));
+    wheel('Bachata: songs in a row').focus();
+    await user.keyboard('{ArrowRight}');
+    await user.click(tab('0:00–1:00'));
+    expect(wheel('Bachata: songs in a row')).toHaveAttribute('aria-valuenow', '1');
+    await user.click(screen.getByRole('button', { name: 'Create event' }));
+    await screen.findByRole('heading', { name: 'Friday Social' });
+    const body = calls.find((c) => c.url === '/api/events')!.body as {
+      segments: Array<{ enabledStyles: string[]; ratio?: Record<string, number> }>;
+    };
+    expect(body.segments[0]!.enabledStyles).toEqual(['salsa', 'salsa_nl', 'bachata', 'bachata_nl']);
+    expect(body.segments[0]).not.toHaveProperty('ratio');
+    expect(body.segments[1]).toMatchObject({
+      enabledStyles: ['salsa', 'bachata', 'salsa_nl', 'bachata_nl'],
+      ratio: { salsa: 1, bachata: 2, salsa_nl: 1, bachata_nl: 1 },
+    });
   });
 
   it('needs at least one style in every part', async () => {
@@ -532,6 +557,21 @@ describe('CreateEvent', () => {
       expect(body.songs).toHaveLength(3);
     });
 
+    it('a playlist added after sorting by hand still gets its songs in', async () => {
+      respond = withPlaylists;
+      const user = userEvent.setup();
+      page('/new#playlist');
+      wheel('Total duration').focus();
+      await user.keyboard('{Home}{ArrowDown}'); // 0:30, so 29 minutes: seven four-minute songs
+      await user.type(link('Salsa'), SPOT);
+      const list = await screen.findByRole('list', { name: 'Playlist songs' });
+      await user.click(within(list).getAllByRole('button', { name: /^Move .* down$/ })[0]!);
+      await user.type(link('Bachata'), APPLE);
+      await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(12));
+      expect(within(list).getAllByRole('listitem')[1]).toHaveAccessibleName(/^Ap 0/);
+      expect(screen.getByRole('button', { name: 'Create event' })).toBeEnabled();
+    });
+
     it('waits for a pasted link and never creates the event without its songs', async () => {
       // Only "Other" selected, as an organiser did: a failing link must block Create, not fall back to house songs.
       respond = (c: Call) =>
@@ -759,14 +799,16 @@ describe('AdminPage', () => {
     screen.getByRole('spinbutton', { name: 'Songs per person' }).focus();
     await user.keyboard('{ArrowDown}');
     await waitFor(() =>
-      expect(sent().slice(1)).toEqual([{ masterRunCap: 1 }, { submissionLimit: 10 }]),
+      expect(sent().slice(1)).toEqual([{ masterRunCap: 1, part: 0 }, { submissionLimit: 10 }]),
     );
-    // Genres are whole genres: switching Cha-cha on adds both of its styles.
+    await user.click(screen.getByRole('button', { name: /Genres and order/ }));
+    // Each style is a switch of its own, and joins at the end of the order.
     expect(screen.getByRole('checkbox', { name: 'Salsa' })).toBeChecked();
     await user.click(screen.getByRole('checkbox', { name: 'Cha-cha' }));
     await waitFor(() =>
-      expect(sent()[3]).toEqual({ enabledStyles: ['salsa', 'bachata', 'chacha', 'chacha_nl'] }),
+      expect(sent()[3]).toEqual({ enabledStyles: ['salsa', 'bachata', 'chacha'], part: 0 }),
     );
+    await user.click(screen.getByRole('button', { name: 'Close' }));
     await user.click(screen.getByRole('switch', { name: /Guest requests play before/ }));
     await waitFor(() => expect(sent()[4]).toEqual({ guestsFirst: false }));
     expect(calls.find((c) => c.url.endsWith('/admin/settings'))!.headers['x-qroove-csrf']).toBe(
@@ -774,27 +816,53 @@ describe('AdminPage', () => {
     );
   });
 
-  it('changes the ratio between genres while the event runs, as in the planner', async () => {
+  it('changes the order and the numbers of the chosen part only, shown at once', async () => {
     ok();
     const user = userEvent.setup();
     page();
     await user.click(await screen.findByRole('tab', { name: 'More' }));
     const sent = () => calls.filter((c) => c.url.endsWith('/admin/settings')).map((c) => c.body);
-    await user.click(screen.getByLabelText('Ratio between genres'));
-    const salsa = screen.getByRole('spinbutton', { name: 'Ratio salsa' });
-    const start = Number(salsa.getAttribute('aria-valuenow'));
+    await user.click(screen.getByRole('button', { name: /Genres and order/ }));
+    const salsa = screen.getByRole('spinbutton', { name: 'Salsa: songs in a row' });
+    expect(salsa).toHaveAttribute('aria-valuenow', '2'); // a version 3 event: its genre's number
     salsa.focus();
-    await user.keyboard('{ArrowUp}');
-    await waitFor(() => expect(sent()).toHaveLength(1));
-    const body = sent()[0] as { ratio: Record<string, number> };
-    // The whole ratio is sent, every genre in force, only salsa changed.
-    expect(Object.keys(body.ratio)).toEqual(['salsa', 'bachata']);
-    expect(body.ratio.salsa).not.toBe(start);
-    expect(body.ratio.bachata).toBe(
-      Number(
-        screen.getByRole('spinbutton', { name: 'Ratio bachata' }).getAttribute('aria-valuenow'),
-      ),
+    await user.keyboard('{ArrowRight}');
+    await waitFor(() => expect(sent()).toEqual([{ ratio: { salsa: 3 }, part: 0 }]));
+    await user.click(screen.getByRole('button', { name: 'Move Bachata up' }));
+    await waitFor(() =>
+      expect(sent()[1]).toEqual({ enabledStyles: ['bachata', 'salsa'], part: 0 }),
     );
+  });
+
+  it('in two parts: tabs belong to the open sheet, and the outer wheel to the part playing now', async () => {
+    const two = { ...rules, segments: [rules.segments[0], rules.segments[0]] };
+    const brk = {
+      id: 'b1',
+      label: '',
+      durationSec: 0,
+      startMin: 60,
+      startsAt: 5000,
+      actualStart: null,
+      actualEnd: null,
+    };
+    respond = (c) =>
+      c.method === 'GET'
+        ? { body: state({ rules: two }, { rules: two, breaks: [brk] }) }
+        : { body: { ok: true } };
+    const user = userEvent.setup();
+    page();
+    await user.click(await screen.findByRole('tab', { name: 'More' }));
+    const sent = () => calls.filter((c) => c.url.endsWith('/admin/settings')).map((c) => c.body);
+    expect(screen.getByText(/Songs in a row, 0:00–1:00/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Genres and order/ }));
+    await user.click(screen.getByRole('tab', { name: '1:00–2:00' }));
+    await user.click(screen.getByRole('button', { name: 'Move Bachata up' }));
+    await waitFor(() => expect(sent()).toEqual([{ enabledStyles: ['bachata', 'salsa'], part: 1 }]));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.getByText(/Songs in a row, 0:00–1:00/)).toBeInTheDocument();
+    screen.getByRole('spinbutton', { name: 'Songs in a row' }).focus();
+    await user.keyboard('{ArrowDown}');
+    await waitFor(() => expect(sent()[1]).toEqual({ masterRunCap: 3, part: 0 }));
   });
 
   it('ends the event with two distinct clicks and no typing', async () => {

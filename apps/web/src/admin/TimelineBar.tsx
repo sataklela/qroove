@@ -8,17 +8,30 @@ import {
 } from '@qroove/config';
 import { segmentSpans, snapStart, validateBreaks, type BreakSlot } from '@qroove/contracts/breaks';
 import { Scissors } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GenreSwatch, styleName } from '../shared/Genre';
+import { move } from '../shared/move';
 
 export const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
 
 const STEP = EVENT_LIMITS.breakStartStepMin;
+const BAND = 26; // px per style, so each colour is tall enough to hold
+const MIN_BAR = 52;
+/** How long a colour is held before it can be dragged; a quicker swipe scrolls the page. */
+export const HOLD_MS = 250;
+const HOLD_SLOP = 8; // px
+
+interface Lift {
+  seg: number;
+  from: number;
+  to: number;
+}
 
 /**
  * The whole evening as one bar, always the width of its container.
  *  - Tap a part of the evening to choose which styles play then.
  *  - Tap the scissors above the chosen part to split it with a switchover where they point.
+ *  - Hold a colour, then drag it up or down, to change that part's order of styles (ADR 0034).
  *  - Drag a switchover to move it. It has no length: the music never stops, the next song simply
  *    follows the next part's styles (pilot feedback, 2026-12-11; a real pause is the Pause button).
  * Minutes are written above each part. Hard limits are enforced as you drag: a move that would
@@ -33,21 +46,80 @@ export function TimelineBar({
   onAdd,
   onChange,
   onRemove,
+  onReorder,
 }: {
   plannedMin: number;
   breaks: readonly BreakSlot[];
-  /** Styles allowed in each part of the evening (breaks.length + 1 entries). */
+  /** Styles of each part of the evening, in their order (breaks.length + 1 entries). */
   segments: ReadonlyArray<readonly StyleId[]>;
   selected: number;
   onSelect: (i: number) => void;
   onAdd: (slot: BreakSlot) => void;
   onChange: (i: number, slot: BreakSlot) => void;
   onRemove: (i: number) => void;
+  onReorder: (i: number, styles: StyleId[]) => void;
 }) {
   const bar = useRef<HTMLDivElement>(null);
   const grab = useRef(0);
   const [selBreak, setSelBreak] = useState<number | null>(null);
   const [rejected, setRejected] = useState(false);
+  const [lift, setLift] = useState<Lift | null>(null);
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
+  const lifted = useRef(false);
+  const height = Math.max(MIN_BAR, BAND * Math.max(...segments.map((s) => s.length)));
+
+  // Once a colour is held, the finger moves it instead of the page (React's own handler is passive).
+  useEffect(() => {
+    const el = bar.current;
+    const still = (e: TouchEvent) => lifted.current && e.cancelable && e.preventDefault();
+    el?.addEventListener('touchmove', still, { passive: false });
+    return () => {
+      el?.removeEventListener('touchmove', still);
+      if (hold.current) clearTimeout(hold.current.timer);
+    };
+  }, []);
+
+  const bandAt = (seg: number, clientY: number) => {
+    const r = bar.current!.getBoundingClientRect();
+    const n = segments[seg]!.length;
+    const at = Math.floor(((clientY - r.top) / (r.height || 1)) * n);
+    return Math.min(n - 1, Math.max(0, at));
+  };
+  function press(e: React.PointerEvent, seg: number) {
+    lifted.current = false;
+    const { clientX: x, clientY: y, pointerId } = e;
+    const el = e.currentTarget;
+    if (segments[seg]!.length < 2) return;
+    hold.current = {
+      x,
+      y,
+      timer: setTimeout(() => {
+        hold.current = null;
+        lifted.current = true;
+        el.setPointerCapture?.(pointerId);
+        const from = bandAt(seg, y);
+        onSelect(seg);
+        setLift({ seg, from, to: from });
+      }, HOLD_MS),
+    };
+  }
+  function letGo() {
+    if (hold.current) clearTimeout(hold.current.timer);
+    hold.current = null;
+  }
+  function drag(e: React.PointerEvent) {
+    const h = hold.current;
+    if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > HOLD_SLOP) letGo();
+    if (!lift) return;
+    const to = bandAt(lift.seg, e.clientY);
+    if (to !== lift.to) setLift({ ...lift, to });
+  }
+  function drop() {
+    letGo();
+    if (lift && lift.to !== lift.from)
+      onReorder(lift.seg, move(segments[lift.seg]!, lift.from, lift.to));
+    setLift(null);
+  }
   const spans = segmentSpans(plannedMin, breaks);
   const pct = (m: number) => `${(m / plannedMin) * 100}%`;
   const mid = (a: number, b: number) => `${((a + b) / 2 / plannedMin) * 100}%`;
@@ -173,6 +245,7 @@ export function TimelineBar({
         className={`tl-bar${rejected ? ' rejected' : ''}`}
         role="group"
         aria-label="Evening timeline. Tap a part to choose its styles, use the scissors to split it."
+        style={{ height }}
       >
         {spans.map(([from, to], i) => (
           <div
@@ -181,9 +254,19 @@ export function TimelineBar({
             tabIndex={0}
             aria-pressed={i === selected}
             aria-label={`Part ${i + 1} of ${spans.length}, ${Math.round(to - from)} minutes`}
-            className={`tl-seg${i === selected ? ' sel' : ''}`}
+            className={`tl-seg${i === selected ? ' sel' : ''}${lift?.seg === i ? ' lifting' : ''}`}
             style={{ left: pct(from), width: pct(Math.max(0, to - from)) }}
-            onClick={() => onSelect(i)}
+            onPointerDown={(e) => press(e, i)}
+            onPointerMove={drag}
+            onPointerUp={drop}
+            onPointerCancel={() => {
+              letGo();
+              setLift(null);
+            }}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={() => {
+              if (!lifted.current) onSelect(i);
+            }}
             onKeyDown={(e) => {
               if (e.key === 'b' || e.key === 'B') {
                 e.preventDefault();
@@ -194,9 +277,11 @@ export function TimelineBar({
               }
             }}
           >
-            {STYLE_PRESETS.filter((s) => segments[i]?.includes(s.id)).map((s) => (
-              <GenreBand key={s.id} style={s.id} />
-            ))}
+            {(lift?.seg === i ? move(segments[i]!, lift.from, lift.to) : (segments[i] ?? [])).map(
+              (id, at) => (
+                <GenreBand key={id} style={id} held={lift?.seg === i && at === lift.to} />
+              ),
+            )}
           </div>
         ))}
         {breaks.map((b, i) => (
@@ -237,7 +322,7 @@ export function TimelineBar({
       ) : null}
       <p className="muted small tl-hint">
         {cut
-          ? 'Tap the scissors to split the evening. Drag a cut to move it.'
+          ? 'Tap the scissors to split the evening. Hold a colour, then drag it up or down to reorder.'
           : breaks.length >= EVENT_LIMITS.maxBreaks
             ? `An evening has at most ${EVENT_LIMITS.maxBreaks + 1} parts.`
             : `Too short to split: each part needs ${EVENT_LIMITS.minMusicSegmentMin} minutes.`}
@@ -246,10 +331,10 @@ export function TimelineBar({
   );
 }
 
-function GenreBand({ style }: { style: StyleId }) {
+function GenreBand({ style, held }: { style: StyleId; held: boolean }) {
   return (
     <div
-      className={`tl-band ${patternOf(style)}`}
+      className={`tl-band ${patternOf(style)}${held ? ' held' : ''}`}
       style={{ ['--c' as string]: GENRE_COLOURS[genreOf(style)] }}
     />
   );

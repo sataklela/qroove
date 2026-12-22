@@ -10,7 +10,7 @@ import {
   type CommandOpts,
   type Deps,
 } from '../context.js';
-import { applyRadioPlay, rulesAt } from '../history.js';
+import { applyRadioPlay, genresAt } from '../history.js';
 import { requireLive } from '../lifecycle.js';
 import { breakInProgress } from '../recompute.js';
 import { checkLease } from './player.js';
@@ -80,7 +80,7 @@ export function reportRadioStarted(
     if (hold !== null && c.now < hold) {
       throw new DomainError('VALIDATION', 'Radio starts a few minutes after the event begins.');
     }
-    if (!rulesAt(e, c.now).enabledStyles.includes(station.genre)) {
+    if (!genresAt(e, c.now).includes(station.genre)) {
       throw new DomainError('VALIDATION', 'This event does not allow that genre.');
     }
     w.event = {

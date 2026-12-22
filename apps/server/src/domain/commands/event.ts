@@ -20,6 +20,7 @@ import {
 import {
   buildBreaks,
   buildRules,
+  changeRules,
   insertDraft,
   type BreakInput,
   newDraft,
@@ -48,6 +49,8 @@ export interface CreateOptions {
   /** Songs to pre-queue (already resolved and capped to the playing time). */
   seeds?: readonly SeedSong[];
   importSeed?: number | null;
+  /** The seeds are house starters: the organiser's order of styles settles which plays next. */
+  seedsTied?: boolean;
 }
 
 export async function createEvent(
@@ -72,6 +75,7 @@ export async function createEvent(
       plannedDurationMin: planned,
       breaks,
       importSeed: opts.importSeed ?? null,
+      seedsTied: opts.seedsTied === true && seeds.length > 0,
     });
     const rows = seeds.length ? seedRows(deps, d.event, seeds) : {};
     return { event: d.event, adminGrants: d.adminGrants, secrets: d.secrets, ...rows };
@@ -122,7 +126,9 @@ export interface SettingsInput extends AdminInput {
   plannedDurationMin?: number | undefined;
   enabledStyles?: readonly StyleId[] | undefined;
   masterRunCap?: number | undefined;
-  /** Per-genre ratio parts (keys are genre ids), as in the planner. */
+  /** The part of the evening the styles and caps are for; absent: every part. */
+  part?: number | undefined;
+  /** Most songs in a row per style, as in the planner. */
   ratio?: Partial<Record<StyleId, number>> | undefined;
   submissionLimit?: number | undefined;
   guestsFirst?: boolean | undefined;
@@ -171,25 +177,7 @@ export function updateSettings(deps: Deps, input: SettingsInput) {
       input.ratio !== undefined ||
       input.submissionLimit !== undefined;
     if (rulesChanged) {
-      const seg = e.rules.segments[0]!;
-      // The ratio in force: genres whose cap differs from "songs in a row". A new "songs in a row"
-      // resets it to an equal split, as in the planner; switching genres keeps the others' parts.
-      const kept = Object.fromEntries(
-        Object.entries(seg.runCaps).filter(([, n]) => n !== seg.masterRunCap),
-      ) as Partial<Record<StyleId, number>>;
-      const ratio = input.ratio ?? (input.masterRunCap !== undefined ? {} : kept);
-      // Giving both styles and the cap makes `buildRules` rewrite every segment; the queue is then
-      // recomputed under the new caps when the work is committed.
-      e.rules = buildRules(
-        {
-          enabledStyles: input.enabledStyles ?? seg.enabledStyles,
-          masterRunCap: input.masterRunCap ?? seg.masterRunCap,
-          ratio,
-          submissionLimit: limit,
-        },
-        e.rules.segments.length,
-        e.rules,
-      );
+      e.rules = changeRules(e.rules, { ...input, submissionLimit: limit });
       if (e.rulesHash !== null) e.rulesHash = hashRules(e.rules);
     }
     if (input.guestsFirst !== undefined) e.guestsFirst = input.guestsFirst;

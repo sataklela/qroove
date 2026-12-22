@@ -17,6 +17,9 @@ reported reason is deterministic):
 | run cap             | `RUN_CAP`          | If `g` is the last style, the current run is strictly below its cap. |
 | fits before the end | `WOULD_EXCEED_END` | Only when a concrete end time is set: the song must finish in time.  |
 
+A "style" is the event's own style from rules version 4 on, and its genre in older events. When a part holds only
+styles of one genre (`yieldCaps`), the run cap makes them take turns but gives way if nothing else can play.
+
 Unknown run caps fall back to 1. A song with unknown duration is assumed to last 4 minutes and flagged **uncertain**.
 
 ## History
@@ -33,7 +36,9 @@ breaks never touch history.
 
 1. Keep only eligible candidates, grouped by style (a style at its run cap is already excluded).
 2. For each style take its oldest eligible request (`acceptedSeq`, then `requestId`).
-3. Pick the style whose oldest request is oldest overall. Ties prefer a style other than the last, then style id.
+3. Pick the style whose oldest request is oldest overall. House starter songs arrived together (`tie`): between them the
+   style now playing finishes its run, then the next one in the organiser's order is due, round and round
+   ([ADR 0034](/adr/0034-genre-order-and-style-frequency)). Remaining ties prefer a style other than the last, then id.
 4. Play that request.
 
 It returns the pick, a human-readable `reason` (for example `Oldest eligible Bachata; Salsa at run cap 2/2`) and the

@@ -964,6 +964,17 @@ html[data-tv] .wheel-scroll:focus + .wheel-band {
 .tl-seg.sel {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
+/* With more than one part, only the chosen one is in full colour. */
+.tl-seg:not(.sel) {
+  opacity: 0.45;
+}
+.tl-seg.lifting {
+  cursor: grabbing;
+}
+.tl-band.held {
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+}
 .tl-band {
   flex: 1 1 0;
   min-height: 0;
@@ -1679,32 +1690,143 @@ html[data-tv] .wheel-scroll:focus + .wheel-band {
   align-items: center;
   gap: 0.35rem;
 }
-.genre-groups {
+/* The styles of one part of the evening: rows that play, in order, then those that do not. */
+.genre-rows ol,
+.genre-rows ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.genre-rows ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  column-gap: 0.75rem;
+  margin-top: 0.75rem;
 }
-.genre-group {
+.genre-row {
+  position: relative;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  min-height: 60px;
+  background: var(--card, var(--surface));
+  border-bottom: 1px solid var(--border);
+}
+.genre-row .genre-toggle {
+  flex: 1 1 7rem;
+  width: auto;
+}
+.genre-row .grip {
+  width: 32px;
+  height: 48px;
+}
+.genre-row.dragging {
+  z-index: 2;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
+.genre-name {
+  min-width: 0;
+  line-height: 1.2;
+}
+/* Up and down for keyboard, remote and screen reader: they show when the row has focus. */
+.row-moves {
+  position: absolute;
+  right: 122px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
   gap: 0.25rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  padding: 0 0.25rem;
+  background: var(--surface);
+  clip-path: inset(50%);
 }
-.genre-group:has(.genre-toggle.genre.on) {
-  border-color: var(--c);
+.row-moves:focus-within {
+  clip-path: none;
 }
-.genre-group p {
-  margin: 0 0 0.25rem;
-}
-.genre-group .genre-heading {
-  font-weight: 800;
+.row-moves button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--btn-bg);
   color: var(--text);
 }
-.genre-group.swing .genre-toggle + .genre-toggle {
-  border-top: 1px solid var(--border);
+.row-moves button:disabled {
+  opacity: 0.4;
+}
+.wheel.sideways {
+  flex: none;
+  max-width: none;
+  margin: 0 0 0 auto;
+}
+.sideways .wheel-scroll {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent);
+}
+.sideways .wheel-item,
+.sideways .wheel-pad {
+  flex: none;
+}
+.sideways .wheel-item.on {
+  font-size: 1.3rem;
+}
+.sideways .wheel-band {
+  left: 50%;
+  right: auto;
+  top: 4px;
+  bottom: 4px;
+  transform: translateX(-50%);
+}
+/* The live settings must fit the page without scrolling, so the rows wait in a sheet. */
+.genres-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+/* Parts of the evening: the chosen tab and its panel share one outline, like a browser's. */
+.part-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.part-tabs [role='tab'] {
+  flex: 1 0 auto;
+  min-height: 48px;
+  padding: 0 0.6rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-bottom-color: var(--muted);
+  border-radius: 12px 12px 0 0;
+  cursor: pointer;
+}
+.part-tabs [aria-selected='true'] {
+  color: var(--text);
+  font-weight: 700;
+  border-color: var(--muted);
+  border-bottom-color: transparent;
+}
+.part-tabs [role='tab']:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.tabbed > [role='tabpanel'] {
+  padding: 0.25rem 0.5rem 0.5rem;
+  border: 1px solid var(--muted);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
 }
 /* Long style names (West Coast Swing) shorten to their abbreviation on small screens. */
 .label-short {
@@ -1733,14 +1855,6 @@ html[data-tv] .wheel-scroll:focus + .wheel-band {
   border: 0;
   cursor: pointer;
 }
-.genre-toggle.genre {
-  font-weight: 700;
-}
-.genre-toggle.variant {
-  font-size: 0.85rem;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-}
 .genre-toggle.on {
   color: var(--text);
 }
@@ -1755,6 +1869,7 @@ html[data-tv] .wheel-scroll:focus + .wheel-band {
 }
 .genre-toggle.on::before {
   content: '✓';
+  content: '✓' / ''; /* drawn, not read aloud: the checkbox already says it is on */
   display: grid;
   place-items: center;
   font-size: 0.8rem;
@@ -1762,13 +1877,6 @@ html[data-tv] .wheel-scroll:focus + .wheel-band {
   line-height: 1;
   color: #fff;
   background-color: var(--c);
-}
-.genre-group:has(.variant.on) .variant.on::before {
-  background-image: repeating-linear-gradient(
-    45deg,
-    rgb(255 255 255 / 0.55) 0 2px,
-    transparent 2px 5px
-  );
 }
 .genre-toggle:focus-visible {
   outline: 3px solid var(--accent);

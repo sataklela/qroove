@@ -55,6 +55,7 @@ export function publicView(agg: EventAggregate, now: number): EventPublicView {
   });
   const last = e.history.lastStyle;
   const seg = e.rules.segments[segmentIndexAt(e, now)] ?? e.rules.segments[0]!;
+  // In a version 3 event `last` can be a genre id (`swing`), which is a key of its caps too.
   const cap = last ? (seg.runCaps[last as keyof typeof seg.runCaps] ?? 1) : null;
   return {
     id: e.id,

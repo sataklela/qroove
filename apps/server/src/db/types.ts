@@ -67,6 +67,8 @@ export interface EventDoc {
   guestsFirst?: boolean | null;
   /** Codenames already handed out at this event, as indices into the pair space (ADR 0026). */
   codenames?: number[];
+  /** The pre-loaded songs are the house starters, in no order of their own (ADR 0034). */
+  seedsTied?: boolean;
   /** The radio track the player is on, while the queue has nothing to play. Absent = none. */
   radio?: RadioDoc | null;
 }

@@ -14,6 +14,11 @@ export interface Candidate {
   playable: boolean;
   /** Lower plays first within a genre's turn: 0 (default) for requests, 1 for filler songs. */
   priority?: number;
+  /**
+   * Stands in for `acceptedSeq` between styles. Songs that arrived together (starter songs) share
+   * one value, and that tie goes to the next style in the organiser's order.
+   */
+  tie?: number;
 }
 
 export interface HistoryState {
@@ -25,10 +30,16 @@ export interface HistoryState {
 
 /** The subset of the frozen rules snapshot the scheduler needs. */
 export interface SchedulerRules {
+  /** In the organiser's order, which settles ties between styles. */
   enabledStyles: readonly StyleId[];
   /** Exact styles allowed; when set, a candidate with a `variant` outside it is not eligible. */
   allowedVariants?: readonly string[];
   runCaps: Readonly<Record<StyleId, number>>;
+  /**
+   * The styles are variants of one genre: a cap makes them take turns, but never holds the music
+   * back when only one of them has songs.
+   */
+  yieldCaps?: boolean;
 }
 
 export type Ineligibility =

@@ -1,4 +1,4 @@
-import { EVENT_LIMITS, RULE_DEFAULTS, genreOf, genresOf, type StyleId } from '@qroove/config';
+import { EVENT_LIMITS, genreOf, genresOf, type GenreId, type StyleId } from '@qroove/config';
 
 export interface BreakSlot {
   /** Minutes from the start of the event to the switchover (a multiple of 10). */
@@ -60,20 +60,6 @@ export function validateBreaks(
 }
 
 /**
- * Hard limit: no genre may fall below 1 part in `minGenreShareOf` of the whole ratio, so a
- * multi-genre night can never starve a genre (1:5 and 1:1:5 are fine; 1:5:5 is not).
- */
-export function ratioProblem(parts: readonly number[]): string | null {
-  if (parts.length < 2) return null;
-  const total = parts.reduce((a, b) => a + b, 0);
-  const min = Math.min(...parts);
-  if (min * RULE_DEFAULTS.minGenreShareOf < total) {
-    return `Every genre needs at least 1 part in ${RULE_DEFAULTS.minGenreShareOf} of the ratio. Raise the smallest number or lower the largest.`;
-  }
-  return null;
-}
-
-/**
  * If any playlist songs are queued, every genre that is active somewhere in the evening needs at
  * least one of them (a Latin style's song or its non-Latin counterpart's covers the genre).
  */
@@ -91,3 +77,9 @@ export function songCoverageProblem(
     ? 'Every genre needs at least one playlist song, or remove them all.'
     : null;
 }
+
+/** The most songs in a row for a style, in an event of any rules version. */
+export const runCapOf = (
+  seg: { runCaps: Readonly<Partial<Record<StyleId | GenreId, number>>> },
+  style: StyleId,
+): number => seg.runCaps[style] ?? seg.runCaps[genreOf(style)] ?? 1;

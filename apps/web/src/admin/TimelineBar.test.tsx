@@ -1,9 +1,9 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StyleId } from '@qroove/config';
 import type { BreakSlot } from '@qroove/contracts/breaks';
-import { TimelineBar } from './TimelineBar';
+import { HOLD_MS, TimelineBar } from './TimelineBar';
 
 afterEach(cleanup);
 
@@ -26,7 +26,11 @@ beforeEach(() => {
 
 function Harness({ planned = 120, start = [] as BreakSlot[], onSelect = (_: number) => {} }) {
   const [breaks, setBreaks] = useState(start);
-  const segs: StyleId[][] = Array.from({ length: breaks.length + 1 }, () => ['salsa', 'bachata']);
+  const [order, setOrder] = useState<Record<number, StyleId[]>>({});
+  const segs: StyleId[][] = Array.from(
+    { length: breaks.length + 1 },
+    (_, i) => order[i] ?? ['salsa', 'bachata'],
+  );
   return (
     <>
       <TimelineBar
@@ -38,7 +42,9 @@ function Harness({ planned = 120, start = [] as BreakSlot[], onSelect = (_: numb
         onAdd={(s) => setBreaks((b) => [...b, s].sort((x, y) => x.startMin - y.startMin))}
         onChange={(i, s) => setBreaks((b) => b.map((x, j) => (j === i ? s : x)))}
         onRemove={(i) => setBreaks((b) => b.filter((_, j) => j !== i))}
+        onReorder={(i, styles) => setOrder({ ...order, [i]: styles })}
       />
+      <output data-testid="order">{JSON.stringify(segs)}</output>
       <output data-testid="breaks">{JSON.stringify(breaks)}</output>
     </>
   );
@@ -71,12 +77,38 @@ describe('TimelineBar (switchovers: no gaps in the music)', () => {
     expect(scissors()).toHaveAccessibleName('Split part 1 at 0:30'); // now over the first half
   });
 
-  it('holding a part does not split it any more', () => {
-    render(<Harness />);
-    fireEvent.pointerDown(part(1, 1), { clientX: 100 });
-    fireEvent.contextMenu(part(1, 1));
-    fireEvent.pointerUp(part(1, 1), { clientX: 100 });
-    expect(breaks()).toEqual([]);
+  describe('holding a colour', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+    const order = () => JSON.parse(screen.getByTestId('order').textContent!) as StyleId[][];
+    const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+
+    it('then dragging it down reorders that part only, and splits nothing', () => {
+      render(<Harness start={[sw(60)]} />);
+      const bar = part(2, 2); // 52 px high: salsa on top, bachata below
+      fireEvent.pointerDown(bar, { clientX: 300, clientY: 10, pointerId: 1 });
+      wait(HOLD_MS + 10);
+      expect(bar.querySelectorAll('.held')).toHaveLength(1);
+      fireEvent.pointerMove(bar, { clientX: 300, clientY: 45, pointerId: 1 });
+      fireEvent.pointerUp(bar, { clientX: 300, clientY: 45, pointerId: 1 });
+      expect(order()).toEqual([
+        ['salsa', 'bachata'],
+        ['bachata', 'salsa'],
+      ]);
+      expect(breaks()).toEqual([sw(60)]);
+    });
+
+    it('a quick swipe scrolls the page and changes nothing', () => {
+      render(<Harness />);
+      const bar = part(1, 1);
+      fireEvent.pointerDown(bar, { clientX: 100, clientY: 10, pointerId: 1 });
+      wait(50);
+      fireEvent.pointerMove(bar, { clientX: 100, clientY: 40, pointerId: 1 });
+      wait(HOLD_MS);
+      expect(bar.querySelector('.held')).toBeNull();
+      fireEvent.pointerUp(bar, { clientX: 100, clientY: 45, pointerId: 1 });
+      expect(order()).toEqual([['salsa', 'bachata']]);
+    });
   });
 
   it('names every style under the bar, each with its own pattern', () => {
@@ -90,6 +122,7 @@ describe('TimelineBar (switchovers: no gaps in the music)', () => {
         onAdd={() => {}}
         onChange={() => {}}
         onRemove={() => {}}
+        onReorder={() => {}}
       />,
     );
     const key = screen.getByRole('list', { name: 'Colour key' });

@@ -111,8 +111,23 @@ test('one tap → guests join by opening → add, withdraw → live settings →
 
   // Settings change while the event runs: a new genre appears on the guests' phones ------------
   await page.getByRole('tab', { name: 'More' }).click();
-  await page.getByRole('checkbox', { name: 'Cha-cha' }).click();
-  await expect(page.getByRole('checkbox', { name: 'Cha-cha' })).toBeChecked();
+  await page.getByRole('button', { name: /Genres and order/ }).click();
+  const chacha = page.getByRole('checkbox', { name: 'Cha-cha', exact: true });
+  await chacha.click();
+  await expect(chacha).toBeChecked();
+  await expectAccessible(page, '/admin (genres sheet)');
+  // Drag the first row below the second: the order is saved and survives a reload of the state.
+  const order = page.getByRole('list', { name: 'Playing, in this order' }).getByRole('listitem');
+  const grip = (await order.first().locator('.grip').boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2 + 70, { steps: 5 });
+  await page.mouse.up();
+  await expect(order.nth(1)).toContainText('Salsa');
+  await expect(order.first()).toContainText('Non-Latin');
+  await page.waitForTimeout(1000);
+  await expect(order.first()).toContainText('Non-Latin');
+  await page.getByRole('button', { name: 'Close' }).click();
   await third.getByRole('button', { name: /Add a song/ }).click();
   await expect(third.getByRole('button', { name: 'Add as Cha-cha' })).toBeVisible();
   await third.getByRole('button', { name: 'Close' }).click();

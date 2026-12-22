@@ -11,7 +11,11 @@ const j: Judgement = {
   reason: 'test',
 };
 const words = JSON.stringify({
-  slots: { open: 'Someone found the button', mid: 'Nine bachatas in a row.', turn: 'Everyone gets a turn.' },
+  slots: {
+    open: 'Someone found the button',
+    mid: 'Nine bachatas in a row.',
+    turn: 'Everyone gets a turn.',
+  },
   caption: 'One style ran all night. Next week the queue takes turns.',
 });
 const ok = JSON.stringify({ pass: true, words: [], drawing: [] });
