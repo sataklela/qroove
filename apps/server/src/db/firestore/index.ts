@@ -106,17 +106,19 @@ export class FirestoreRepository implements Repository {
   async createEvent(b: NewEventBundle): Promise<boolean> {
     const slugRef = this.db.collection('slugs').doc(b.event.publicSlug);
     const ref = this.event(b.event.id);
-    return this.db.runTransaction(async (t) => {
-      if ((await t.get(slugRef)).exists) return false;
-      t.set(slugRef, { eventId: b.event.id });
-      t.set(ref, b.event);
-      for (const p of b.participants ?? []) t.set(ref.collection('participants').doc(p.id), p);
-      for (const r of b.requests ?? []) t.set(ref.collection('requests').doc(r.id), r);
-      for (const k of b.recordingKeys ?? [])
-        t.set(ref.collection('recordingKeys').doc(hashId(k.key)), k);
-      for (const g of b.adminGrants) t.set(ref.collection('adminGrants').doc(g.id), g);
-      return true;
-    });
+    return failFast(
+      this.db.runTransaction(async (t) => {
+        if ((await failFast(t.get(slugRef))).exists) return false;
+        t.set(slugRef, { eventId: b.event.id });
+        t.set(ref, b.event);
+        for (const p of b.participants ?? []) t.set(ref.collection('participants').doc(p.id), p);
+        for (const r of b.requests ?? []) t.set(ref.collection('requests').doc(r.id), r);
+        for (const k of b.recordingKeys ?? [])
+          t.set(ref.collection('recordingKeys').doc(hashId(k.key)), k);
+        for (const g of b.adminGrants) t.set(ref.collection('adminGrants').doc(g.id), g);
+        return true;
+      }),
+    );
   }
 
   async findEventBySlug(slug: string): Promise<EventDoc | null> {
@@ -187,7 +189,7 @@ export class FirestoreRepository implements Repository {
   }
 
   async getYouTubeMatch(spotifyId: string): Promise<YouTubeMatchDoc | null> {
-    const snap = await this.db.collection('ytMatch').doc(spotifyId).get();
+    const snap = await failFast(this.db.collection('ytMatch').doc(spotifyId).get());
     return snap.exists ? (snap.data() as YouTubeMatchDoc) : null;
   }
 

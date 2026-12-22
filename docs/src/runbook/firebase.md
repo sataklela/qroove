@@ -35,7 +35,11 @@ events in memory (`db/firestore/cache.ts`) and reads one event document to check
 only while two rules hold: a write to a request bumps the event's `version` in the same transaction, and a join
 adds to `codenames`. `test/integration/firestore-reads.test.ts` holds the budget.
 
-**2026-12-21 outage.** Every song change, settings change and screen refresh re-read the event's whole song
+**Not covered:** a used-up _write_ quota (20,000 a day) is met at commit, where the SDK still retries for
+minutes. An open player writes a heartbeat every 10 s, about 8,600 a day if left running.
+
+**2026-12-21 outage.** Most likely cause (Google's usage graphs need billing, so this is worked out from the
+code and the access log): every song change, settings change and screen refresh re-read the event's whole song
 list. A day of testing (13 new events, 59 settings changes, 218 console loads) reached the limit at 23:19 UTC in the
 middle of an event. The SDK then retried inside transactions for minutes, which held up everything behind
 them. The owner chose to stay on the free plan; reads were cut instead.
