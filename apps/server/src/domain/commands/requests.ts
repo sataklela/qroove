@@ -87,7 +87,10 @@ const TAKEABLE: ReadonlySet<string> = new Set(['QUEUED', 'INELIGIBLE_TEMPORARILY
 const OPEN_FOR_SUBMIT = new Set(['DRAFT', 'ACTIVE', 'PAUSED']);
 
 export function submitRequest(deps: Deps, input: SubmitInput) {
-  return runCommand(deps, input.eventId, input, async (c) => {
+  const t = input.track;
+  const keys = [t.canonicalKey, ...(t.aliasKeys ?? []).filter((k) => k !== t.canonicalKey)];
+  const recordingKeys = t.looseKey ? [...keys, t.looseKey] : keys;
+  return runCommand(deps, input.eventId, { ...input, recordingKeys }, async (c) => {
     const p = await requireParticipant(c.tx, input.participantId, input.token);
     const e = c.event;
     if (e.state === 'ENDED' || e.state === 'ARCHIVED') throw new DomainError('EVENT_ENDED');
@@ -95,8 +98,7 @@ export function submitRequest(deps: Deps, input: SubmitInput) {
     if (!allowedStyles(e.rules).includes(input.style)) {
       throw new DomainError('VALIDATION', 'That style is not part of this event.');
     }
-    const t = input.track;
-    const keys = [t.canonicalKey, ...(t.aliasKeys ?? []).filter((k) => k !== t.canonicalKey)];
+    const w = await loadWork(c);
     let uncertain = false;
     /** A waiting starter song with this recording: the guest takes it over instead of being refused. */
     let starter: RequestDoc | null = null;
@@ -104,7 +106,7 @@ export function submitRequest(deps: Deps, input: SubmitInput) {
     for (const k of keys) {
       const hit = await c.tx.getRecordingKey(k);
       if (!hit || hit.state === 'released') continue;
-      const other = await c.tx.getRequest(hit.requestId);
+      const other = w.requests.get(hit.requestId);
       // A fingerprint match is only certain when the lengths agree (SPEC §5).
       const lengthsDiffer =
         k.startsWith('fp:') &&
@@ -127,13 +129,12 @@ export function submitRequest(deps: Deps, input: SubmitInput) {
       if (hit && hit.state !== 'released') uncertain = true;
     }
     // Recount from the requests themselves as a guard against a drifted counter.
-    const mine = await c.tx.listRequests({ ownerId: p.id });
+    const mine = [...w.requests.values()].filter((r) => r.ownerId === p.id);
     const used = mine.filter((r) => countsTowardQuota(r.state)).length;
     if (used >= e.rules.submissionLimit) throw new DomainError('QUOTA_FULL');
 
     if (starter) {
       const seedOwner = await c.tx.getParticipant(starter.ownerId);
-      const w = await loadWork(c);
       // Same request, new owner: it keeps its recording locks and now counts as a guest's song.
       const taken: RequestDoc = {
         ...starter,
@@ -172,7 +173,6 @@ export function submitRequest(deps: Deps, input: SubmitInput) {
         if (hit && hit.state !== 'released') heldKeys.add(k);
       }
     }
-    const w = await loadWork(c);
     const req: RequestDoc = {
       id: deps.ids.requestId(),
       ownerId: p.id,

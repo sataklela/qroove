@@ -178,6 +178,10 @@ class MemoryTx implements EventTx {
     this.ops.push(op);
   }
 
+  async prefetch() {
+    // Nothing to save: every read is already in memory.
+  }
+
   async getEvent() {
     return this.read((s) => s.event);
   }

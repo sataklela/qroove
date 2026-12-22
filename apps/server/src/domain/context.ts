@@ -25,6 +25,10 @@ export interface CommandOpts {
   idempotencyKey?: string | undefined;
   /** Optimistic concurrency check for admin commands. */
   expectedVersion?: number | undefined;
+  /** Who is asking, and the songs' locks: only used to load them together with the event. */
+  adminSecret?: string | undefined;
+  participantId?: string | undefined;
+  recordingKeys?: readonly string[] | undefined;
 }
 
 /**
@@ -40,6 +44,12 @@ export async function runCommand<T extends object>(
 ): Promise<T> {
   return deps.repo.runInTransaction(eventId, async (tx) => {
     const key = opts.idempotencyKey;
+    await tx.prefetch({
+      idempotencyKey: key,
+      participantId: opts.participantId,
+      adminGrantId: opts.adminSecret === undefined ? undefined : sha256(opts.adminSecret),
+      recordingKeys: opts.recordingKeys,
+    });
     const replay = key ? await tx.getIdempotency(key) : null;
     if (replay) return replay.response as T;
     const event = await tx.getEvent();

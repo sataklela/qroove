@@ -35,6 +35,10 @@ events in memory (`db/firestore/cache.ts`) and reads one event document to check
 only while two rules hold: a write to a request bumps the event's `version` in the same transaction, and a join
 adds to `codenames`. `test/integration/firestore-reads.test.ts` holds the budget.
 
+**What keeps commands fast.** One round trip to Firestore takes about 0.4 s (measured 2026-12-22), so a command
+loads what it needs together (`EventTx.prefetch`), not one document after another. The same test file holds
+adding a song to one round trip.
+
 **Not covered:** a used-up _write_ quota (20,000 a day) is met at commit, where the SDK still retries for
 minutes. An open player writes a heartbeat every 10 s, about 8,600 a day if left running.
 

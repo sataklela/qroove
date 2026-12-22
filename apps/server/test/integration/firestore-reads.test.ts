@@ -7,7 +7,7 @@ import { guest, liveEvent, makeDeps, snap, track } from '../helpers.js';
 // is 50,000 reads a day: on 2026-12-21 re-reading the song list on every change used it all up.
 const skip = !process.env.FIRESTORE_EMULATOR_HOST;
 const SONGS = 60;
-type Counted = Repository & { usage: { reads: number } };
+type Counted = Repository & { usage: { reads: number; trips: number } };
 const repos: Repository[] = [];
 const make = async () => {
   const { createRepository } = await import('../../src/db/index.js');
@@ -54,6 +54,25 @@ describe.skipIf(skip)('Firestore read budget', () => {
     await cmd.reportStarted(deps, { ...lease, requestId: next });
     for (let screen = 0; screen < 5; screen++) await snap(deps, ev.eventId);
     expect(repo.usage.reads - before).toBeLessThan(20);
+  });
+
+  it('adds a song in one round trip, however many checks it needs', async () => {
+    const repo = await make();
+    const { deps, ev, g } = await party(repo);
+    await snap(deps, ev.eventId);
+    const before = { ...repo.usage };
+    await cmd.submitRequest(deps, {
+      ...g,
+      style: 'salsa',
+      track: {
+        ...track(`${ev.eventId}-new`),
+        aliasKeys: [`${ev.eventId}-alias`],
+        looseKey: `${ev.eventId}-loose`,
+      },
+      idempotencyKey: 'one-trip',
+    });
+    expect(repo.usage.trips - before.trips).toBe(1);
+    expect(repo.usage.reads - before.reads).toBeLessThanOrEqual(6);
   });
 
   it('never serves songs another instance has since changed', async () => {
