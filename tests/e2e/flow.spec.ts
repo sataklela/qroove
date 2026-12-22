@@ -184,6 +184,10 @@ test('the detailed planner is one link away and splits the evening with a switch
 }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Plan in detail' }).click();
+  // The sticky Create bar covers whatever is at the fold; measure the timeline in the open.
+  await page
+    .getByRole('group', { name: /Evening timeline/ })
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await expectAccessible(page, '/new');
   await expect(page.getByRole('spinbutton', { name: 'Total duration' })).toHaveAttribute(
     'aria-valuetext',
