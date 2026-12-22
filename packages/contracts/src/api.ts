@@ -37,7 +37,7 @@ export type BatchSubmitResponse = z.infer<typeof BatchSubmitResponse>;
 export const SegmentInput = z.object({
   enabledStyles: z.array(StyleId).min(1),
   masterRunCap: z.number().int().min(1).max(3).optional(),
-  /** Optional per-genre ratio parts (1–5); keys are genre ids. */
+  /** Optional most songs in a row per style (1–3); `masterRunCap` for the others. */
   ratio: z.partialRecord(StyleId, z.number().int().min(1).max(3)).optional(),
 });
 export type SegmentInput = z.infer<typeof SegmentInput>;
@@ -153,7 +153,9 @@ export const SettingsBody = z
     plannedDurationMin: z.number().int().min(15).max(480).multipleOf(15).optional(),
     enabledStyles: z.array(StyleId).min(1).optional(),
     masterRunCap: z.number().int().min(1).max(3).optional(),
-    /** Per-genre ratio parts, as in the planner; applies to every part of the evening (ADR 0025). */
+    /** Which part of the evening `enabledStyles`, `masterRunCap` and `ratio` are for; absent: all. */
+    part: z.number().int().min(0).max(3).optional(),
+    /** Most songs in a row per style, as in the planner (ADR 0034). */
     ratio: z.partialRecord(StyleId, z.number().int().min(1).max(3)).optional(),
     submissionLimit: z.number().int().min(1).max(160).optional(),
     guestsFirst: z.boolean().optional(),

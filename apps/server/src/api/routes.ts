@@ -224,6 +224,7 @@ export function registerRoutes(app: FastifyInstance, ctx: ApiContext) {
       submissionLimit: given.submissionLimit ?? Math.min(RULE_DEFAULTS.submissionLimit, maxLimit),
     };
     let seeds: SeedSong[] = [];
+    let seedsTied = false;
     if (songs?.length) {
       if (!body.plannedDurationMin) {
         throw new DomainError('VALIDATION', 'Set a planned time before adding playlist songs.');
@@ -256,6 +257,7 @@ export function registerRoutes(app: FastifyInstance, ctx: ApiContext) {
         ),
       ];
       const planned = body.plannedDurationMin ?? EVENT_LIMITS.defaultDurationMin;
+      seedsTied = true;
       seeds = await starter.pick(
         styles,
         mulberry32(deps.ids.seed()),
@@ -271,7 +273,7 @@ export function registerRoutes(app: FastifyInstance, ctx: ApiContext) {
             plannedDurationMin: body.plannedDurationMin ?? EVENT_LIMITS.defaultDurationMin,
           }
         : body,
-      { seeds },
+      { seeds, seedsTied },
     );
     reply.header('cache-control', 'no-store');
     return reply.code(201).send({ ...created(r), seeded: r.seeded });

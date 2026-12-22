@@ -92,7 +92,7 @@ export function recompute(w: Work, now: number): void {
     return;
   }
 
-  const cand = (r: RequestDoc) => toCandidate(r, guestsFirst);
+  const cand = (r: RequestDoc) => toCandidate(e, r, guestsFirst);
   const rules = rulesAt(e, now);
   const history = toSchedulerHistory(e.history);
   const overheadMs = RULE_DEFAULTS.transitionOverheadSec * 1000;
@@ -158,7 +158,7 @@ export function recompute(w: Work, now: number): void {
       uncertain,
       overflow: false,
     });
-    projHistory = applyPlay(history, toCandidate(reserved));
+    projHistory = applyPlay(history, toCandidate(e, reserved));
     currentRemainingMs = startOffset + (reserved.durationMs ?? DEFAULT_DURATION_MS);
     if (reserved.durationMs === null) uncertain = true;
   }
@@ -200,6 +200,6 @@ export function recompute(w: Work, now: number): void {
 /** Applies a started play to the event's stored history. */
 export function recordPlay(w: Work, r: RequestDoc): void {
   w.event.history = fromSchedulerHistory(
-    applyPlay(toSchedulerHistory(w.event.history), toCandidate(r)),
+    applyPlay(toSchedulerHistory(w.event.history), toCandidate(w.event, r)),
   );
 }

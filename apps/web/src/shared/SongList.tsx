@@ -1,6 +1,7 @@
 import type { StyleId } from '@qroove/config';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { GenreSwatch } from './Genre';
+import { move } from './move';
 
 export interface ListSong {
   id: string;
@@ -45,13 +46,6 @@ const ArrowUp = () => (
     <path d="M12 20V5M5 12l7-7 7 7" />
   </svg>
 );
-
-const move = <T,>(list: readonly T[], from: number, to: number): T[] => {
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item!);
-  return next;
-};
 
 /**
  * A sortable list of songs. Only the first `activeCount` can be added; the rest are greyed out and

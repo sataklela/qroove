@@ -1,12 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
 const ITEM = 44; // px; also the touch-target size
+const ITEM_X = 38; // px: an item of a sideways wheel, inside a row that is itself a full target
 const ROWS = 5;
 const SETTLE_MS = 40; // was 90: the wheel now follows the scroll live, this only confirms the rest position
 
 /**
  * A vertical drum: scroll-snap rows that fade away above and below the highlighted one. The only
  * way to change the value is to spin it (or use arrow keys), so there is nothing to type.
+ * `horizontal` lays the same wheel on its side, three items wide, to fit in a row.
  */
 export function WheelPicker<T extends string | number>({
   values,
@@ -16,6 +18,7 @@ export function WheelPicker<T extends string | number>({
   render,
   label,
   className = '',
+  horizontal = false,
 }: {
   values: readonly T[];
   value: T;
@@ -24,7 +27,11 @@ export function WheelPicker<T extends string | number>({
   render?: (v: T) => ReactNode;
   label: string;
   className?: string;
+  horizontal?: boolean;
 }) {
+  const item = horizontal ? ITEM_X : ITEM;
+  const pos = horizontal ? 'scrollLeft' : 'scrollTop';
+  const pad = horizontal ? { width: ITEM_X } : { height: ITEM * 2 };
   const scroller = useRef<HTMLDivElement>(null);
   const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const frame = useRef<number | undefined>(undefined);
@@ -41,11 +48,11 @@ export function WheelPicker<T extends string | number>({
   // Follow external changes (defaults, keyboard) without fighting a spin in progress.
   useEffect(() => {
     const el = scroller.current;
-    if (el && !spinning.current && Math.abs(el.scrollTop - index * ITEM) > 1) {
-      el.scrollTo?.({ top: index * ITEM, behavior: 'smooth' });
-      el.scrollTop = index * ITEM;
+    if (el && !spinning.current && Math.abs(el[pos] - index * item) > 1) {
+      el.scrollTo?.({ [horizontal ? 'left' : 'top']: index * item, behavior: 'smooth' });
+      el[pos] = index * item;
     }
-  }, [index]);
+  }, [index, horizontal, item, pos]);
 
   useEffect(
     () => () => {
@@ -71,7 +78,7 @@ export function WheelPicker<T extends string | number>({
   function commitFromScroll() {
     const el = scroller.current;
     if (!el) return;
-    const i = Math.min(values.length - 1, Math.max(0, Math.round(el.scrollTop / ITEM)));
+    const i = Math.min(values.length - 1, Math.max(0, Math.round(el[pos] / item)));
     const v = values[i]!;
     if (v !== reported.current) {
       reported.current = v;
@@ -88,7 +95,10 @@ export function WheelPicker<T extends string | number>({
   };
 
   return (
-    <div className={`wheel ${className}`} style={{ height: ITEM * ROWS }}>
+    <div
+      className={`wheel ${horizontal ? 'sideways ' : ''}${className}`}
+      style={horizontal ? { width: ITEM_X * 3, height: ITEM } : { height: ITEM * ROWS }}
+    >
       {/* The scrolling element is itself the focusable control, so keyboard users can reach it. */}
       <div
         ref={scroller}
@@ -103,7 +113,13 @@ export function WheelPicker<T extends string | number>({
         }
         aria-valuetext={format(value)}
         onKeyDown={(e) => {
-          const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -4, PageDown: 4 }[e.key];
+          const steps: Record<string, number> = horizontal
+            ? { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }
+            : { ArrowUp: -1, ArrowDown: 1, PageUp: -4, PageDown: 4 };
+          const step = steps[e.key];
+          // On a TV, up and down walk through the rows instead.
+          if (horizontal && /Up|Down/.test(e.key) && 'tv' in document.documentElement.dataset)
+            return;
           if (step !== undefined) {
             e.preventDefault();
             move(index + step);
@@ -132,22 +148,26 @@ export function WheelPicker<T extends string | number>({
           }, SETTLE_MS);
         }}
       >
-        <div style={{ height: ITEM * 2 }} aria-hidden="true" />
+        <div className="wheel-pad" style={pad} aria-hidden="true" />
         {values.map((v, i) => (
           <div
             key={String(v)}
             className={`wheel-item${i === index ? ' on' : ''}`}
-            style={{ height: ITEM }}
+            style={horizontal ? { width: ITEM_X } : { height: ITEM }}
             aria-hidden="true"
             onClick={() => move(i)}
           >
             {render ? render(v) : format(v)}
           </div>
         ))}
-        <div style={{ height: ITEM * 2 }} aria-hidden="true" />
+        <div className="wheel-pad" style={pad} aria-hidden="true" />
       </div>
       {/* After the scroller, so keyboard focus can mark it (`:focus-visible + .wheel-band`). */}
-      <div className="wheel-band" aria-hidden="true" style={{ height: ITEM }} />
+      <div
+        className="wheel-band"
+        aria-hidden="true"
+        style={horizontal ? { width: ITEM_X } : { height: ITEM }}
+      />
     </div>
   );
 }

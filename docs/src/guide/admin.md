@@ -25,7 +25,7 @@ gaps. Every new event gets them, one-tap or custom, for each genre it plays (onl
 
 ## Plan in detail (optional)
 
-For an evening in parts (say salsa first, then salsa and bachata), ratios, or your own playlists, use the small
+For an evening in parts (say salsa first, then salsa and bachata), your own order of genres, or your own playlists, use the small
 **Plan in detail** link under the button (`/new`). Everything is set by spinning drums, tapping swatches and looking
 at one bar.
 
@@ -34,27 +34,25 @@ at one bar.
 - **Synced parameters:** while the switch at the top is on, choosing a new total duration also sets songs per person to
   5 for every 15 minutes (never below 5, never above 50 or the most the event may hold). Switch it off to set the two
   independently. Switching it back on changes nothing by itself; the next duration change recalculates.
-- **Genres:** one card each for Salsa, Bachata and Cha-cha, with its _non-Latin-compatible_ version as a separate switch
-  underneath, and _Other (Musicality Exercise)_ on its own. Salsa, bachata and their non-Latin styles start selected;
-  cha-cha is an extra. **Swing** has its own card with three dances, each a switch: _Ceroc_, _Lindy Hop_ and
-  _West Coast Swing_ (shown as _WCS_ on small screens). Colours: red salsa, blue bachata, amber cha-cha, purple Other,
-  green swing; non-Latin styles are striped. A style and its non-Latin version count as one genre, as do the three
-  swing dances (Ceroc then Lindy Hop is not a change), and each switch is independent of its parent. Each swing dance
-  starts with songs from its own house playlist.
+- **Genres:** one row for each style. Those that play come first, **in the order the starter songs rotate**: drag a row
+  by its grip to move it. The wheel at the end of the row is how many of that style may play in a row (1 to 3). Styles
+  that do not play are listed below; tap one to add it. Salsa, bachata and their non-Latin styles start selected.
+  Colours: red salsa, blue bachata, amber cha-cha, purple Other, green swing; non-Latin styles are striped, Lindy Hop is
+  dotted and West Coast Swing crossed. Each style counts by itself, so salsa then non-Latin salsa is a change. Guest
+  requests always play oldest first, whatever the order.
 - **Timeline:** the planned time and an approximate song count, then one bar with the whole evening. The colour key is
   under it: each genre has a colour, and styles of one genre differ by pattern.
 - **The bar:** the whole evening, always as wide as the screen, with the minutes written above every part.
   **Tap the scissors** above the chosen part to split it with a **switchover** where they point (a thin line, on the 10-minute grid).
-  **Drag the line** to move it; tap it and press ✕ to remove it. At most 4 parts, each at least 10 minutes.
+  **Hold a colour, then drag it** up or down to change that part's order. **Drag the line** to move it; tap it and press ✕ to remove it. At most 4 parts, each at least 10 minutes.
 - **Parts of the evening:** a switchover is not a break: **the music never stops**. The song playing when the
-  switchover comes finishes, and the next one follows the next part's styles and ratio. For a pause, use **Pause**
-  (now, or at the end of the song). **Tap a part** of the bar to give it its own styles and numbers; new parts start
+  switchover comes finishes, and the next one follows the next part's styles and numbers. For a pause, use **Pause**
+  (now, or at the end of the song). **Tap a part** of the bar, or its **tab** above the genres, to give it its own styles, order and numbers; new parts start
   as copies of the one they came from. A song waits for a part that allows its style.
-- **Songs in a row** is 1 to 3 (default 1, applied to every genre), and songs per person defaults to 20, in steps of 5, up to 5 for each 15 planned minutes. Under the ratio
-  summary you can give each genre its own number; the default is an equal split, and no genre may get less than 1
-  part in 10 of the total.
+- **Songs in a row** is 1 to 3 (default 1) and sets every style of the chosen part at once; the wheel in each row changes
+  one. Songs per person defaults to 20, in steps of 5, up to 5 for each 15 planned minutes.
 - **Playlists (optional, ♫ +):** paste one link per style from Spotify, YouTube Music, YouTube or Apple Music. The
-  songs load into **one list**, mixed so no playlist sits behind another, and you sort it exactly like a guest does:
+  songs load into **one list**, one of each style in turn in the order of your genres, and you sort it exactly like a guest does:
   drag by the grip, swipe left to remove, swipe right to send a song to the top. Only what fits in the planned time
   minus one minute can be queued (the minutes used are shown); the rest is greyed out below a dashed line and is not
   added. If you add any songs, every genre in the event needs at least one of them: a salsa song or a non-Latin

@@ -18,6 +18,25 @@ const byAge = (a: Candidate, b: Candidate) =>
   a.acceptedSeq - b.acceptedSeq ||
   (a.requestId < b.requestId ? -1 : a.requestId > b.requestId ? 1 : 0);
 
+const seqOf = (c: Candidate) => c.tie ?? c.acceptedSeq;
+
+/**
+ * How soon a tied style's turn comes: the style now playing finishes its run, then the next one in
+ * the organiser's order, round to the start again, so every style is reached.
+ */
+function turnOf(
+  h: { style: string; head: Candidate },
+  history: HistoryState,
+  rules: SchedulerRules,
+): number {
+  if (h.head.tie === undefined) return 0;
+  // Only styles under their cap get here, so the one now playing still has songs left in its run.
+  if (h.style === history.lastStyle) return -1;
+  const order = rules.enabledStyles;
+  const last = history.lastStyle === null ? -1 : order.indexOf(history.lastStyle);
+  return (order.indexOf(h.style) - last - 1 + order.length) % order.length;
+}
+
 /** SPEC §3.7 comparator. Pure and independent of input order. */
 export function selectNext(
   candidates: readonly Candidate[],
@@ -40,6 +59,14 @@ export function selectNext(
   blocked.sort((a, b) => (a.requestId < b.requestId ? -1 : a.requestId > b.requestId ? 1 : 0));
 
   if (candidates.length === 0) return { pick: null, reason: 'NO_CANDIDATES', blocked };
+  if (
+    eligibleByStyle.size === 0 &&
+    rules.yieldCaps &&
+    blocked.some((b) => b.reason === 'RUN_CAP')
+  ) {
+    const runCaps = Object.fromEntries(rules.enabledStyles.map((s) => [s, Infinity]));
+    return selectNext(candidates, history, { ...rules, runCaps, yieldCaps: false }, ctx);
+  }
   if (eligibleByStyle.size === 0) {
     return { pick: null, reason: `ALL_BLOCKED_FAIRNESS: ${summarise(blocked)}`, blocked };
   }
@@ -51,7 +78,8 @@ export function selectNext(
   heads.sort(
     (a, b) =>
       (a.head.priority ?? 0) - (b.head.priority ?? 0) ||
-      a.head.acceptedSeq - b.head.acceptedSeq ||
+      seqOf(a.head) - seqOf(b.head) ||
+      turnOf(a, history, rules) - turnOf(b, history, rules) ||
       Number(a.style === history.lastStyle) - Number(b.style === history.lastStyle) ||
       (a.style < b.style ? -1 : a.style > b.style ? 1 : 0) ||
       byAge(a.head, b.head),

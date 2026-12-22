@@ -1,16 +1,14 @@
-import {
-  DEFAULT_ENABLED_STYLES,
-  RULE_DEFAULTS,
-  formatRoomCode,
-  type GenreId,
-} from '@qroove/config';
+import { DEFAULT_ENABLED_STYLES, RULE_DEFAULTS, formatRoomCode } from '@qroove/config';
 import {
   DomainError,
   RulesSnapshot,
   defaultRules,
   defaultSegment,
+  perStyleRules,
+  runCapOf,
   validateBreaks,
   type BreakSpec,
+  type Segment,
   type SegmentInput,
   type StyleId,
 } from '@qroove/contracts';
@@ -31,9 +29,9 @@ import { manualKey } from './keys.js';
 export interface RuleInput {
   /** Defaults for every segment that is not given explicitly. */
   enabledStyles?: readonly StyleId[] | undefined;
-  /** "Most songs in a row" for every genre, unless `ratio` overrides a genre. */
+  /** "Most songs in a row" for every style, unless `ratio` names one. */
   masterRunCap?: number | undefined;
-  /** Per-genre ratio parts (keys are genre ids). */
+  /** Most songs in a row per style. */
   ratio?: Partial<Record<StyleId, number>> | undefined;
   /** One per stretch between breaks. */
   segments?: ReadonlyArray<SegmentInput> | undefined;
@@ -47,8 +45,9 @@ export interface RuleInput {
 export function buildRules(
   input: RuleInput,
   segmentCount: number,
-  base?: RulesSnapshot,
+  from?: RulesSnapshot,
 ): RulesSnapshot {
+  const base = from && perStyleRules(from);
   if (input.segments && input.segments.length !== segmentCount) {
     throw new DomainError('VALIDATION', 'Choose styles for each part of the evening.');
   }
@@ -62,15 +61,11 @@ export function buildRules(
   const segments = Array.from({ length: segmentCount }, (_, i) => {
     const given = input.segments?.[i];
     if (given) {
-      return defaultSegment(
-        given.enabledStyles,
-        given.masterRunCap ?? master,
-        (given.ratio ?? {}) as Partial<Record<GenreId, number>>,
-      );
+      return defaultSegment(given.enabledStyles, given.masterRunCap ?? master, given.ratio ?? {});
     }
     const kept = base?.segments[i];
     if (kept && !hasDefaults) return kept;
-    return defaultSegment(enabled, master, (input.ratio ?? {}) as Partial<Record<GenreId, number>>);
+    return defaultSegment(enabled, master, input.ratio ?? {});
   });
   const rules: RulesSnapshot = {
     ...defaultRules(),
@@ -78,9 +73,54 @@ export function buildRules(
     submissionLimit:
       input.submissionLimit ?? base?.submissionLimit ?? RULE_DEFAULTS.submissionLimit,
   };
+  return validRules(rules);
+}
+
+function validRules(rules: RulesSnapshot): RulesSnapshot {
   const parsed = RulesSnapshot.safeParse(rules);
   if (!parsed.success) throw new DomainError('VALIDATION', parsed.error.issues[0]?.message);
   return parsed.data;
+}
+
+/**
+ * New rules for a running event. With `part`, only that part of the evening changes; without it
+ * (older clients) every part takes the first one's choices with the change applied. A new "songs in
+ * a row" resets the styles to it, as in the planner; otherwise each style keeps its own number.
+ */
+export function changeRules(
+  from: RulesSnapshot,
+  input: Omit<RuleInput, 'segments'> & { part?: number | undefined },
+): RulesSnapshot {
+  const base = perStyleRules(from);
+  const { part } = input;
+  if (part !== undefined && part >= base.segments.length) {
+    throw new DomainError('VALIDATION', 'There is no such part of the evening.');
+  }
+  const styled =
+    input.enabledStyles !== undefined ||
+    input.masterRunCap !== undefined ||
+    input.ratio !== undefined;
+  const change = (seg: Segment): Segment => {
+    const kept = Object.fromEntries(
+      seg.enabledStyles
+        .filter((s) => runCapOf(seg, s) !== seg.masterRunCap)
+        .map((s) => [s, runCapOf(seg, s)]),
+    );
+    return defaultSegment(
+      input.enabledStyles ?? seg.enabledStyles,
+      input.masterRunCap ?? seg.masterRunCap,
+      { ...(input.masterRunCap !== undefined ? {} : kept), ...input.ratio },
+    );
+  };
+  return validRules({
+    ...base,
+    segments: base.segments.map((seg, i) =>
+      !styled || (part !== undefined && part !== i)
+        ? seg
+        : change(part === undefined ? base.segments[0]! : seg),
+    ),
+    submissionLimit: input.submissionLimit ?? base.submissionLimit,
+  });
 }
 
 export interface BreakInput {
@@ -123,6 +163,7 @@ export interface DraftInput {
   plannedDurationMin: number | null;
   breaks: BreakSpec[];
   importSeed?: number | null;
+  seedsTied?: boolean;
 }
 
 export interface DraftSecrets {
@@ -168,6 +209,7 @@ export function newDraft(
     adminGrantVersion: 1,
     transferOfferId: null,
     importSeed: input.importSeed ?? null,
+    ...(input.seedsTied ? { seedsTied: true } : {}),
   };
   const grant = (secret: string, role: AdminGrantDoc['role']): AdminGrantDoc => ({
     id: sha256(secret),

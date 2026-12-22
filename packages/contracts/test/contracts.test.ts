@@ -1,5 +1,6 @@
 import { canonicalJson, hashRules } from '../src/hash.js';
 import { describe, expect, it } from 'vitest';
+import { STYLE_PRESETS } from '@qroove/config';
 import {
   DomainError,
   ERROR_CODES,
@@ -9,6 +10,8 @@ import {
   allowedStyles,
   defaultRules,
   defaultSegment,
+  perStyleRules,
+  runCapOf,
   segmentSpans,
   snapStart,
   validateBreaks,
@@ -19,14 +22,23 @@ describe('rules', () => {
   it('defaults: salsa and bachata with their non-Latin styles; the master number is the cap', () => {
     const r = defaultRules();
     expect(RulesSnapshot.parse(r)).toEqual(r);
-    expect(r).toMatchObject({ rulesVersion: 3, submissionLimit: 20 });
+    expect(r).toMatchObject({ rulesVersion: 4, submissionLimit: 20 });
     expect(seg(r).enabledStyles).toEqual(['salsa', 'salsa_nl', 'bachata', 'bachata_nl']);
     expect(seg(r)).toMatchObject({ masterRunCap: 1, runCaps: { salsa: 1, bachata: 1 } });
   });
-  it('caps are per genre: a style and its non-Latin version share one', () => {
-    const r = defaultRules(['salsa', 'salsa_nl', 'bachata', 'chacha_nl', 'other'], 3);
-    expect(seg(r).runCaps).toEqual({ salsa: 3, bachata: 3, chacha: 3, other: 3 });
-    expect(RulesSnapshot.safeParse(r).success).toBe(true);
+  it('caps are per style; a stored version 3 event, capped by genre, still reads', () => {
+    const r = defaultRules(['salsa', 'salsa_nl', 'lindy'], 3, { salsa_nl: 1 });
+    expect(seg(r).runCaps).toEqual({ salsa: 3, salsa_nl: 1, lindy: 3 });
+    const v3 = {
+      ...r,
+      rulesVersion: 3 as const,
+      segments: [{ ...seg(r), masterRunCap: 1, runCaps: { salsa: 2, swing: 3 } }],
+    };
+    expect(RulesSnapshot.parse(v3)).toEqual(v3);
+    expect(runCapOf(v3.segments[0]!, 'salsa_nl')).toBe(2);
+    // Converted on the first change: every style takes over its genre's number.
+    expect(seg(perStyleRules(v3))).toMatchObject({ runCaps: { salsa: 2, salsa_nl: 2, lindy: 3 } });
+    expect(perStyleRules(r)).toBe(r);
   });
   it('allows a single genre, but not duplicates or a missing cap', () => {
     const r = defaultRules();
@@ -44,26 +56,23 @@ describe('rules', () => {
     expect(RulesSnapshot.safeParse(r).success).toBe(true);
     expect(allowedStyles(r)).toEqual(['salsa', 'chacha', 'other']);
   });
-  it('ratios go up to 1:5 and 1:1:5; a genre can never fall below 1 part in 10', () => {
-    const ok = (parts: number[]) =>
-      RulesSnapshot.safeParse(
-        defaultRules(['salsa', 'bachata', 'chacha'].slice(0, parts.length) as never, 2, {
-          salsa: parts[0]!,
-          bachata: parts[1]!,
-          ...(parts[2] ? { chacha: parts[2] } : {}),
-        }),
-      ).success;
-    expect(ok([1, 5])).toBe(true);
-    expect(ok([1, 1, 5])).toBe(true);
-    expect(ok([1, 5, 5])).toBe(false); // 1 part in 11
-    expect(ok([1, 6])).toBe(false); // above the 1:5 ratio limit
+  it('one style out of ten may play twice in a row; there is no smallest share any more', () => {
+    const all = STYLE_PRESETS.map((p) => p.id);
+    expect(RulesSnapshot.safeParse(defaultRules(all, 1, { salsa: 2 })).success).toBe(true);
   });
-  it('hash is stable under key/style order and changes with any rule', () => {
+  it('the hash changes with the order of styles, which had no meaning before version 4', () => {
     const r = defaultRules();
-    const shuffled = {
-      ...r,
-      segments: r.segments.map((g) => ({ ...g, enabledStyles: [...g.enabledStyles].reverse() })),
-    };
+    const flip = (x: typeof r) => ({
+      ...x,
+      segments: x.segments.map((g) => ({ ...g, enabledStyles: [...g.enabledStyles].reverse() })),
+    });
+    expect(hashRules(flip(r))).not.toBe(hashRules(r));
+    const v3 = { ...r, rulesVersion: 3 as const };
+    expect(hashRules(flip(v3))).toBe(hashRules(v3));
+  });
+  it('hash is stable under key order and changes with any rule', () => {
+    const r = defaultRules();
+    const shuffled = Object.fromEntries(Object.entries(r).reverse()) as typeof r;
     expect(hashRules(shuffled)).toBe(hashRules(r));
     expect(hashRules(r)).toMatch(/^[0-9a-f]{64}$/);
     expect(hashRules({ ...r, submissionLimit: 4 })).not.toBe(hashRules(r));

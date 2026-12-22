@@ -803,8 +803,21 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
       expect(at.predictedStartMs!).toBeLessThan(brk.startsAt! + 5 * 60_000);
     });
 
-    it('treats salsa and non-Latin salsa-compatible as one genre', async () => {
+    it('an event from before version 4 still counts salsa and non-Latin salsa as one genre', async () => {
       const { deps, ev } = await setup({ enabledStyles: ['salsa', 'salsa_nl', 'bachata'] });
+      await deps.repo.runInTransaction(ev.eventId, async (tx) => {
+        const e = (await tx.getEvent())!;
+        tx.putEvent({
+          ...e,
+          rules: {
+            ...e.rules,
+            rulesVersion: 3,
+            segments: [
+              { ...e.rules.segments[0]!, masterRunCap: 2, runCaps: { salsa: 2, bachata: 2 } },
+            ],
+          },
+        });
+      });
       const a = await guest(deps, ev.eventId);
       const b = await guest(deps, ev.eventId);
       const c = await guest(deps, ev.eventId);
@@ -825,6 +838,27 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
       expect(h.transitionCount).toBe(0);
       // Run cap of 2 is reached by two salsa-genre songs: a third waits for another genre.
       expect((await snap(deps, ev.eventId)).event.reservation).toBeNull();
+    });
+
+    it('counts salsa and non-Latin salsa-compatible as two styles', async () => {
+      const { deps, ev } = await setup({ enabledStyles: ['salsa', 'salsa_nl', 'bachata'] });
+      const a = await guest(deps, ev.eventId);
+      const b = await guest(deps, ev.eventId);
+      const c = await guest(deps, ev.eventId);
+      await cmd.submitRequest(deps, { ...a, style: 'salsa', track: track(1) });
+      await cmd.submitRequest(deps, { ...b, style: 'salsa_nl', track: track(2) });
+      await cmd.submitRequest(deps, { ...c, style: 'salsa', track: track(3) });
+      const admin = { eventId: ev.eventId, adminSecret: ev.adminSecret };
+      const claim = await cmd.claimLease(deps, admin);
+      const lease = { eventId: ev.eventId, leaseToken: claim.leaseToken, epoch: claim.lease.epoch };
+      for (let i = 0; i < 2; i++) {
+        const id = (await snap(deps, ev.eventId)).event.reservation!.requestId;
+        await cmd.reportStarted(deps, { ...lease, requestId: id });
+        await cmd.reportFinished(deps, { ...lease, requestId: id, outcome: 'PLAYED' });
+      }
+      const h = (await snap(deps, ev.eventId)).event.history;
+      expect(h).toMatchObject({ lastStyle: 'salsa_nl', runLength: 1, transitionCount: 1 });
+      expect((await snap(deps, ev.eventId)).event.reservation).not.toBeNull();
     });
 
     it('single genre: plays oldest first, with no run cap', async () => {
@@ -1095,7 +1129,12 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
         const before = (await snap(deps, ev.eventId)).event.rulesHash;
         await cmd.updateSettings(deps, { ...admin, ratio: { salsa: 2, bachata: 1 } });
         let e = (await snap(deps, ev.eventId)).event;
-        expect(e.rules.segments[0]!.runCaps).toEqual({ salsa: 2, bachata: 1 });
+        expect(e.rules.segments[0]!.runCaps).toEqual({
+          salsa: 2,
+          salsa_nl: 1,
+          bachata: 1,
+          bachata_nl: 1,
+        });
         expect(e.rulesHash).toBe(hashRules(e.rules));
         expect(e.rulesHash).not.toBe(before);
         // 2:1: the queue is rejigged at once, salsa in pairs, and every song fits again.
@@ -1121,6 +1160,54 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
         expect(e.rules.segments[0]!.runCaps).toEqual({ salsa: 3, bachata: 3, chacha: 3 });
       });
 
+      it('house starters rotate in the order of the styles; an organiser list keeps its own', async () => {
+        const make2 = async (seedsTied: boolean) => {
+          const deps = makeDeps(await make());
+          const ev = await cmd.createEvent(
+            deps,
+            {
+              timezone: 'UTC',
+              enabledStyles: ['bachata', 'salsa'],
+              masterRunCap: 1,
+              plannedDurationMin: 120,
+            },
+            { seeds: SEEDS, seedsTied },
+          );
+          await cmd.startEvent(deps, { eventId: ev.eventId, adminSecret: ev.adminSecret });
+          const s = await snap(deps, ev.eventId);
+          return s.event.preview.items.map((i) => s.byId(i.requestId).style);
+        };
+        expect(await make2(true)).toEqual(['bachata', 'salsa', 'bachata', 'salsa']);
+        expect(await make2(false)).toEqual(['salsa', 'bachata', 'salsa', 'bachata']);
+      });
+
+      it('changes one part of the evening and leaves the others alone', async () => {
+        const { deps, ev, admin } = await setup({
+          plannedDurationMin: 120,
+          breaks: [{ startMin: 60, durationSec: 0 }],
+          segments: [
+            { enabledStyles: ['salsa', 'bachata'], masterRunCap: 1 },
+            { enabledStyles: ['salsa', 'chacha'], masterRunCap: 1, ratio: { chacha: 2 } },
+          ],
+        });
+        const parts = async () => (await snap(deps, ev.eventId)).event.rules.segments;
+        const first = (await parts())[0]!;
+        await cmd.updateSettings(deps, { ...admin, part: 1, enabledStyles: ['chacha', 'salsa'] });
+        await cmd.updateSettings(deps, { ...admin, part: 1, ratio: { salsa: 3 } });
+        expect(await parts()).toEqual([
+          first,
+          {
+            enabledStyles: ['chacha', 'salsa'],
+            masterRunCap: 1,
+            runCaps: { chacha: 2, salsa: 3 },
+          },
+        ]);
+        await expectCode(
+          cmd.updateSettings(deps, { ...admin, part: 2, masterRunCap: 2 }),
+          'VALIDATION',
+        );
+      });
+
       it('changes time, genres, run cap and limit while the event runs', async () => {
         const { deps, ev, admin, order } = await seeded();
         const before = (await snap(deps, ev.eventId)).event;
@@ -1140,7 +1227,7 @@ export function runCommandSuite(name: string, make: () => Promise<Repository>, s
         await cmd.updateSettings(deps, { ...admin, enabledStyles: ['salsa', 'salsa_nl'] });
         expect(await order()).toEqual(['Starter 1', 'Starter 3']);
         e = (await snap(deps, ev.eventId)).event;
-        expect(e.rules.segments[0]!.runCaps).toEqual({ salsa: 2 });
+        expect(e.rules.segments[0]!.runCaps).toEqual({ salsa: 2, salsa_nl: 2 });
         await cmd.updateSettings(deps, { ...admin, enabledStyles: ['salsa', 'bachata'] });
         expect((await order()).length).toBe(4);
         // Limits: 20 per hour of planned time; a planned time that is already over is refused.

@@ -1,19 +1,13 @@
 import type { BreakSpec, EventPublicView } from '@qroove/contracts';
-import { chooseRadioStation, genreOf, type GenreId, type StyleId } from '@qroove/config';
+import { runCapOf } from '@qroove/contracts/breaks';
+import { chooseRadioStation, type GenreId, type StyleId } from '@qroove/config';
+import { currentPart, genreOfPlayed } from '../shared/parts';
 
 export type QueueRow =
   | { kind: 'song'; q: EventPublicView['queue'][number] }
   | { kind: 'break'; b: BreakSpec }
   /** A radio stand-in: it plays until a guest song takes its place. */
   | { kind: 'radio'; stationName: string; genre: GenreId };
-
-const safeGenre = (s: string): GenreId | null => {
-  try {
-    return genreOf(s as StyleId);
-  } catch {
-    return null;
-  }
-};
 
 /**
  * The radio slot that fills the queue's gap: where nothing eligible is left (queue exhausted, or
@@ -26,10 +20,12 @@ export function radioGap(view: EventPublicView): { stationName: string; genre: G
   const playable = view.queue.filter((q) => !q.overflow);
   const lastStyle =
     playable.at(-1)?.style ?? view.nowPlaying?.track.style ?? view.runIndicator?.style;
-  const lastGenre = lastStyle ? safeGenre(lastStyle) : null;
-  const seg = view.rules.segments[0];
-  const allowed = [...new Set(view.rules.segments.flatMap((s) => s.enabledStyles.map(safeGenre)))];
-  const cap = (lastGenre && seg?.runCaps[lastGenre as keyof typeof seg.runCaps]) || 1;
+  const lastGenre = lastStyle ? genreOfPlayed(lastStyle) : null;
+  const seg = view.rules.segments[currentPart(view)];
+  const allowed = [
+    ...new Set(view.rules.segments.flatMap((s) => s.enabledStyles.map(genreOfPlayed))),
+  ];
+  const cap = seg && lastStyle ? runCapOf(seg, lastStyle as StyleId) : 1;
   const run = playable.length === 0 ? (view.runIndicator?.runLength ?? 0) : 1;
   const st = chooseRadioStation({
     allowedGenres: allowed.filter((g): g is GenreId => g !== null),

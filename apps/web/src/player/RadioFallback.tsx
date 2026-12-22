@@ -15,6 +15,7 @@ import {
 import type { EventPublicView } from '@qroove/contracts';
 import { playerApi, setRadioFallback, type LeaseCreds } from '../admin/adminApi';
 import { ApiError } from '../shared/api';
+import { currentPart, genreOfPlayed } from '../shared/parts';
 import { fetchRadioStatus, radioTrackKey, watchStall, type RadioStatus } from './radio';
 
 type Phase = 'idle' | 'connecting' | 'playing';
@@ -123,18 +124,12 @@ export function RadioFallback({
   }, [holdUntil, view.serverNow]);
 
   const choice = useMemo(() => {
-    // Parts passed: real breaks that have ended, and switchovers whose time has come.
-    const done = view.breaks.filter(
-      (b) =>
-        b.actualEnd !== null ||
-        (b.durationSec === 0 && b.startsAt !== null && b.startsAt <= view.serverNow),
-    ).length;
-    const seg = view.rules?.segments[Math.min(done, (view.rules?.segments.length ?? 1) - 1)];
+    const seg = view.rules?.segments[currentPart(view)];
     const allowed: GenreId[] = seg ? genresOf(seg.enabledStyles as StyleId[]) : [];
     const ri = view.runIndicator;
     return {
       allowed,
-      last: (ri?.style as GenreId | undefined) ?? null,
+      last: ri ? genreOfPlayed(ri.style) : null,
       run: ri?.runLength ?? 0,
       cap: ri?.cap ?? 1,
     };

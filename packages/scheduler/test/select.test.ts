@@ -111,3 +111,66 @@ describe('selectNext', () => {
     expect(drain(cs)).toEqual(drain(cs));
   });
 });
+
+describe('ties between styles (starter songs)', () => {
+  const order = ['salsa', 'salsa_nl', 'bachata', 'chacha'];
+  const rules = (styles: string[], caps: Record<string, number> = {}) => ({
+    enabledStyles: styles,
+    runCaps: Object.fromEntries(styles.map((s) => [s, caps[s] ?? 1])),
+  });
+  // Three songs of each style, numbered in an order that has nothing to do with the styles.
+  const starters = ['chacha', 'bachata', 'salsa', 'salsa_nl'].flatMap((s, k) =>
+    [1, 2, 3].map((n) => ({ ...cand('H', s, k * 3 + n), priority: 1, tie: 0 })),
+  );
+  const play = (cs: Candidate[], r: ReturnType<typeof rules>, n: number) => {
+    let h: HistoryState = EMPTY_HISTORY;
+    let rest = cs;
+    const out: string[] = [];
+    while (out.length < n) {
+      const { pick } = selectNext(rest, h, r);
+      if (!pick) break;
+      out.push(pick.style);
+      h = applyPlay(h, pick);
+      rest = rest.filter((c) => c !== pick);
+    }
+    return out;
+  };
+  it('rotate through every style in the given order', () => {
+    expect(play(starters, rules(order), 12)).toEqual([...order, ...order, ...order]);
+    const other = [...order].reverse();
+    expect(play(starters, rules(other), 8)).toEqual([...other, ...other]);
+  });
+  it('a style with a longer run finishes it before the next one starts', () => {
+    expect(play(starters, rules(order, { bachata: 2 }), 6)).toEqual([
+      'salsa',
+      'salsa_nl',
+      'bachata',
+      'bachata',
+      'chacha',
+      'salsa',
+    ]);
+  });
+  it('a request still goes first, and the rotation carries on from it', () => {
+    const asked = cand('A', 'bachata', 99);
+    expect(play([...starters, asked], rules(order), 3)).toEqual(['bachata', 'chacha', 'salsa']);
+  });
+  it('requests stay oldest first, whatever the order of styles', () => {
+    const cs = [cand('A', 'chacha', 1), cand('B', 'bachata', 2), cand('C', 'salsa', 3)];
+    expect(play(cs, rules(order), 3)).toEqual(['chacha', 'bachata', 'salsa']);
+  });
+});
+
+describe('yieldCaps: variants of one genre', () => {
+  const rules = {
+    enabledStyles: ['salsa', 'salsa_nl'],
+    runCaps: { salsa: 1, salsa_nl: 1 },
+    yieldCaps: true,
+  };
+  it('take turns, but the music goes on when only one of them has songs', () => {
+    const after: HistoryState = applyPlay(EMPTY_HISTORY, cand('A', 'salsa', 1));
+    const two = [cand('A', 'salsa', 2), cand('B', 'salsa_nl', 3)];
+    expect(selectNext(two, after, rules).pick?.style).toBe('salsa_nl');
+    expect(selectNext([two[0]!], after, rules).pick?.style).toBe('salsa');
+    expect(selectNext([two[0]!], after, { ...rules, yieldCaps: false }).pick).toBeNull();
+  });
+});

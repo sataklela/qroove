@@ -18,11 +18,16 @@ export function canonicalJson(v: unknown): string {
   return canonical(v);
 }
 
-/** sha256 of the key-sorted JSON; each segment's `enabledStyles` is sorted so order does not change the hash. */
+/**
+ * sha256 of the key-sorted JSON. The order of a part's styles counts from version 4 on, where it
+ * settles which starter song plays next (ADR 0034); before that it had no meaning and is sorted away.
+ */
 export function hashRules(rules: RulesSnapshot): string {
   const normalised = {
     ...rules,
-    segments: rules.segments.map((g) => ({ ...g, enabledStyles: [...g.enabledStyles].sort() })),
+    segments: rules.segments.map((g) =>
+      rules.rulesVersion === 4 ? g : { ...g, enabledStyles: [...g.enabledStyles].sort() },
+    ),
   };
   return createHash('sha256').update(canonical(normalised)).digest('hex');
 }

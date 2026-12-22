@@ -1,21 +1,18 @@
 import { CirclePause } from 'lucide-react';
 import { InfoTip } from '../shared/InfoTip';
-import {
-  EVENT_LIMITS,
-  GENRES,
-  STYLE_PRESETS,
-  genresOf,
-  maxSubmissionLimit,
-  type GenreId,
-  type StyleId,
-} from '@qroove/config';
-import type { AdminRequestView, ExportSnapshot, SettingsBody } from '@qroove/contracts';
-import { ratioProblem } from '@qroove/contracts/breaks';
-import { useEffect, useState } from 'react';
+import { EVENT_LIMITS, maxSubmissionLimit } from '@qroove/config';
+import type { AdminRequestView, ExportSnapshot, Segment, SettingsBody } from '@qroove/contracts';
+import { runCapOf, segmentSpans } from '@qroove/contracts/breaks';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { GenreDot, GenreSwatch, shortGenreLabel, genreBoxVars } from '../shared/Genre';
+import { GenreSwatch, StyleSwatches } from '../shared/Genre';
+import { Sheet } from '../shared/Sheet';
+import { currentPart } from '../shared/parts';
 import { SwipeRow } from '../shared/SwipeRow';
 import { WheelPicker } from '../shared/WheelPicker';
+import { GenreRows } from './GenreRows';
+import { PART_PANEL, PartTabs } from './PartTabs';
+import { hm } from './TimelineBar';
 import { DURATIONS, RUN_CAPS, limitChoices } from './choices';
 import { ApiError } from '../shared/api';
 import { formatClock, pluralise } from '../shared/time';
@@ -216,40 +213,34 @@ export function ModerationPanel({ s, cmd, refresh }: PanelProps) {
   );
 }
 
-const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
-
 /**
  * Everything the organiser may change while the music plays (ADR 0025). Each control saves itself:
- * turning a wheel or tapping a genre is the whole action.
+ * turning a wheel, tapping a genre or dropping it in a new place is the whole action. Genres and
+ * songs in a row belong to the chosen part of the evening, which starts as the one playing now.
  */
 export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
-  const { run, busy, error } = useAction(refresh);
+  const { run, error } = useAction(refresh);
   const planned = s.plannedDurationMin ?? EVENT_LIMITS.defaultDurationMin;
-  const seg = s.rules.segments[0]!;
+  const [sheet, setSheet] = useState(false);
+  const closeSheet = useCallback(() => setSheet(false), []);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const part = Math.min(chosen ?? currentPart(s.view), s.rules.segments.length - 1);
+  const stored = s.rules.segments[part]!;
+  // What was just changed shows at once, until the server's answer replaces it.
+  const [draft, setDraft] = useState<{ rules: unknown; part: number; seg: Segment } | null>(null);
+  const seg = !error && draft?.rules === s.rules && draft.part === part ? draft.seg : stored;
   const maxLimit = maxSubmissionLimit(planned);
   const limits = limitChoices(maxLimit);
   const limit = Math.min(s.rules.submissionLimit, maxLimit);
-  const enabled = new Set<StyleId>(seg.enabledStyles);
-  const on = (g: GenreId) => STYLE_PRESETS.some((p) => p.genre === g && enabled.has(p.id));
   const save = (body: SettingsBody) => void run(() => cmd.settings(body));
-  function toggle(g: GenreId) {
-    const next = STYLE_PRESETS.filter((p) => (p.genre === g ? !on(g) : enabled.has(p.id))).map(
-      (p) => p.id,
-    );
-    if (next.length > 0) save({ enabledStyles: next });
-  }
-  const only = GENRES.filter((g) => on(g.id)).length === 1;
-  // The ratio between genres, as in the planner: one wheel per genre. A change saves at once and the
-  // server rejigs the queue under the new caps. A ratio below the floor is shown, not sent.
-  const genres = genresOf(seg.enabledStyles);
-  const parts = (g: GenreId) => seg.runCaps[g] ?? seg.masterRunCap;
-  const [ratioIssue, setRatioIssue] = useState<string | null>(null);
-  function setRatio(g: GenreId, n: number) {
-    const next = Object.fromEntries(genres.map((x) => [x, x === g ? n : parts(x)]));
-    const problem = ratioProblem(genres.map((x) => next[x]!));
-    setRatioIssue(problem);
-    if (!problem) save({ ratio: next });
-  }
+  const change = (next: Partial<Segment>, body: SettingsBody) => {
+    setDraft({ rules: s.rules, part, seg: { ...seg, ...next } });
+    save({ ...body, part });
+  };
+  const spans = segmentSpans(
+    planned,
+    s.view.breaks.map((b) => ({ startMin: b.startMin, durationMin: b.durationSec / 60 })),
+  );
   return (
     <section className="stack settings" aria-label="Settings">
       <div className="params">
@@ -289,7 +280,7 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
             }
             value={seg.masterRunCap}
             className="small"
-            onChange={(n) => save({ masterRunCap: n })}
+            onChange={(n) => change({ masterRunCap: n, runCaps: {} }, { masterRunCap: n })}
           />
         </div>
         <div className="drum-cell">
@@ -305,50 +296,43 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
           />
         </div>
       </div>
-      <div className="genre-add" role="group" aria-label="Genres">
-        {GENRES.map((g) => (
-          <button
-            key={g.id}
-            type="button"
-            role="checkbox"
-            aria-checked={on(g.id)}
-            disabled={busy || (only && on(g.id))}
-            className={`btn genre-chip${on(g.id) ? ' on' : ''}`}
-            style={genreBoxVars(g.id)}
-            onClick={() => toggle(g.id)}
-          >
-            <span className="swatch" aria-hidden="true" style={{ width: 10, height: 10 }} />
-            {shortGenreLabel(g.id)}
-          </button>
-        ))}
-      </div>
-      <div className="settings-row">
-        {genres.length > 1 ? (
-          <details className="ratio">
-            <summary aria-label="Ratio between genres">
-              <span aria-hidden="true">Ratio {genres.map(parts).join(' : ')}</span>
-            </summary>
-            <div className="drums">
-              {genres.map((g) => (
-                <div key={g} className="drum-cell">
-                  <GenreDot genre={g} />
-                  <WheelPicker
-                    label={`Ratio ${g}`}
-                    values={RUN_CAPS.includes(parts(g)) ? RUN_CAPS : [...RUN_CAPS, parts(g)]}
-                    value={parts(g)}
-                    onChange={(n) => setRatio(g, n)}
-                    className="small"
-                  />
-                </div>
-              ))}
+      <button
+        type="button"
+        className="btn genres-open"
+        aria-haspopup="dialog"
+        onClick={() => setSheet(true)}
+      >
+        <span>Genres and order</span>
+        <StyleSwatches styles={seg.enabledStyles} size={18} />
+      </button>
+      {sheet ? (
+        <Sheet label="Genres and order" onClose={closeSheet}>
+          <div className={spans.length > 1 ? 'tabbed' : undefined}>
+            <PartTabs spans={spans} selected={part} onSelect={setChosen} />
+            <div
+              id={PART_PANEL}
+              {...(spans.length > 1
+                ? { role: 'tabpanel', 'aria-labelledby': `part-tab-${part}` }
+                : {})}
+            >
+              <GenreRows
+                key={part}
+                keepOne
+                styles={seg.enabledStyles}
+                capOf={(id) =>
+                  seg.runCaps[id] ?? (seg === stored ? runCapOf(seg, id) : seg.masterRunCap)
+                }
+                onStyles={(enabledStyles) => change({ enabledStyles }, { enabledStyles })}
+                onCap={(id, n) =>
+                  change({ runCaps: { ...seg.runCaps, [id]: n } }, { ratio: { [id]: n } })
+                }
+              />
             </div>
-            {ratioIssue ? (
-              <p className="error" role="alert">
-                {ratioIssue}
-              </p>
-            ) : null}
-          </details>
-        ) : null}
+          </div>
+          <ErrorLine error={error} />
+        </Sheet>
+      ) : null}
+      <div className="settings-row">
         <label className="check">
           <input
             type="checkbox"

@@ -5,8 +5,19 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-22
+
+### Added
+
+- **Genres in your own order**, separately for each part of the evening: drag the rows, or hold a colour on the timeline
+  and drag it. Starter songs rotate in that order; guest requests still play oldest first (ADR 0034).
+- **Every style has its own row and its own "songs in a row"**, so salsa and non-Latin salsa can differ.
+- The parts of the evening are **tabs** above the genres, and the live settings change only the chosen part.
+
 ### Changed
 
+- New events count each style by itself: salsa then non-Latin salsa is a change. The rule that no genre may get less than
+  1 part in 10 is gone. Events already created keep the old counting until their settings are changed.
 - **Planner, from Android user feedback**: one timeline instead of two bars, with the colour key under it. Split the
   evening with the **scissors** above the chosen part; press-and-hold is gone. Wheel captions are only above the wheels,
   and a wheel no longer gains a border when touched.

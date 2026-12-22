@@ -2,8 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_ENABLED_STYLES, type StyleId } from '@qroove/config';
-import { GenreGroups, GenreSwatch } from './Genre';
+import { GenreSwatch } from './Genre';
 import { WheelPicker } from './WheelPicker';
 
 afterEach(cleanup);
@@ -100,108 +99,36 @@ describe('GenreSwatch', () => {
   });
 });
 
-describe('GenreGroups', () => {
-  function Grid() {
-    const [v, set] = useState<Set<StyleId>>(new Set(DEFAULT_ENABLED_STYLES));
-    return <GenreGroups value={v} onChange={set} />;
-  }
-  it('starts with salsa and bachata and their non-Latin styles; cha-cha is the extra', () => {
-    render(<Grid />);
-    const on = screen
-      .getAllByRole('checkbox')
-      .filter((c) => c.getAttribute('aria-checked') === 'true')
-      .map((c) => c.textContent);
-    expect(on).toEqual([
-      'Salsa',
-      'Non-Latin salsa-compatible',
-      'Bachata',
-      'Non-Latin bachata-compatible',
-    ]);
-    expect(screen.getByRole('checkbox', { name: 'Cha-cha' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
-  });
-  it('groups each genre with its non-Latin counterpart directly under it, then Other alone, then the three Swing dances', () => {
-    render(<Grid />);
-    const order = screen.getAllByRole('checkbox').map((c) => c.textContent);
-    expect(order).toEqual([
-      'Salsa',
-      'Non-Latin salsa-compatible',
-      'Bachata',
-      'Non-Latin bachata-compatible',
-      'Cha-cha',
-      'Non-Latin cha-cha-compatible',
-      'Other (Musicality Exercise)',
-      'Ceroc',
-      'Lindy Hop',
-      // The full name and its short form; CSS shows only one of them.
-      'West Coast SwingWCS',
-    ]);
-  });
-  it('draws Swing in its own colour and names West Coast Swing in full for screen readers', () => {
-    render(<Grid />);
-    const wcs = screen.getByRole('checkbox', { name: 'West Coast Swing' });
-    expect(wcs.style.getPropertyValue('--c')).toBe('#10b981');
-    expect(wcs.querySelector('.label-short')).toHaveTextContent('WCS');
-    expect(screen.getByRole('checkbox', { name: 'Lindy Hop' }).className).toContain('genre');
-  });
-  it('shows each name on a toggle drawn in the canonical genre colour', () => {
-    render(<Grid />);
-    const salsa = screen.getByRole('checkbox', { name: 'Salsa' });
-    expect(salsa).toHaveTextContent('Salsa');
-    expect(salsa.className).toContain('genre-toggle genre');
-    expect(salsa.style.getPropertyValue('--c')).toBe('#ef4444');
-    const nl = screen.getByRole('checkbox', { name: 'Non-Latin bachata-compatible' });
-    expect(nl.className).toContain('variant');
-    expect(nl.style.getPropertyValue('--c')).toBe('#3b82f6');
-    expect(
-      screen
-        .getByRole('checkbox', { name: 'Other (Musicality Exercise)' })
-        .style.getPropertyValue('--c'),
-    ).toBe('#a855f7');
-    expect(screen.getByRole('checkbox', { name: 'Cha-cha' }).style.getPropertyValue('--c')).toBe(
-      '#d97706',
-    );
-    // Enabled and disabled differ by the `on` state (and aria-checked, so it is not colour alone).
-    expect(salsa.className).toContain(' on');
-    expect(screen.getByRole('checkbox', { name: 'Cha-cha' }).className).not.toContain(' on');
-  });
-  it('keeps each non-Latin switch independent of its parent genre', async () => {
-    render(<Grid />);
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('checkbox', { name: 'Salsa' }));
-    expect(screen.getByRole('checkbox', { name: 'Salsa' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
-    // Switching the parent off does not rewrite the variant, and the other genres are untouched.
-    expect(screen.getByRole('checkbox', { name: 'Non-Latin salsa-compatible' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    await user.click(screen.getByRole('checkbox', { name: 'Non-Latin bachata-compatible' }));
-    expect(screen.getByRole('checkbox', { name: 'Bachata' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    expect(screen.getByRole('checkbox', { name: 'Non-Latin bachata-compatible' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
-  });
-  it('toggles a style on tap', async () => {
-    render(<Grid />);
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('checkbox', { name: 'Cha-cha' }));
-    expect(screen.getByRole('checkbox', { name: 'Cha-cha' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
-    await user.click(screen.getByRole('checkbox', { name: 'Other (Musicality Exercise)' }));
-    expect(screen.getByRole('checkbox', { name: 'Other (Musicality Exercise)' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+describe('WheelPicker on its side', () => {
+  it('steps with left and right, and follows a sideways spin', () => {
+    vi.useFakeTimers();
+    const seen: number[] = [];
+    function Side() {
+      const [v, set] = useState(1);
+      return (
+        <WheelPicker
+          horizontal
+          label="Runs"
+          values={[1, 2, 3]}
+          value={v}
+          onChange={(n) => {
+            seen.push(n);
+            set(n);
+          }}
+        />
+      );
+    }
+    const { container } = render(<Side />);
+    const wheel = screen.getByRole('spinbutton', { name: 'Runs' });
+    fireEvent.keyDown(wheel, { key: 'ArrowRight' });
+    fireEvent.keyDown(wheel, { key: 'ArrowLeft' });
+    const scroller = container.querySelector('.wheel-scroll') as HTMLElement;
+    scroller.scrollLeft = 38 * 2;
+    fireEvent.scroll(scroller);
+    act(() => {
+      vi.advanceTimersByTime(60);
+    });
+    expect(seen).toEqual([2, 1, 3]);
+    vi.useRealTimers();
   });
 });

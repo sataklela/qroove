@@ -1,13 +1,11 @@
 import {
   CURATED_FALLBACKS,
   CURATED_MAX_SONGS,
-  GENRES,
   STARTER_PER_GENRE,
   STARTER_BACKUPS,
   STARTER_ONLY_WITHOUT,
   STARTER_PLAYLISTS,
   genreOf,
-  type GenreId,
   type StyleId as ConfigStyle,
 } from '@qroove/config';
 import type { StyleId } from '@qroove/contracts';
@@ -55,13 +53,14 @@ export function createStarter(opts: {
   return {
     async pick(styles, rand, maxMs) {
       const lists: SeedSong[][] = [];
-      for (const g of GENRES) {
+      // In the order the organiser gave the styles.
+      for (const g of new Set(styles.map((s) => genreOf(s as ConfigStyle)))) {
         // Every enabled style of the genre contributes its own lists. A style's lists are in
         // priority order: the first lists of all styles are mixed together and used first; a
         // later list only tops up when the earlier ones run short.
         const tiers: SeedSong[][] = [];
         for (const style of styles) {
-          if (genreOf(style as ConfigStyle) !== (g.id as GenreId)) continue;
+          if (genreOf(style as ConfigStyle) !== g) continue;
           const unless = STARTER_ONLY_WITHOUT[style as ConfigStyle];
           if (unless && styles.includes(unless as StyleId)) continue;
           for (const [tier, url] of (links[style as ConfigStyle] ?? []).entries()) {

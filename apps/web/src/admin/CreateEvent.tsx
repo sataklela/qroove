@@ -5,25 +5,24 @@ import {
   maxSubmissionLimit,
   STYLE_PRESETS,
   genreOf as genreOfStyle,
-  genresOf,
-  type GenreId,
   type StyleId,
 } from '@qroove/config';
 import {
   songCoverageProblem,
-  ratioProblem,
+  segmentSpans,
   validateBreaks,
   type BreakSlot,
 } from '@qroove/contracts/breaks';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../shared/api';
-import { GenreDot, GenreGroups } from '../shared/Genre';
 import { PlaylistInput } from '../shared/PlaylistInput';
 import { SongList, type ListSong } from '../shared/SongList';
 import { WheelPicker } from '../shared/WheelPicker';
 import type { PlaylistSong } from '../shared/api';
 import { adminApi, organiserPath } from './adminApi';
+import { GenreRows } from './GenreRows';
+import { PART_PANEL, PartTabs } from './PartTabs';
 import { DURATIONS, RUN_CAPS, limitChoices } from './choices';
 import { syncedLimit, trackEstimate } from './progression';
 import { hm, TimelineBar } from './TimelineBar';
@@ -31,25 +30,23 @@ import { ErrorLine } from './useAction';
 import { forgetShared, sharedForNewEvent } from '../share/shared';
 
 interface Seg {
-  styles: Set<StyleId>;
+  /** In the organiser's order. */
+  styles: StyleId[];
   master: number;
-  /** Per-genre ratio parts; empty means an equal split (every genre gets `master`). */
-  ratio: Partial<Record<GenreId, number>>;
+  /** Songs in a row for the styles that differ from `master`. */
+  ratio: Partial<Record<StyleId, number>>;
 }
 
 const newSeg = (): Seg => ({
-  styles: new Set(DEFAULT_ENABLED_STYLES),
+  styles: [...DEFAULT_ENABLED_STYLES],
   master: RULE_DEFAULTS.masterRunCap,
   ratio: {},
 });
 const copySeg = (s: Seg): Seg => ({
-  styles: new Set(s.styles),
+  styles: [...s.styles],
   master: s.master,
   ratio: { ...s.ratio },
 });
-const orderedStyles = (s: Set<StyleId>) =>
-  STYLE_PRESETS.filter((p) => s.has(p.id)).map((p) => p.id);
-
 /** The same two-column layout as the style grid: Latin left, non-Latin directly across. */
 const PLAYLIST_ROWS: StyleId[][] = [
   ['salsa', 'salsa_nl'],
@@ -61,12 +58,14 @@ const PLAYLIST_ROWS: StyleId[][] = [
 ];
 const DEFAULT_SONG_MS = 4 * 60_000; // a song of unknown length counts as four minutes, like the scheduler
 
-/** Takes one from each list in turn, so a second playlist is not stuck behind the whole first one. */
-function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
-  const out: T[] = [];
-  for (let i = 0; i < Math.max(a.length, b.length); i++) {
-    if (i < a.length) out.push(a[i]!);
-    if (i < b.length) out.push(b[i]!);
+type StyledSong = ListSong & { style: StyleId };
+
+/** One song of each style in turn, in the order of the styles, so no playlist waits for another. */
+function inTurn(songs: readonly StyledSong[], order: readonly StyleId[]): StyledSong[] {
+  const lists = order.map((id) => songs.filter((x) => x.style === id));
+  const out: StyledSong[] = [];
+  for (let i = 0; i < Math.max(0, ...lists.map((l) => l.length)); i++) {
+    out.push(...lists.flatMap((l) => l[i] ?? []));
   }
   return out;
 }
@@ -92,7 +91,7 @@ export default function CreateEvent() {
     if (shared) forgetShared();
   }, [shared]);
   const [segs, setSegs] = useState<Seg[]>(() =>
-    shared ? [{ ...newSeg(), styles: new Set([shared.style]) }] : [newSeg()],
+    shared ? [{ ...newSeg(), styles: [shared.style] }] : [newSeg()],
   );
   const [sel, setSel] = useState(0);
   const [wantedLimit, setLimit] = useState<number>(RULE_DEFAULTS.submissionLimit);
@@ -107,16 +106,15 @@ export default function CreateEvent() {
   const [lists, setLists] = useState<Partial<Record<StyleId, string>>>(() =>
     shared ? { [shared.style]: shared.link } : {},
   );
-  const [songs, setSongs] = useState<Array<ListSong & { style: StyleId }>>([]);
+  const [songs, setSongs] = useState<StyledSong[]>([]);
+  // Until the organiser sorts the songs by hand they follow the order of the styles.
+  const [sorted, setSorted] = useState(false);
   const onTracks = useCallback((key: string, tracks: PlaylistSong[]) => {
     const style = key as StyleId;
     setSongs((prev) => {
       const rest = prev.filter((x) => x.style !== style);
       if (tracks.length === 0) return rest.length === prev.length ? prev : rest;
-      return interleave(
-        rest,
-        tracks.map((t, i) => ({ ...t, style, id: `${style}:${i}:${t.title}` })),
-      );
+      return [...rest, ...tracks.map((t, i) => ({ ...t, style, id: `${style}:${i}:${t.title}` }))];
     });
   }, []);
   const [linkStatus, setLinkStatus] = useState<Partial<Record<StyleId, string>>>({});
@@ -132,17 +130,12 @@ export default function CreateEvent() {
   const patch = (p: Partial<Seg>) =>
     setSegs((all) => all.map((s, i) => (i === curIndex ? { ...s, ...p } : s)));
 
-  const genres = genresOf(orderedStyles(cur.styles));
-  const ratioParts = genres.map((g) => cur.ratio[g] ?? cur.master);
-  const ratioIssues = segs.map((s) =>
-    ratioProblem(genresOf(orderedStyles(s.styles)).map((g) => s.ratio[g] ?? s.master)),
-  );
-  const empty = segs.some((s) => s.styles.size === 0);
-  const everyStyle = STYLE_PRESETS.filter((p) => segs.some((s) => s.styles.has(p.id))).map(
-    (p) => p.id,
-  );
+  const empty = segs.some((x) => x.styles.length === 0);
+  /** Every style of the evening, in the order the parts name them. */
+  const order = [...new Set(segs.flatMap((x) => x.styles))];
+  const everyStyle = STYLE_PRESETS.filter((p) => order.includes(p.id)).map((p) => p.id);
   // Songs of styles that are no longer in the event are hidden (and dropped when the form is sent).
-  const visible = songs.filter((x) => everyStyle.includes(x.style));
+  const visible = sorted ? songs.filter((x) => order.includes(x.style)) : inTurn(songs, order);
   // Only what fits in the planned time minus one minute can be queued; the rest is greyed out.
   const budgetMs = (planned - 1) * 60_000;
   let used = 0;
@@ -166,17 +159,10 @@ export default function CreateEvent() {
   );
   const linkFailed = linkedStyles.some((id) => linkStatus[id] === 'error');
   const playlistsUsed = visible.length > 0;
-  const ready =
-    !empty &&
-    ratioIssues.every((x) => !x) &&
-    !coverageProblem &&
-    !linkLoading &&
-    !linkFailed &&
-    !busy;
+  const ready = !empty && !coverageProblem && !linkLoading && !linkFailed && !busy;
   const problem = empty
     ? 'Pick at least one style in every part of the evening.'
-    : (ratioIssues.find((x) => x) ??
-      coverageProblem ??
+    : (coverageProblem ??
       (linkFailed
         ? 'A playlist link could not be read. Fix or clear it before creating the event.'
         : linkLoading
@@ -194,16 +180,14 @@ export default function CreateEvent() {
       // Straight to the organiser page: the entry route signs this browser in and clears the secret.
       const made = await adminApi.create({
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-        enabledStyles: orderedStyles(first.styles),
+        enabledStyles: first.styles,
         masterRunCap: first.master,
         segments: segs.map((s) => ({
-          enabledStyles: orderedStyles(s.styles),
+          enabledStyles: s.styles,
           masterRunCap: s.master,
           ...(Object.keys(s.ratio).length
             ? {
-                ratio: Object.fromEntries(
-                  genresOf(orderedStyles(s.styles)).map((g) => [g, s.ratio[g] ?? s.master]),
-                ),
+                ratio: Object.fromEntries(s.styles.map((id) => [id, s.ratio[id] ?? s.master])),
               }
             : {}),
         })),
@@ -282,7 +266,7 @@ export default function CreateEvent() {
           </div>
           <div className="drum-cell">
             <span className="param-label" aria-hidden="true">
-              Songs in a row, per genre
+              Songs in a row
             </span>
             <WheelPicker
               label="Songs in a row"
@@ -318,7 +302,7 @@ export default function CreateEvent() {
         <TimelineBar
           plannedMin={planned}
           breaks={breaks}
-          segments={segs.map((s) => orderedStyles(s.styles))}
+          segments={segs.map((x) => x.styles)}
           selected={curIndex}
           onSelect={setSel}
           onAdd={(slot) => {
@@ -339,56 +323,37 @@ export default function CreateEvent() {
             setSegs((all) => [...all.slice(0, i + 1), ...all.slice(i + 2)]);
             setSel(Math.max(0, Math.min(sel, i)));
           }}
+          onReorder={(i, styles) =>
+            setSegs((all) => all.map((x, j) => (j === i ? { ...x, styles } : x)))
+          }
         />
       </section>
 
       <section className="card stack" aria-labelledby="pl-genres">
-        <h2 id="pl-genres">
-          Genres{segs.length > 1 ? ` for part ${curIndex + 1} of ${segs.length}` : ''}
-        </h2>
-        <GenreGroups value={cur.styles} onChange={(styles) => patch({ styles })} />
-        {cur.styles.size === 0 ? (
+        <div className="card-head">
+          <h2 id="pl-genres">Genres</h2>
+          <span className="muted small">Songs in a row</span>
+        </div>
+        <div className={segs.length > 1 ? 'tabbed' : undefined}>
+          <PartTabs spans={segmentSpans(planned, breaks)} selected={curIndex} onSelect={setSel} />
+          <div
+            id={PART_PANEL}
+            {...(segs.length > 1
+              ? { role: 'tabpanel', 'aria-labelledby': `part-tab-${curIndex}` }
+              : {})}
+          >
+            <GenreRows
+              key={curIndex}
+              styles={cur.styles}
+              capOf={(id) => cur.ratio[id] ?? cur.master}
+              onStyles={(styles) => patch({ styles })}
+              onCap={(id, n) => patch({ ratio: { ...cur.ratio, [id]: n } })}
+            />
+          </div>
+        </div>
+        {cur.styles.length === 0 ? (
           <p className="error" role="alert">
             Pick at least one style.
-          </p>
-        ) : null}
-
-        {genres.length > 1 ? (
-          <details>
-            <summary aria-label="Ratio between genres">
-              <span aria-hidden="true">Ratio {ratioParts.join(' : ')}</span>
-            </summary>
-            <div className="drums">
-              {genres.map((g) => (
-                <div key={g} className="drum-cell">
-                  <GenreDot genre={g} />
-                  <WheelPicker
-                    label={`Ratio ${g}`}
-                    values={RUN_CAPS}
-                    value={cur.ratio[g] ?? cur.master}
-                    onChange={(n) =>
-                      patch({
-                        ratio: {
-                          ...Object.fromEntries(genres.map((x) => [x, cur.ratio[x] ?? cur.master])),
-                          [g]: n,
-                        },
-                      })
-                    }
-                    className="small"
-                  />
-                </div>
-              ))}
-            </div>
-            {ratioIssues[curIndex] ? (
-              <p className="error" role="alert">
-                {ratioIssues[curIndex]}
-              </p>
-            ) : null}
-          </details>
-        ) : null}
-        {ratioIssues.some((x, i) => x && i !== curIndex) ? (
-          <p className="error" role="alert">
-            {ratioIssues.find((x, i) => x && i !== curIndex)}
           </p>
         ) : null}
       </section>
@@ -424,12 +389,13 @@ export default function CreateEvent() {
           <>
             <SongList
               songs={visible}
-              onChange={(next) =>
+              onChange={(next) => {
+                setSorted(true);
                 setSongs([
-                  ...(next as Array<ListSong & { style: StyleId }>),
-                  ...songs.filter((x) => !everyStyle.includes(x.style)),
-                ])
-              }
+                  ...(next as StyledSong[]),
+                  ...songs.filter((x) => !order.includes(x.style)),
+                ]);
+              }}
               activeCount={activeCount}
               label="Playlist songs"
             />

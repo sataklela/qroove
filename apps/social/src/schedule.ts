@@ -5,7 +5,12 @@
  * Monday stays off. Pure.
  */
 const TIMES: Record<number, [number, number]> = {
-  2: [9, 0], 3: [9, 0], 4: [9, 0], 5: [9, 0], 6: [17, 30], 0: [13, 0],
+  2: [9, 0],
+  3: [9, 0],
+  4: [9, 0],
+  5: [9, 0],
+  6: [17, 30],
+  0: [13, 0],
 };
 export const HOUR = 9;
 export const LATE_MS = 12 * 3600e3;
