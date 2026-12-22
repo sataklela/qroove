@@ -42,6 +42,8 @@ rule applies on phone, desktop and TV.
 
 ## Decision tree: changing a screen or adding one
 
+How to write, read and check it with fewer AI tokens: `docs/knowledge/ui-token-efficiency.md` in the `sataklela` repo. The rules here win if they conflict.
+
 1. **What is the one thing this screen is for?** That is its only `btn primary`. If two things compete, one becomes an icon on the right edge or moves into a sheet.
 2. **Is anything else needed on every visit?** No → conceal it (a sheet, `<details>` "More", or an (i)). Yes → keep it, as an icon if a familiar Lucide icon exists, else as a ghost button.
 3. **Does a control lack visible words?** Give it `aria-label` (and `title`). Long press then names it for free; check the name does not contain the primary's label (the TV e2e test reads names).
