@@ -40,19 +40,26 @@ export class EventBus {
       this.topics.set(eventId, t);
       topic = t;
     }
-    topic.subs.add(sub);
-    const agg = await this.repo.getEventPublic(eventId);
-    if (agg) {
-      topic.version = Math.max(topic.version, agg.event.version);
-      sub.send('state', sub.render(agg));
-    }
-    return () => {
-      topic.subs.delete(sub);
-      if (topic.subs.size === 0) {
-        topic.unsubscribe();
-        this.topics.delete(eventId);
+    const joined = topic;
+    joined.subs.add(sub);
+    const leave = () => {
+      joined.subs.delete(sub);
+      if (joined.subs.size === 0) {
+        joined.unsubscribe();
+        if (this.topics.get(eventId) === joined) this.topics.delete(eventId);
       }
     };
+    try {
+      const agg = await this.repo.getEventPublic(eventId);
+      if (agg) {
+        joined.version = Math.max(joined.version, agg.event.version);
+        sub.send('state', sub.render(agg));
+      }
+    } catch (err) {
+      leave();
+      throw err;
+    }
+    return leave;
   }
 
   private async refresh(eventId: string, t: Topic): Promise<void> {
@@ -69,6 +76,9 @@ export class EventBus {
         t.version = agg.event.version;
         for (const s of t.subs) s.send('state', s.render(agg));
       } while (t.again);
+    } catch (err) {
+      // Runs detached: a database error must not take the process down. The next change retries.
+      console.error('live update skipped', err instanceof Error ? err.message : err);
     } finally {
       t.loading = false;
     }

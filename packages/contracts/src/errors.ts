@@ -15,6 +15,7 @@ export const ERROR_CODES = [
   'RATE_LIMITED',
   'UNAUTHORISED',
   'NOT_FOUND',
+  'BUSY',
   'VALIDATION',
 ] as const;
 export const ErrorCode = z.enum(ERROR_CODES);
@@ -97,6 +98,11 @@ export const ERROR_COPY: Record<ErrorCode, ErrorCopy> = {
     message: 'We could not find that.',
     action: 'Check the link or code and try again.',
     http: 404,
+  },
+  BUSY: {
+    message: 'Qroove cannot reach its database right now.',
+    action: 'Try again in a few minutes. Music that is already playing carries on.',
+    http: 503,
   },
   VALIDATION: {
     message: 'Some of the details are not valid.',
