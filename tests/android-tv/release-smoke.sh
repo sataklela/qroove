@@ -11,7 +11,7 @@ adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null
 sleep 25
 adb exec-out screencap -p > tv-shots/r1-release-home.png
-adb shell input keyevent KEYCODE_DPAD_CENTER   # focus starts on Host an event
+adb shell input keyevent KEYCODE_DPAD_CENTER   # focus starts on Quick Create event
 sleep 15
 adb exec-out screencap -p > tv-shots/r2-release-host.png
 adb shell input keyevent KEYCODE_DPAD_DOWN

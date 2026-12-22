@@ -1,14 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { StyleId } from '@qroove/config';
 import type { BreakSlot } from '@qroove/contracts/breaks';
-import { LONG_PRESS_MS, TimelineBar } from './TimelineBar';
+import { TimelineBar } from './TimelineBar';
 
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-});
+afterEach(cleanup);
 
 // jsdom has no layout: give the bar a 360 px width starting at x = 0.
 beforeEach(() => {
@@ -49,14 +46,7 @@ function Harness({ planned = 120, start = [] as BreakSlot[], onSelect = (_: numb
 const breaks = () => JSON.parse(screen.getByTestId('breaks').textContent!) as BreakSlot[];
 const part = (n: number, of: number) =>
   screen.getByRole('button', { name: new RegExp(`^Part ${n} of ${of}`) });
-const hold = (el: HTMLElement, ms = LONG_PRESS_MS + 50) => {
-  fireEvent.pointerDown(el, { clientX: 100 });
-  act(() => {
-    vi.advanceTimersByTime(ms);
-  });
-  fireEvent.pointerUp(el, { clientX: 100 });
-  fireEvent.click(el); // the click a browser fires after a long press
-};
+const scissors = () => screen.getByRole('button', { name: /^Split part|cannot be split$/ });
 
 const sw = (startMin: number): BreakSlot => ({ startMin, durationMin: 0 });
 
@@ -71,30 +61,47 @@ describe('TimelineBar (switchovers: no gaps in the music)', () => {
     expect(breaks()).toHaveLength(1); // a tap never adds a switchover
   });
 
-  it('adds a switchover only on a long press, in the middle of that part, with no length', () => {
-    vi.useFakeTimers();
-    const picked: number[] = [];
-    render(<Harness onSelect={(i) => picked.push(i)} />);
-    hold(part(1, 1)); // pressed a third of the way in, but the switchover goes to the middle
+  it('splits the chosen part where the scissors point, with no length', () => {
+    render(<Harness />);
+    expect(scissors()).toHaveAccessibleName('Split part 1 at 1:00');
+    expect(scissors().style.left).toBe('50%');
+    fireEvent.click(scissors());
     expect(breaks()).toEqual([sw(60)]);
-    expect(picked).toEqual([]); // the click after the hold did not select
-    expect(screen.getAllByRole('button', { name: /^Part/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /^Part \d of/ })).toHaveLength(2);
+    expect(scissors()).toHaveAccessibleName('Split part 1 at 0:30'); // now over the first half
   });
 
-  it('a press that is released early, or turns into a drag, adds nothing', () => {
-    vi.useFakeTimers();
+  it('holding a part does not split it any more', () => {
     render(<Harness />);
     fireEvent.pointerDown(part(1, 1), { clientX: 100 });
-    act(() => {
-      vi.advanceTimersByTime(LONG_PRESS_MS - 100);
-    });
+    fireEvent.contextMenu(part(1, 1));
     fireEvent.pointerUp(part(1, 1), { clientX: 100 });
-    fireEvent.pointerDown(part(1, 1), { clientX: 100 });
-    fireEvent.pointerMove(part(1, 1), { clientX: 140 });
-    act(() => {
-      vi.advanceTimersByTime(LONG_PRESS_MS + 500);
-    });
     expect(breaks()).toEqual([]);
+  });
+
+  it('names every style under the bar, each with its own pattern', () => {
+    render(
+      <TimelineBar
+        plannedMin={60}
+        breaks={[]}
+        segments={[['salsa', 'salsa_nl', 'ceroc', 'lindy', 'wcs']]}
+        selected={0}
+        onSelect={() => {}}
+        onAdd={() => {}}
+        onChange={() => {}}
+        onRemove={() => {}}
+      />,
+    );
+    const key = screen.getByRole('list', { name: 'Colour key' });
+    expect(key.textContent).toContain('Lindy Hop');
+    const patterns = [...document.querySelectorAll('.tl-band')].map((b) => b.className);
+    expect(patterns).toEqual([
+      'tl-band solid',
+      'tl-band striped',
+      'tl-band solid',
+      'tl-band dotted',
+      'tl-band crossed',
+    ]);
   });
 
   it('the parts either side meet: 20 min salsa, 20 min salsa and bachata, then the rest', () => {
@@ -108,9 +115,10 @@ describe('TimelineBar (switchovers: no gaps in the music)', () => {
   });
 
   it('refuses (and does nothing) where a switchover cannot legally go', () => {
-    vi.useFakeTimers();
     render(<Harness planned={15} />); // too short for two parts of 10 minutes
-    hold(part(1, 1));
+    expect(scissors()).toBeDisabled();
+    expect(screen.getByText(/Too short to split/)).toBeInTheDocument();
+    fireEvent.click(scissors());
     expect(breaks()).toEqual([]);
   });
 
@@ -133,14 +141,16 @@ describe('TimelineBar (switchovers: no gaps in the music)', () => {
     fireEvent.click(s);
     fireEvent.click(screen.getByRole('button', { name: 'Remove switchover 1' }));
     expect(breaks()).toEqual([]);
-    fireEvent.keyDown(part(1, 1), { key: 'b' }); // keyboard equivalent of a long press
+    fireEvent.keyDown(part(1, 1), { key: 'b' }); // keyboard equivalent of the scissors
     expect(breaks()).toEqual([sw(60)]);
   });
 
   it('only allows four parts (three switchovers)', () => {
     render(<Harness planned={480} />);
     for (let n = 0; n < 4; n++)
-      fireEvent.keyDown(screen.getAllByRole('button', { name: /^Part/ }).at(-1)!, { key: 'b' });
+      fireEvent.keyDown(screen.getAllByRole('button', { name: /^Part \d of/ }).at(-1)!, {
+        key: 'b',
+      });
     expect(breaks()).toHaveLength(3);
   });
 

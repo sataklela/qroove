@@ -89,7 +89,6 @@ export function WheelPicker<T extends string | number>({
 
   return (
     <div className={`wheel ${className}`} style={{ height: ITEM * ROWS }}>
-      <div className="wheel-band" aria-hidden="true" style={{ height: ITEM }} />
       {/* The scrolling element is itself the focusable control, so keyboard users can reach it. */}
       <div
         ref={scroller}
@@ -147,6 +146,8 @@ export function WheelPicker<T extends string | number>({
         ))}
         <div style={{ height: ITEM * 2 }} aria-hidden="true" />
       </div>
+      {/* After the scroller, so keyboard focus can mark it (`:focus-visible + .wheel-band`). */}
+      <div className="wheel-band" aria-hidden="true" style={{ height: ITEM }} />
     </div>
   );
 }

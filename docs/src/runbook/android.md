@@ -72,7 +72,7 @@ emulation in the WebView, not by switching Wi-Fi off (that drops adb too).
 - A room QR (camera app, or **Scan QR** in the app) opens the room in the app.
 - **Google** sign-in under My YouTube playlist goes out to a Custom Tab and comes back signed in;
   **More → Spotify** likewise.
-- Host an event; songs advance with no tap; the screen stays on.
+- Quick Create event; songs advance with no tap; the screen stays on.
 - Turn the network off mid-song: the next song starts on time; one more follows; then
   "No network: waiting to reconnect". Network back: the organiser and guest views catch up.
 

@@ -101,28 +101,6 @@ a {
   }
 }
 
-/* A filled pill with a second action on its right edge (EDGE's active edge). */
-.split-pill {
-  display: inline-flex;
-  align-items: stretch;
-  /* A real 2px seam, not a border: the TV remote's spatial navigation needs the halves apart. */
-  gap: 2px;
-  border-radius: var(--radius-full);
-  box-shadow: var(--shadow-low);
-}
-.split-pill > .btn {
-  margin: 0;
-  box-shadow: none;
-}
-.split-pill > .btn:first-child {
-  border-radius: var(--radius-full) 0 0 var(--radius-full);
-  padding-right: var(--spacing-4);
-}
-.split-pill > .split-pill-edge {
-  border-radius: 0 var(--radius-full) var(--radius-full) 0;
-  padding: 0 var(--spacing-4) 0 var(--spacing-3);
-}
-
 /* ---- Inputs ------------------------------------------------------------------------------- */
 input,
 input[type='text'],
@@ -205,7 +183,10 @@ input:focus-visible {
 .qsheet:focus {
   outline: none;
 }
+/* Dragging the head down closes the sheet, so the page must not scroll from here. */
 .qsheet-head {
+  touch-action: none;
+  cursor: grab;
   position: sticky;
   top: 0;
   z-index: 1;
@@ -334,11 +315,10 @@ input.code-box {
   color: var(--color-text-primary);
   caret-color: var(--color-needle);
 }
-/* The Needle: the box that takes the next character. */
+/* The Needle: the box that takes the next character, marked evenly on all four sides. */
+input.code-box:focus,
 input.code-box.next {
-  box-shadow:
-    inset 0 0 0 1px var(--color-border-control),
-    inset 0 -3px 0 var(--color-needle);
+  box-shadow: inset 0 0 0 2px var(--color-needle);
 }
 .code-sep {
   font-family: var(--font-family-code);
@@ -353,12 +333,23 @@ input.code-box.next {
   gap: var(--spacing-2);
 }
 .landing-actions .btn.primary.landing-host {
-  padding: 0 var(--spacing-4) 0 var(--spacing-6);
+  padding: 0 var(--spacing-6);
+  border-radius: var(--radius-full);
   min-height: 56px;
   font-size: var(--font-size-lg);
 }
-.landing-actions .split-pill-edge {
-  min-height: 56px;
+/* Quick Create and, apart from it, a round button to plan in detail. */
+.landing-create {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.landing-create .landing-plan {
+  width: 56px;
+  min-width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: var(--radius-full);
 }
 
 /* ---- Hero: the song's progress is the Needle ------------------------------------------- */
@@ -593,11 +584,4 @@ h2.card-title {
   bottom: 0;
   z-index: 1;
   box-shadow: 0 -12px 16px var(--color-background-surface);
-}
-
-/* TV: a focused button grows 4%, which would spread one half of the split pill over the other and
-   hide its neighbour from the remote's spatial navigation. Inside the pill the 4px ring marks focus. */
-html[data-tv] .split-pill > .btn:focus,
-html[data-tv] .split-pill > .btn:focus-visible {
-  transform: none;
 }

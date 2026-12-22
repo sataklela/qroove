@@ -5,7 +5,7 @@ test.use({ hasTouch: false, isMobile: false, deviceScaleFactor: 1 });
 
 async function host(page: Page) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Host an event' }).click();
+  await page.getByRole('button', { name: 'Quick Create event' }).click();
   await expect(page).toHaveURL(/\/admin\//);
   await expect(page.getByRole('img', { name: /QR code to join/ })).toBeAttached();
 }
@@ -52,7 +52,7 @@ test('wall (TV, projector, very wide screen): one screen, every control, QR in t
     expect(qr.x + qr.width).toBeGreaterThan(w - 260);
     expect(qr.y + qr.height).toBeGreaterThan(h - 300);
     // The badge never covers a control.
-    const more = (await page.locator(".page.more").boundingBox())!;
+    const more = (await page.locator('.page.more').boundingBox())!;
     expect(qr.y).toBeGreaterThanOrEqual(more.y + more.height - 1);
     // Nothing scrolls the page sideways.
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);

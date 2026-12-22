@@ -92,7 +92,7 @@ describe('GenreSwatch', () => {
       </>,
     );
     const salsa = screen.getByRole('img', { name: 'Salsa' });
-    expect(salsa.className).toBe('swatch');
+    expect(salsa.className).toBe('swatch solid');
     expect(salsa.style.getPropertyValue('--c')).toBe('#ef4444');
     const nl = screen.getByRole('img', { name: 'Non-Latin bachata-compatible' });
     expect(nl.className).toContain('striped');

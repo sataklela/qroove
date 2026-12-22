@@ -3,7 +3,7 @@ import {
   GENRES,
   STYLE_PRESETS,
   genreOf,
-  isNonLatin,
+  patternOf,
   styleShortLabel,
   type GenreId,
   type StyleId,
@@ -40,9 +40,9 @@ export const genreBoxVars = (id: GenreId) => ({ ['--c' as string]: GENRE_COLOURS
 const known = (id: string): id is StyleId => STYLE_PRESETS.some((s) => s.id === id);
 
 /**
- * The colour code for a style: red salsa, black bachata, orange cha-cha, grey other. Non-Latin
- * styles share their genre's colour with white diagonal stripes. Always drawn with a thin white
- * outline so no colour can vanish into the background.
+ * The colour code for a style: its genre's colour, plus a white pattern that tells the styles of
+ * one genre apart (`patternOf`: non-Latin striped, Lindy Hop dotted, West Coast Swing crossed).
+ * Always drawn with a thin white outline so no colour can vanish into the background.
  */
 export function GenreSwatch({
   style,
@@ -58,7 +58,7 @@ export function GenreSwatch({
   const name = styleName(style);
   return (
     <span
-      className={`swatch${isNonLatin(style) ? ' striped' : ''}`}
+      className={`swatch ${patternOf(style)}`}
       style={{ ['--c' as string]: GENRE_COLOURS[genreOf(style)], width: size, height: size }}
       {...(label ? { role: 'img', 'aria-label': name, title: name } : { 'aria-hidden': true })}
     />
@@ -130,6 +130,7 @@ export function GenreGroups({
       style={styleBoxVars(id)}
       onClick={() => toggle(id)}
     >
+      <GenreSwatch style={id} size={14} label={false} />
       <StyleLabel id={id} />
     </button>
   );

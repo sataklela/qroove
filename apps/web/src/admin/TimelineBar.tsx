@@ -3,23 +3,22 @@ import {
   GENRE_COLOURS,
   STYLE_PRESETS,
   genreOf,
-  isNonLatin,
+  patternOf,
   type StyleId,
 } from '@qroove/config';
 import { segmentSpans, snapStart, validateBreaks, type BreakSlot } from '@qroove/contracts/breaks';
+import { Scissors } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { GenreSwatch, styleName } from '../shared/Genre';
 
 export const hm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
 
 const STEP = EVENT_LIMITS.breakStartStepMin;
-/** How long a press must last to add a switchover, so it cannot be confused with tapping to select. */
-export const LONG_PRESS_MS = 450;
-const MOVE_SLOP = 8; // px
 
 /**
  * The whole evening as one bar, always the width of its container.
  *  - Tap a part of the evening to choose which styles play then.
- *  - Press and hold a part to split it with a switchover in the middle.
+ *  - Tap the scissors above the chosen part to split it with a switchover where they point.
  *  - Drag a switchover to move it. It has no length: the music never stops, the next song simply
  *    follows the next part's styles (pilot feedback, 2026-12-11; a real pause is the Pause button).
  * Minutes are written above each part. Hard limits are enforced as you drag: a move that would
@@ -46,9 +45,6 @@ export function TimelineBar({
   onRemove: (i: number) => void;
 }) {
   const bar = useRef<HTMLDivElement>(null);
-  const press = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; fired: boolean } | null>(
-    null,
-  );
   const grab = useRef(0);
   const [selBreak, setSelBreak] = useState<number | null>(null);
   const [rejected, setRejected] = useState(false);
@@ -67,38 +63,27 @@ export function TimelineBar({
     setTimeout(() => setRejected(false), 400);
   };
 
-  /** A new switchover goes to the middle of the part. If that is not legal, the nearest legal spot in it. */
-  function addIn(i: number) {
+  /** Where a cut in part `i` would fall: its middle, else the nearest legal spot in it. */
+  function cutIn(i: number): BreakSlot | null {
     const [from, to] = spans[i]!;
     const centre = snapStart((from + to) / 2);
     for (let d = 0; d <= to - from; d += STEP) {
       for (const s of d === 0 ? [centre] : [centre - d, centre + d]) {
         if (s <= from || s >= to) continue;
         const slot = { startMin: s, durationMin: 0 };
-        if (fits([...breaks, slot])) {
-          onAdd(slot);
-          return;
-        }
+        if (fits([...breaks, slot])) return slot;
       }
     }
-    flash();
+    return null;
   }
-
-  function startPress(i: number, x: number) {
-    cancelPress();
-    const p = {
-      x,
-      fired: false,
-      timer: setTimeout(() => {
-        p.fired = true;
-        addIn(i);
-      }, LONG_PRESS_MS),
-    };
-    press.current = p;
+  function addIn(i: number) {
+    const slot = cutIn(i);
+    if (slot) onAdd(slot);
+    else flash();
   }
-  function cancelPress() {
-    if (press.current) clearTimeout(press.current.timer);
-  }
+  const part = Math.min(selected, spans.length - 1);
+  const cut = cutIn(part);
+  const used = STYLE_PRESETS.filter((p) => segments.some((seg) => seg.includes(p.id)));
 
   /** Moves a switchover along the 10-minute grid. */
   function moveTo(i: number, clientX: number) {
@@ -164,11 +149,30 @@ export function TimelineBar({
           ))}
         </div>
       </div>
+      <div className="tl-cut-row">
+        <button
+          type="button"
+          className="btn ghost tl-cut"
+          style={{
+            left: cut ? pct(cut.startMin) : mid(...spans[part]!),
+          }}
+          aria-label={
+            cut
+              ? `Split part ${part + 1} at ${hm(cut.startMin)}`
+              : `Part ${part + 1} cannot be split`
+          }
+          title={cut ? 'Split here' : 'Cannot be split'}
+          disabled={!cut}
+          onClick={() => addIn(part)}
+        >
+          <Scissors aria-hidden size={24} strokeWidth={1.75} />
+        </button>
+      </div>
       <div
         ref={bar}
         className={`tl-bar${rejected ? ' rejected' : ''}`}
         role="group"
-        aria-label="Evening timeline. Tap a part to choose its styles, press and hold to split it."
+        aria-label="Evening timeline. Tap a part to choose its styles, use the scissors to split it."
       >
         {spans.map(([from, to], i) => (
           <div
@@ -179,22 +183,7 @@ export function TimelineBar({
             aria-label={`Part ${i + 1} of ${spans.length}, ${Math.round(to - from)} minutes`}
             className={`tl-seg${i === selected ? ' sel' : ''}`}
             style={{ left: pct(from), width: pct(Math.max(0, to - from)) }}
-            onPointerDown={(e) => startPress(i, e.clientX)}
-            onPointerMove={(e) => {
-              if (press.current && Math.abs(e.clientX - press.current.x) > MOVE_SLOP) cancelPress();
-            }}
-            onPointerUp={cancelPress}
-            onPointerCancel={cancelPress}
-            onPointerLeave={cancelPress}
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={() => {
-              // A long press already added a switchover; the click that follows it is not a selection.
-              if (press.current?.fired) {
-                press.current = null;
-                return;
-              }
-              onSelect(i);
-            }}
+            onClick={() => onSelect(i)}
             onKeyDown={(e) => {
               if (e.key === 'b' || e.key === 'B') {
                 e.preventDefault();
@@ -237,6 +226,22 @@ export function TimelineBar({
           </div>
         ))}
       </div>
+      {used.length > 0 ? (
+        <ul className="flow-legend" aria-label="Colour key">
+          {used.map((p) => (
+            <li key={p.id}>
+              <GenreSwatch style={p.id} size={14} label={false} /> {styleName(p.id)}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="muted small tl-hint">
+        {cut
+          ? 'Tap the scissors to split the evening. Drag a cut to move it.'
+          : breaks.length >= EVENT_LIMITS.maxBreaks
+            ? `An evening has at most ${EVENT_LIMITS.maxBreaks + 1} parts.`
+            : `Too short to split: each part needs ${EVENT_LIMITS.minMusicSegmentMin} minutes.`}
+      </p>
     </div>
   );
 }
@@ -244,7 +249,7 @@ export function TimelineBar({
 function GenreBand({ style }: { style: StyleId }) {
   return (
     <div
-      className={`tl-band${isNonLatin(style) ? ' striped' : ''}`}
+      className={`tl-band ${patternOf(style)}`}
       style={{ ['--c' as string]: GENRE_COLOURS[genreOf(style)] }}
     />
   );

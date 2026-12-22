@@ -5,6 +5,17 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Planner, from Android user feedback**: one timeline instead of two bars, with the colour key under it. Split the
+  evening with the **scissors** above the chosen part; press-and-hold is gone. Wheel captions are only above the wheels,
+  and a wheel no longer gains a border when touched.
+- Styles of one genre now have their own pattern: Lindy Hop dotted, West Coast Swing crossed, non-Latin striped.
+- Landing: **Quick Create event** (was Host an event), with Plan in detail as its own round button. The next code box is
+  outlined evenly on all sides.
+- Sheets (menu, Add a song) can be **dragged shut** by their handle.
+- The footer has more room above the phone's navigation buttons.
+
 ### Fixed
 
 - **Outage of 2026-12-21 (database read quota)**: each song change, settings change or screen refresh re-read the

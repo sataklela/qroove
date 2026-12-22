@@ -55,6 +55,17 @@ export const GENRE_COLOURS: Record<GenreId, string> = {
 
 export const isNonLatin = (style: StyleId): boolean => style.endsWith('_nl');
 
+/** The hatch that tells styles of one genre (and so one colour) apart. */
+export type StylePattern = 'solid' | 'striped' | 'dotted' | 'crossed';
+export const patternOf = (style: StyleId): StylePattern =>
+  isNonLatin(style)
+    ? 'striped'
+    : style === 'lindy'
+      ? 'dotted'
+      : style === 'wcs'
+        ? 'crossed'
+        : 'solid';
+
 /** A short name for narrow screens, when the full one is too long (West Coast Swing → WCS). */
 export const styleShortLabel = (style: StyleId): string => {
   const p = STYLE_PRESETS.find((s) => s.id === style)!;
