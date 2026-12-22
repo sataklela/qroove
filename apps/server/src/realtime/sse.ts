@@ -26,10 +26,19 @@ export async function openStream(
   });
   res.write('retry: 3000\n\n');
   const ping = setInterval(() => res.write(': keep-alive\n\n'), HEARTBEAT_MS);
-  const off = await bus.subscribe(eventId, {
-    render,
-    send: (name, data) => res.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`),
-  });
+  let off: () => void;
+  try {
+    off = await bus.subscribe(eventId, {
+      render,
+      send: (name, data) => res.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`),
+    });
+  } catch (err) {
+    // The headers are gone, so no error page: close, and the browser reconnects or polls.
+    req.log.error({ err }, 'stream could not start');
+    clearInterval(ping);
+    res.end();
+    return;
+  }
   const close = () => {
     clearInterval(ping);
     off();

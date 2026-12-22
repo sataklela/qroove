@@ -13,23 +13,24 @@ All routes are under `/api`. Bodies and params are validated with the zod schema
 }
 ```
 
-| Code                   | HTTP | When                                                     |
-| ---------------------- | ---- | -------------------------------------------------------- |
-| `VALIDATION`           | 400  | Bad body/params, body over 16 KB                         |
-| `UNAUTHORISED`         | 401  | Missing/stale credential, CSRF or origin failure         |
-| `NOT_OWNER`            | 403  | Changing someone else's request                          |
-| `NOT_FOUND`            | 404  | Unknown event, request, slug, or expired/used code       |
-| `DUPLICATE`            | 409  | Recording already in the event (`Already queued as …`)   |
-| `QUOTA_FULL`           | 409  | Participant used all accepted slots                      |
-| `RULES_FROZEN`         | 409  | Rules edited after start                                 |
-| `ALREADY_STARTED`      | 409  | Withdrawing/removing a started song                      |
-| `EVENT_NOT_ACTIVE`     | 409  | Event not accepting that action right now                |
-| `STALE_LEASE`          | 409  | Player epoch/token not current                           |
-| `STALE_VERSION`        | 409  | `expectedVersion` mismatch, or player acted on old queue |
-| `EVENT_ENDED`          | 410  | Event ended                                              |
-| `UNSUPPORTED_LINK`     | 422  | Link host/shape not supported                            |
-| `RATE_LIMITED`         | 429  | See rate limits in [Security](/architecture/security)    |
-| `METADATA_UNAVAILABLE` | 502  | Lookup failed; the client should offer manual entry      |
+| Code                   | HTTP | When                                                          |
+| ---------------------- | ---- | ------------------------------------------------------------- |
+| `VALIDATION`           | 400  | Bad body/params, body over 16 KB                              |
+| `UNAUTHORISED`         | 401  | Missing/stale credential, CSRF or origin failure              |
+| `NOT_OWNER`            | 403  | Changing someone else's request                               |
+| `NOT_FOUND`            | 404  | Unknown event, request, slug, or expired/used code            |
+| `DUPLICATE`            | 409  | Recording already in the event (`Already queued as …`)        |
+| `BUSY`                 | 503  | The database is unavailable (e.g. its daily quota is used up) |
+| `QUOTA_FULL`           | 409  | Participant used all accepted slots                           |
+| `RULES_FROZEN`         | 409  | Rules edited after start                                      |
+| `ALREADY_STARTED`      | 409  | Withdrawing/removing a started song                           |
+| `EVENT_NOT_ACTIVE`     | 409  | Event not accepting that action right now                     |
+| `STALE_LEASE`          | 409  | Player epoch/token not current                                |
+| `STALE_VERSION`        | 409  | `expectedVersion` mismatch, or player acted on old queue      |
+| `EVENT_ENDED`          | 410  | Event ended                                                   |
+| `UNSUPPORTED_LINK`     | 422  | Link host/shape not supported                                 |
+| `RATE_LIMITED`         | 429  | See rate limits in [Security](/architecture/security)         |
+| `METADATA_UNAVAILABLE` | 502  | Lookup failed; the client should offer manual entry           |
 
 ## Credentials
 

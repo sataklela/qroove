@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:integration": "vitest run --passWithNoTests test/integration",
-    "test:emulator": "firebase emulators:exec --project qroove-test --only firestore \"vitest run test/integration/firestore.test.ts\""
+    "test:emulator": "firebase emulators:exec --project qroove-test --only firestore \"vitest run test/integration\""
   },
   "dependencies": {
     "@fastify/compress": "9.2.2",

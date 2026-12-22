@@ -5,6 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Outage of 2026-12-21 (database read quota)**: each song change, settings change or screen refresh re-read the
+  event's whole song list, and a busy day used up Firestore's 50,000 free reads. The server now keeps
+  recent events' songs in memory and reads one document to check they are current.
+- When the database is unavailable, the app says so at once (`BUSY`, 503) instead of hanging for minutes, and a
+  failed live update no longer goes unhandled.
+
 ## [0.5.5] — 2026-12-21
 
 ### Added
