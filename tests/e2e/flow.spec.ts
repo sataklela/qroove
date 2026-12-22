@@ -22,7 +22,7 @@ test('one tap → guests join by opening → add, withdraw → live settings →
   const created = page.waitForResponse(
     (r) => r.url().endsWith('/api/events') && r.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'Host an event' }).click();
+  await page.getByRole('button', { name: 'Quick Create event' }).click();
   const made = (await (await created).json()) as { adminUrl: string; slug: string };
   expect(made.adminUrl).toContain('#k=');
   await expect(page).toHaveURL(/\/admin\//);
@@ -179,7 +179,9 @@ test('one tap → guests join by opening → add, withdraw → live settings →
   for (const p of [typed, ...people, second]) await p.context.close();
 });
 
-test('the detailed planner is one link away and splits the evening with a switchover', async ({ page }) => {
+test('the detailed planner is one link away and splits the evening with a switchover', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Plan in detail' }).click();
   await expectAccessible(page, '/new');
@@ -187,15 +189,9 @@ test('the detailed planner is one link away and splits the evening with a switch
     'aria-valuetext',
     '2:00',
   );
-  // Pressing and holding the bar adds a switchover in the middle of the part.
-  const part1 = page.getByRole('button', { name: /^Part 1 of 1/ });
-  await part1.click();
-  const box = (await part1.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(700);
-  await page.mouse.up();
-  await expect(page.getByRole('button', { name: /^Part/ })).toHaveCount(2);
+  // The scissors cut the chosen part in its middle.
+  await page.getByRole('button', { name: 'Split part 1 at 1:00' }).click();
+  await expect(page.getByRole('button', { name: /^Part \d of 2/ })).toHaveCount(2);
   await expect(page.getByRole('slider', { name: 'Switchover 1' })).toBeVisible();
   await expectAccessible(page, '/new (with a switchover)');
   await page.getByRole('button', { name: 'Create event' }).click();

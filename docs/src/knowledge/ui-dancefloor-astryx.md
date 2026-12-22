@@ -16,18 +16,18 @@ rule applies on phone, desktop and TV.
 
 ## The rules
 
-| Rule                                             | In Qroove                                                                                                                                                                                                   |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One primary per screen                           | Landing: _Host an event_. Console: _Start playing_ / _Resume_ / _Mark started_. Guest: _Add a song_. Planner: _Create event_. Every other control is ghost, tonal or an icon.                               |
-| Concealment                                      | Secondary things live in sheets that rise from the bottom edge (`shared/Sheet.tsx`): the menu, Add a song. At most ¾ of the screen, scrim behind, close button always in view.                              |
-| Back closes a sheet                              | Android Back / browser back closes the open sheet, never the page (`useBackCloses`). Escape, the scrim and ✕ close it too (iPhone has no Back key).                                                         |
-| The right edge is active                         | Scan QR at the end of the code; _Plan in detail_ at the end of _Host an event_; pause at the end of the Next line; remove ✕ at the end of each row; the ways to find a player at the end of _Mark started_. |
-| Continuation: no box in a box                    | The queue is one flat list with hairline dividers; the Next line sits on the floor, not in a second card.                                                                                                   |
-| The Witness → **the Needle**                     | One amber mark per screen meaning "now / here": the next code box, the song's progress bar, your own songs' edge, the current page dot. Amber is never decoration elsewhere (planner wheel bands are ink).  |
-| Icons first, names on long press                 | Icon-only controls carry `aria-label`; a long press shows the name for 2 s (`shared/names.ts`, coarse pointers only; `title` on hover).                                                                     |
-| Words only for law, errors and the primary label | Explanations move behind an (i) (`InfoTip`). Legal links stay as words.                                                                                                                                     |
-| 48px targets                                     | `--size-target: 48px` on every control.                                                                                                                                                                     |
-| Motion                                           | 175ms fast, 410ms medium, `cubic-bezier(.24,1,.4,1)`; reduced motion: opacity only, ≤ 200ms. Sheets rise without fading, so their text is at full contrast from the first frame (axe runs mid-animation).   |
+| Rule                                             | In Qroove                                                                                                                                                                                                  |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One primary per screen                           | Landing: _Quick Create event_. Console: _Start playing_ / _Resume_ / _Mark started_. Guest: _Add a song_. Planner: _Create event_. Every other control is ghost, tonal or an icon.                         |
+| Concealment                                      | Secondary things live in sheets that rise from the bottom edge (`shared/Sheet.tsx`): the menu, Add a song. At most ¾ of the screen, scrim behind, close button always in view.                             |
+| Back closes a sheet                              | Android Back / browser back closes the open sheet, never the page (`useBackCloses`). Escape, the scrim, ✕ and dragging the handle down close it too (iPhone has no Back key).                              |
+| The right edge is active                         | Scan QR at the end of the code; pause at the end of the Next line; remove ✕ at the end of each row; the ways to find a player at the end of _Mark started_.                                                |
+| Continuation: no box in a box                    | The queue is one flat list with hairline dividers; the Next line sits on the floor, not in a second card.                                                                                                  |
+| The Witness → **the Needle**                     | One amber mark per screen meaning "now / here": the next code box, the song's progress bar, your own songs' edge, the current page dot. Amber is never decoration elsewhere (planner wheel bands are ink). |
+| Icons first, names on long press                 | Icon-only controls carry `aria-label`; a long press shows the name for 2 s (`shared/names.ts`, coarse pointers only; `title` on hover).                                                                    |
+| Words only for law, errors and the primary label | Explanations move behind an (i) (`InfoTip`). Legal links stay as words.                                                                                                                                    |
+| 48px targets                                     | `--size-target: 48px` on every control.                                                                                                                                                                    |
+| Motion                                           | 175ms fast, 410ms medium, `cubic-bezier(.24,1,.4,1)`; reduced motion: opacity only, ≤ 200ms. Sheets rise without fading, so their text is at full contrast from the first frame (axe runs mid-animation).  |
 
 ## Tokens (`tokens.css`)
 
@@ -64,5 +64,5 @@ rule applies on phone, desktop and TV.
 
 ## Words that remain on purpose
 
-_Host an event_, _Start playing_, _Resume_, _Mark started_, _Add a song_, _Create event_, _Skip_ (asks twice),
+_Quick Create event_, _Start playing_, _Resume_, _Mark started_, _Add a song_, _Create event_, _Skip_ (asks twice),
 genre names, error messages, legal links, the room code.

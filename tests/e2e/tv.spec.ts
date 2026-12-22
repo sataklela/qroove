@@ -23,14 +23,14 @@ test('TV: the remote alone can host an event, and the way to join stays on scree
   await page.goto('/?tv=1');
   await expect(page.locator('html')).toHaveAttribute('data-tv', '1');
   // Focus starts on the main action, so OK is the first press.
-  await expect.poll(() => focused(page)).toContain('Host an event');
+  await expect.poll(() => focused(page)).toContain('Quick Create event');
   await page.screenshot({ path: 'test-results/tv-1-home.png' });
 
   // The D-pad reaches the other controls and comes back.
   await page.keyboard.press('ArrowRight');
-  await expect.poll(() => focused(page)).not.toContain('Host an event');
+  await expect.poll(() => focused(page)).not.toContain('Quick Create event');
   await page.keyboard.press('ArrowLeft');
-  await expect.poll(() => focused(page)).toContain('Host an event');
+  await expect.poll(() => focused(page)).toContain('Quick Create event');
 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/admin\//);

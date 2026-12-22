@@ -331,6 +331,7 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
             <div className="drums">
               {genres.map((g) => (
                 <div key={g} className="drum-cell">
+                  <GenreDot genre={g} />
                   <WheelPicker
                     label={`Ratio ${g}`}
                     values={RUN_CAPS.includes(parts(g)) ? RUN_CAPS : [...RUN_CAPS, parts(g)]}
@@ -338,7 +339,6 @@ export function SettingsPanel({ s, cmd, refresh }: PanelProps) {
                     onChange={(n) => setRatio(g, n)}
                     className="small"
                   />
-                  <GenreDot genre={g} />
                 </div>
               ))}
             </div>

@@ -210,9 +210,9 @@ describe('CreateEvent', () => {
     await user.click(styleBox('Cha-cha'));
     wheel('Songs per person').focus();
     await user.keyboard('{ArrowDown}{ArrowDown}'); // 20 -> 30, which 2:30 allows
-    // Press and hold the part: the switchover goes to its middle (2:30 -> 75 min, snapped to 80).
-    fireEvent.keyDown(screen.getAllByRole('button', { name: /^Part/ })[0]!, { key: 'b' });
-    expect(screen.getAllByRole('button', { name: /^Part/ })).toHaveLength(2);
+    // Cut the part: the switchover goes to its middle (2:30 -> 75 min, snapped to 80).
+    fireEvent.keyDown(screen.getAllByRole('button', { name: /^Part \d of/ })[0]!, { key: 'b' });
+    expect(screen.getAllByRole('button', { name: /^Part \d of/ })).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: /^Part 2 of 2/ })); // a plain tap selects it
     await user.click(styleBox('Bachata')); // part two drops bachata
     await user.click(screen.getByRole('button', { name: 'Create event' }));
@@ -382,39 +382,17 @@ describe('CreateEvent', () => {
       expect(wheel('Songs per person')).toHaveAttribute('aria-valuenow', '50');
     });
 
-    it('shows the ratio, an approximate song count, and a legend that follows the genres', async () => {
+    it('shows an approximate song count, and a colour key that follows the genres', async () => {
       respond = flow;
       const user = userEvent.setup();
       page('/new');
-      expect(screen.getByTestId('ratio-badge')).toHaveTextContent('Ratio: 1 : 1');
-      expect(screen.getByTestId('summary-badge')).toHaveTextContent(
-        '2:00 total | about 24–35 songs',
-      );
-      const legend = screen.getByRole('list', { name: 'Legend' });
-      expect(within(legend).getAllByRole('listitem')).toHaveLength(4);
+      expect(screen.getByTestId('summary')).toHaveTextContent('2:00, about 24–35 songs');
+      const key = screen.getByRole('list', { name: 'Colour key' });
+      expect(within(key).getAllByRole('listitem')).toHaveLength(4);
       await user.click(styleBox('Cha-cha'));
-      expect(screen.getByTestId('ratio-badge')).toHaveTextContent('Ratio: 1 : 1 : 1');
-      expect(within(legend).getByText('Cha-cha')).toBeInTheDocument();
-      // The same sequence is also written out, for anyone who cannot tell the colours apart.
-      await user.click(screen.getByText('The rotation as text'));
-      expect(screen.getByText(/^Salsa, Bachata, Cha-cha, Salsa/)).toBeInTheDocument();
-    });
-
-    it('draws the bar from the real rotation: runs follow songs in a row, and non-Latin follows its parent', async () => {
-      respond = flow;
-      const user = userEvent.setup();
-      page('/new');
-      await user.click(styleBox('Non-Latin salsa-compatible'));
-      await user.click(styleBox('Non-Latin bachata-compatible'));
-      wheel('Songs in a row').focus();
-      await user.keyboard('{ArrowDown}'); // 2 in a row
-      await user.click(screen.getByText('The rotation as text'));
-      expect(screen.getByText(/^Salsa ×2, Bachata ×2, Salsa ×2/)).toBeInTheDocument();
-      const bar = screen.getByRole('img', { name: /^Rotation preview/ });
-      expect(bar.querySelectorAll('.flow-song').length).toBeGreaterThan(20);
-      expect(bar.querySelectorAll('.flow-song.striped')).toHaveLength(0);
-      await user.click(styleBox('Non-Latin salsa-compatible'));
-      expect(bar.querySelectorAll('.flow-song.striped').length).toBeGreaterThan(0);
+      expect(within(key).getByText('Cha-cha')).toBeInTheDocument();
+      // One bar only: the preview that looked interactive is gone.
+      expect(screen.queryByRole('img', { name: /Rotation preview/ })).not.toBeInTheDocument();
     });
 
     it('explains an empty selection and will not create the event', async () => {
@@ -429,10 +407,7 @@ describe('CreateEvent', () => {
       ]) {
         await user.click(styleBox(s));
       }
-      expect(
-        screen.getByText('Select at least one genre to see the rotation.'),
-      ).toBeInTheDocument();
-      expect(screen.getByTestId('ratio-badge')).toHaveTextContent('Ratio: none');
+      expect(screen.queryByRole('list', { name: 'Colour key' })).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Create event' })).toBeDisabled();
       expect(screen.getAllByText(/at least one style/i).length).toBeGreaterThan(0);
     });

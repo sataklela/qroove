@@ -15,8 +15,7 @@ import {
   validateBreaks,
   type BreakSlot,
 } from '@qroove/contracts/breaks';
-import { InfoTip } from '../shared/InfoTip';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ApiError } from '../shared/api';
 import { GenreDot, GenreGroups } from '../shared/Genre';
@@ -26,8 +25,7 @@ import { WheelPicker } from '../shared/WheelPicker';
 import type { PlaylistSong } from '../shared/api';
 import { adminApi, organiserPath } from './adminApi';
 import { DURATIONS, RUN_CAPS, limitChoices } from './choices';
-import { ProgressionFlow } from './ProgressionFlow';
-import { syncedLimit } from './progression';
+import { syncedLimit, trackEstimate } from './progression';
 import { hm, TimelineBar } from './TimelineBar';
 import { ErrorLine } from './useAction';
 import { forgetShared, sharedForNewEvent } from '../share/shared';
@@ -184,10 +182,7 @@ export default function CreateEvent() {
         : linkLoading
           ? 'Loading playlist songs…'
           : null));
-  const rotation = useMemo(
-    () => segs.map((s) => ({ styles: orderedStyles(s.styles), master: s.master, ratio: s.ratio })),
-    [segs],
-  );
+  const estimate = trackEstimate(planned);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -284,11 +279,10 @@ export default function CreateEvent() {
                 setSegs(fit.segs);
               }}
             />
-            <span className="muted small">event length</span>
           </div>
           <div className="drum-cell">
             <span className="param-label" aria-hidden="true">
-              Songs in a row
+              Songs in a row, per genre
             </span>
             <WheelPicker
               label="Songs in a row"
@@ -298,7 +292,6 @@ export default function CreateEvent() {
               render={(n) => `${n}`}
               className="small"
             />
-            <span className="muted small">per genre</span>
           </div>
           <div className="drum-cell">
             <span className="param-label" aria-hidden="true">
@@ -311,19 +304,17 @@ export default function CreateEvent() {
               onChange={setLimit}
               className="small"
             />
-            <span className="muted small">accepted songs</span>
           </div>
         </div>
       </section>
 
       <section className="card stack" aria-labelledby="pl-flow">
-        <div>
-          <h2 id="pl-flow">Visual event progression</h2>
-          <InfoTip label="About the progression">
-            The rotation the queue will follow, worked out from the settings below.
-          </InfoTip>
+        <div className="card-head">
+          <h2 id="pl-flow">Timeline</h2>
+          <span className="muted small" data-testid="summary">
+            {hm(planned)}, about {estimate.min}–{estimate.max} songs
+          </span>
         </div>
-        <ProgressionFlow plannedMin={planned} breaks={breaks} parts={rotation} ratio={ratioParts} />
         <TimelineBar
           plannedMin={planned}
           breaks={breaks}
@@ -370,6 +361,7 @@ export default function CreateEvent() {
             <div className="drums">
               {genres.map((g) => (
                 <div key={g} className="drum-cell">
+                  <GenreDot genre={g} />
                   <WheelPicker
                     label={`Ratio ${g}`}
                     values={RUN_CAPS}
@@ -384,7 +376,6 @@ export default function CreateEvent() {
                     }
                     className="small"
                   />
-                  <GenreDot genre={g} />
                 </div>
               ))}
             </div>

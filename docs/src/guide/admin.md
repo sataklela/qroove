@@ -4,7 +4,7 @@ You run an event from your phone. There is no account: control belongs to the br
 
 ## Start an event: one tap
 
-On the home page, tap **Host an event**. That is all: you land on the organiser page with the event already
+On the home page, tap **Quick Create event**. That is all: you land on the organiser page with the event already
 running, on the defaults. On an Android TV or projector, press **OK** on the remote: the button is already
 selected (see [Which device should play](/guide/player#which-device-should-play)).
 
@@ -41,11 +41,10 @@ at one bar.
   green swing; non-Latin styles are striped. A style and its non-Latin version count as one genre, as do the three
   swing dances (Ceroc then Lindy Hop is not a change), and each switch is independent of its parent. Each swing dance
   starts with songs from its own house playlist.
-- **Visual event progression:** above the bar, a ratio badge, an approximate song count and the rotation drawn
-  song by song from the same scheduler the queue uses, with a legend and the same sequence written out ("The rotation as
-  text"). The count is a rough guide (one song every 3.5 to 5 minutes of music); the real number depends on what people add.
+- **Timeline:** the planned time and an approximate song count, then one bar with the whole evening. The colour key is
+  under it: each genre has a colour, and styles of one genre differ by pattern.
 - **The bar:** the whole evening, always as wide as the screen, with the minutes written above every part.
-  **Press and hold a part** to split it with a **switchover** in the middle (a thin line, on the 10-minute grid).
+  **Tap the scissors** above the chosen part to split it with a **switchover** where they point (a thin line, on the 10-minute grid).
   **Drag the line** to move it; tap it and press ✕ to remove it. At most 4 parts, each at least 10 minutes.
 - **Parts of the evening:** a switchover is not a break: **the music never stops**. The song playing when the
   switchover comes finishes, and the next one follows the next part's styles and ratio. For a pause, use **Pause**

@@ -45,7 +45,7 @@ new one from the same page and install it over the old one. Your events and sign
 
 ## Use it
 
-- **Host:** tap **Host an event**. Keep Qroove open on screen while the music plays.
+- **Host:** tap **Quick Create event**. Keep Qroove open on screen while the music plays.
 - **Join a room:** tap **Scan QR**, or type the code, or open the room link from a message.
 - **Share music in:** in Spotify, YouTube or Apple Music tap **Share** and pick **Qroove** (in Spotify, under
   **More…**): add it to your requests at your event, or start a new event with it.
@@ -84,7 +84,7 @@ so guests join from their phones across the room.
   stick and open it with the TV's file manager (allow installs from that app when asked).
 - **Remote control:** arrows move between buttons (the highlighted one has a thick orange outline),
   **OK** presses it, **Back** closes a panel, then goes back a page. Hosting starts with OK on
-  **Host an event**.
+  **Quick Create event**.
 - **On a laptop connected to a projector:** open `qroove.sataklela.com/?tv=1` for the same big-screen
   layout (`?tv=0` turns it off).
 

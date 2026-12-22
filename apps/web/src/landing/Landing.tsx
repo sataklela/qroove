@@ -57,8 +57,8 @@ export function Landing() {
       else if (path === null) setProblem('That is not a Qroove room code.');
     });
 
-  // One event on this screen: the code. Scan sits on the code's right edge; hosting is the second
-  // thing, with planning in detail on the host button's own right edge (Dancefloor × Astryx).
+  // One event on this screen: the code. Scan sits on the code's right edge; creating is the
+  // second thing, with planning in detail as its own round button beside it (user feedback, 2026-12-22).
   return (
     <div className="landing">
       <h1>Enter code</h1>
@@ -96,7 +96,7 @@ export function Landing() {
         )}
       </div>
       <div className="landing-actions">
-        <div className="split-pill">
+        <div className="landing-create">
           <button
             type="button"
             className="btn primary landing-host"
@@ -104,15 +104,15 @@ export function Landing() {
             disabled={busy}
             onClick={() => void create()}
           >
-            <PartyPopper aria-hidden size={22} strokeWidth={1.75} /> Host an event
+            <PartyPopper aria-hidden size={22} strokeWidth={1.75} /> Quick Create event
           </button>
           <Link
             to="/new"
-            className="btn primary split-pill-edge"
+            className="btn landing-plan"
             aria-label="Plan in detail"
             title="Plan in detail"
           >
-            <SlidersHorizontal aria-hidden size={20} strokeWidth={1.75} />
+            <SlidersHorizontal aria-hidden size={22} strokeWidth={1.75} />
           </Link>
         </div>
         <InfoTip label="About hosting">

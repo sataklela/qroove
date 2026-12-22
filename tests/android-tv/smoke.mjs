@@ -107,8 +107,8 @@ check(
   'TV mode from the UI mode (user agent marker)',
 );
 await until(
-  `(document.activeElement?.textContent || '').includes('Host an event')`,
-  'focus starts on "Host an event"',
+  `(document.activeElement?.textContent || '').includes('Quick Create event')`,
+  'focus starts on "Quick Create event"',
 );
 check(
   // Astryx buttons are flat (ADR 0030): a solid colour, never transparent.
@@ -121,9 +121,9 @@ shot('home');
 
 // 4. The D-pad moves focus, and comes back.
 await key('DPAD_RIGHT');
-check(!(await focused()).includes('Host an event'), 'D-pad right moves focus');
+check(!(await focused()).includes('Quick Create event'), 'D-pad right moves focus');
 await key('DPAD_LEFT');
-check((await focused()).includes('Host an event'), 'D-pad left moves it back');
+check((await focused()).includes('Quick Create event'), 'D-pad left moves it back');
 
 // 5. OK hosts an event; the join QR stays on screen.
 await key('DPAD_CENTER');
